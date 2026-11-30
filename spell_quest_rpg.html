@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔法森林大冒險：咒語救援隊 (Spell Quest RPG)</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入圓潤易讀的繁體中文與英文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 全域字體與背景設定 */
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #1b365d 0%, #0f1f38 55%, #091224 100%);
+      min-height: 100vh;
+      color: #2c1e16;
+      overflow-x: hidden;
+    }
+
+    /* 奇幻羊皮紙卡片質感 */
+    .parchment-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf3e0 100%);
+      border: 3px solid #d99b38;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 0 24px rgba(217, 155, 56, 0.16);
+    }
+
+    .parchment-subcard {
+      background: #fff9eb;
+      border: 2px solid #e7c582;
+    }
+
+    /* 魔法按鈕立體按壓感 */
+    .magic-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .magic-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .magic-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* 漂浮與呼吸動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* 答錯輕微搖晃動畫 */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* 施法成功光芒脈衝 */
+    @keyframes spellBurst {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .animate-spell-burst {
+      animation: spellBurst 0.65s ease-out;
+    }
+
+    /* 星空背景微光 */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+    .star-twinkle {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 31, 56, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d99b38;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- 背景裝飾星空 -->
+  <div id="starfield" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
+  <!-- 主應用程式容器 -->
+  <div id="app" class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+    <!-- 動態內容將由 JavaScript 渲染於此 -->
+  </div>
+
+  <!-- 魔法咒語書 Modal（隨時可開啟複習） -->
+  <div id="spellbook-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="parchment-card rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- 標題列 -->
+      <div class="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-300">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📖</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold tracking-wide">皇家魔法咒語書</h2>
+            <p class="text-xs text-amber-100">五大文法心法與平行時空眼鏡秘笈</p>
+          </div>
+        </div>
+        <button id="close-spellbook-btn" class="magic-btn bg-amber-900/60 hover:bg-amber-900 text-white rounded-xl px-3.5 py-2 text-sm font-bold border border-amber-300/50">
+          ✕ 關閉
+        </button>
+      </div>
+
+      <!-- 內容捲動區 -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-stone-800">
+        <!-- 互動小玩具：平行時空眼鏡切換器 -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-950 to-slate-900 text-white p-4 sm:p-5 border-2 border-amber-400 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full mb-1">互動記憶實驗室</span>
+              <h3 class="text-base sm:text-lg font-bold text-amber-300">🥽 平行時空眼鏡切換器</h3>
+            </div>
+            <button id="glasses-toggle-btn" class="magic-btn px-4 py-2 rounded-xl font-bold text-sm shadow-md bg-amber-400 hover:bg-amber-300 text-slate-950">
+              戴上金色白日夢眼鏡 ✨
+            </button>
+          </div>
+          <p id="glasses-desc" class="text-xs sm:text-sm text-indigo-200 mb-3">
+            目前在【現實世界】：描述現在的真實情況，be 動詞正常使用 <code class="bg-white/15 px-1.5 py-0.5 rounded text-amber-200">am / is</code>。
+          </p>
+          <div id="glasses-examples" class="grid grid-cols-1 gap-2 text-sm bg-white/10 rounded-xl p-3 border border-white/15">
+            <!-- 由 JS 動態更新現實 vs 平行時空例句 -->
+          </div>
+        </div>
+
+        <!-- 五大咒語速查卡 -->
+        <div class="space-y-3">
+          <h3 class="font-bold text-amber-900 text-base flex items-center gap-2">
+            <span>✨</span> 五大核心咒語口訣表
+          </h3>
+
+          <div class="parchment-subcard rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-indigo-900 text-base">1. wish + were（許願魔法）</span>
+              <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">與現在事實相反</span>
+            </div>
+            <p class="text-sm text-stone-700">希望「現在」擁有某件目前並非事實的事物。be 動詞一律變形為 <strong class="text-amber-700">were</strong>（不用 am / is / will be）。</p>
+            <p class="text-xs sm:text-sm font-semibold text-indigo-800 mt-1.5 bg-indigo-50/80 px-3 py-1.5 rounded-lg">例句：I wish I <span class="underline decoration-amber-500 decoration-2 font-bold">were</span> taller.（真希望我現在更高一點。）</p>
+          </div>
+
+          <div class="parchment-subcard rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-emerald-900 text-base">2. although（大反轉魔法）</span>
+              <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">show a contrast</span>
+            </div>
+            <p class="text-sm text-stone-700">意思為「雖然」，用來連接前後形成<strong>對比轉折（contrast）</strong>或出乎意料的事實。</p>
+            <p class="text-xs sm:text-sm font-semibold text-emerald-800 mt-1.5 bg-emerald-50/80 px-3 py-1.5 rounded-lg">例句：<span class="underline decoration-emerald-500 decoration-2 font-bold">Although</span> tired, she finished the race.（雖然很累，她還是跑完了比賽。）</p>
+          </div>
+
+          <div class="parchment-subcard rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-sky-900 text-base">3. If only + were（強烈願望魔法）</span>
+              <span class="text-xs bg-sky-100 text-sky-800 font-bold px-2.5 py-0.5 rounded-full">要是……該有多好</span>
+            </div>
+            <p class="text-sm text-stone-700">用法跟 wish 相同！表達對「現在」的強烈渴望，be 動詞一樣要退一步用 <strong class="text-amber-700">were</strong>。</p>
+            <p class="text-xs sm:text-sm font-semibold text-sky-800 mt-1.5 bg-sky-50/80 px-3 py-1.5 rounded-lg">例句：If only the world <span class="underline decoration-sky-500 decoration-2 font-bold">were</span> kinder!（要是這個世界更善良就好了！）</p>
+          </div>
+
+          <div class="parchment-subcard rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-rose-900 text-base">4. unless（反向拆彈魔法）</span>
+              <span class="text-xs bg-rose-100 text-rose-800 font-bold px-2.5 py-0.5 rounded-full">except if = if not</span>
+            </div>
+            <p class="text-sm text-stone-700">意思為「除非」，本身已經帶有「不（not）」的意思，後面<strong>不可再加 don't</strong>，且條件子句不用 will！</p>
+            <p class="text-xs sm:text-sm font-semibold text-rose-800 mt-1.5 bg-rose-50/80 px-3 py-1.5 rounded-lg">例句：<span class="underline decoration-rose-500 decoration-2 font-bold">Unless</span> you try, you won't know what you can do.（除非你嘗試，否則你不會知道你能做什麼。）</p>
+          </div>
+
+          <div class="parchment-subcard rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-purple-900 text-base">5. If I were ..., I would ...（想像魔法）</span>
+              <span class="text-xs bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full">imagined present result</span>
+            </div>
+            <p class="text-sm text-stone-700">用來表達「想像中的現在結果」：前面用 <strong class="text-amber-700">If ... were</strong> 假設，後面結果搭配 <strong class="text-amber-700">would + 原形動詞</strong>。</p>
+            <p class="text-xs sm:text-sm font-semibold text-purple-800 mt-1.5 bg-purple-50/80 px-3 py-1.5 rounded-lg">例句：If I <span class="underline decoration-purple-500 decoration-2 font-bold">were</span> rich, I <span class="underline decoration-purple-500 decoration-2 font-bold">would</span> help others.（如果我現在很有錢，我就會幫助別人。）</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 精靈祝福復活提示框（當愛心歸零時出現，取代 alert） -->
+  <div id="revive-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="parchment-card rounded-3xl max-w-md w-full p-6 text-center space-y-4">
+      <div class="text-5xl animate-float">🧚‍♀️✨</div>
+      <h3 class="text-xl font-bold text-amber-900">森林精靈送來生命甘露！</h3>
+      <p class="text-sm sm:text-base text-stone-700 leading-relaxed">
+        別灰心！施法失誤也是學習魔法必經的過程。精靈幫你把 <strong>3 顆魔力愛心</strong>補滿了，看看下方的「精靈導師解析」，再施法一次吧！
+      </p>
+      <button id="revive-confirm-btn" class="magic-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg">
+        ❤️ 補滿愛心，繼續冒險！
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 魔法音效合成器（無外部音檔依賴，安全包裹 try/catch）
+     * ============================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, type, startTime, duration, volume = 0.14) {
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        } catch (e) {
+          // 忽略瀏覽器音效限制錯誤
+        }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) getContext();
+          return enabled;
+        },
+        playClick: () => {
+          const c = getContext();
+          if (!c) return;
+          playTone(520, 'sine', c.currentTime, 0.08, 0.08);
+        },
+        playCorrect: () => {
+          const c = getContext();
+          if (!c) return;
+          const now = c.currentTime;
+          // 愉悅的魔法豎琴大三和弦琶音 (C5 - E5 - G5 - C6)
+          playTone(523.25, 'triangle', now, 0.22, 0.16);
+          playTone(659.25, 'triangle', now + 0.08, 0.24, 0.16);
+          playTone(783.99, 'triangle', now + 0.16, 0.28, 0.16);
+          playTone(1046.5, 'sine', now + 0.24, 0.45, 0.18);
+        },
+        playWrong: () => {
+          const c = getContext();
+          if (!c) return;
+          const now = c.currentTime;
+          // 溫和的低音泡泡反彈聲，不會嚇到小孩
+          playTone(240, 'sawtooth', now, 0.18, 0.09);
+          playTone(195, 'sawtooth', now + 0.14, 0.25, 0.09);
+        },
+        playVictory: () => {
+          const c = getContext();
+          if (!c) return;
+          const now = c.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.11, 0.22, 0.34, 0.50, 0.64];
+          const durs = [0.15, 0.15, 0.15, 0.22, 0.16, 0.55];
+          notes.forEach((n, idx) => {
+            playTone(n, 'triangle', now + times[idx], durs[idx], 0.18);
+          });
+        }
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 2. 遊戲資料庫：夥伴設定、六大劇情關卡（涵蓋原測驗全部 10 題）
+     * ============================================================================
+     */
+    const COMPANIONS = {
+      dragon: {
+        id: 'dragon',
+        name: '小火龍 Sparky',
+        emoji: '🐉',
+        trait: '熱情勇敢的噴火小夥伴',
+        color: 'from-orange-500 to-red-600',
+        badgeBg: 'bg-orange-100 text-orange-900 border-orange-300'
+      },
+      unicorn: {
+        id: 'unicorn',
+        name: '獨角獸 Luna',
+        emoji: '🦄',
+        trait: '善良閃耀的星光精靈獸',
+        color: 'from-pink-500 to-purple-600',
+        badgeBg: 'bg-purple-100 text-purple-900 border-purple-300'
+      },
+      owl: {
+        id: 'owl',
+        name: '貓頭鷹 Ollie',
+        emoji: '🦉',
+        trait: '聰明博學的森林領航員',
+        color: 'from-amber-500 to-teal-600',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300'
+      }
+    };
+
+    // 前五關劇情選擇題（完全對應原測驗第 1–5 題）
+    const STORY_STAGES = [
+      {
+        id: 1,
+        grammarTag: 'wish + were（現在願望）',
+        title: '第一關：巨人門與高處的鑰匙',
+        sceneType: 'door',
+        story: '影子魔王把通往森林的木門鎖住了！金鑰匙高高掛在門框頂端，你現在的身高還差一點點才摸得到。門旁的許願魔鏡閃著金光：「快戴上平行時空眼鏡，對『現在』許下變高的願望吧！」',
+        question: '哪一句咒語正確使用 "wish" 來表達「現在的願望（present desire）」？',
+        options: [
+          {
+            text: 'I wish I were taller.',
+            isCorrect: true,
+            feedback: '太棒了！你戴上了平行時空眼鏡！「希望現在更高（但事實上還不夠高）」屬於與現在事實相反的許願，be 動詞一律變形為 were！魔鏡發出金光，你長高拿到鑰匙了！'
+          },
+          {
+            text: 'I wish I will be taller.',
+            isCorrect: false,
+            feedback: '魔鏡沒有反應！記得口訣：「wish 後面不接未來式 will」，許願時動詞要往過去退一步用 were 喔！'
+          },
+          {
+            text: 'I wish I am taller.',
+            isCorrect: false,
+            feedback: 'am 是「現實世界」的動詞，但你現在還沒有變高！許願與現在事實相反時，要把 am 變成 were 才能啟動魔法。'
+          },
+          {
+            text: 'I wish I had been taller.',
+            isCorrect: false,
+            feedback: 'had been 是針對「過去已經發生的事」感到遺憾；這裡我們是要許「現在（present）」變高的願望，用 were 就對了！'
+          }
+        ]
+      },
+      {
+        id: 2,
+        grammarTag: 'although（語氣轉折）',
+        title: '第二關：暴風雨獨木橋的賽跑石碑',
+        sceneType: 'bridge',
+        story: '前方出現一座搖晃的獨木橋，橋頭石碑上刻著一段古老的冒險紀錄："Although tired, she finished the race." 橋靈攔住你說：「說出這句話裡的 although 施展了什麼魔法功能，我才讓你過橋！」',
+        question: '在句子 "Although tired, she finished the race." 中，"although" 的作用是什麼？',
+        options: [
+          {
+            text: 'to show a contrast（表達對比與轉折）',
+            isCorrect: true,
+            feedback: '完全正確！although 意思是「雖然」，「雖然很累，卻還是跑完了比賽」，前後形成強烈的「對比轉折（contrast）」！橋靈微笑著為你平息了暴風雨。'
+          },
+          {
+            text: 'to give a reason（給予原因）',
+            isCorrect: false,
+            feedback: '「給予原因」是 because（因為）的工作喔！這裡「很累」並不是跑完比賽的原因，而是相反的對比情況。'
+          },
+          {
+            text: 'to show a condition（表達條件）',
+            isCorrect: false,
+            feedback: '「表達條件（如果……）」是 if 的工作；這裡雖然很累卻依然完成比賽，是前後反差對比（contrast）。'
+          },
+          {
+            text: 'to suggest a plan（建議一個計畫）',
+            isCorrect: false,
+            feedback: '這句話是在描述一個令人佩服的事實反差，不是在建議計畫喔！想想「雖然……但是……」代表哪種關係？'
+          }
+        ]
+      },
+      {
+        id: 3,
+        grammarTag: 'If only + were（強烈願望）',
+        title: '第三關：冰霜女巫的寒冰水晶陣',
+        sceneType: 'ice',
+        story: '森林突然刮起暴風雪，寒冰水晶陣擋住了去路！水晶柱上刻著一行殘缺的暖陽咒語："If only the world _____ kinder!" 只要填入正確的魔法動詞，溫暖的陽光就會融化寒冰！',
+        question: '請完成這句許願咒語："If only the world _____ kinder!"',
+        options: [
+          {
+            text: 'were',
+            isCorrect: true,
+            feedback: '咒語生效！陽光瞬間融化了寒冰陣！If only（要是……該有多好）跟 wish 一樣，用來表達「與現在事實相反的強烈願望」，be 動詞一律用 were！'
+          },
+          {
+            text: 'is',
+            isCorrect: false,
+            feedback: '寒冰沒有融化！is 表示現實世界已經發生的事實，但這句話是感嘆「要是世界現在能更善良就好了」，必須退一步用 were。'
+          },
+          {
+            text: 'was',
+            isCorrect: false,
+            feedback: '雖然口語偶爾聽到，但在正式英語文法與學校考試中，If only 與 wish 的假設語氣 be 動詞一律標準使用 were 喔！'
+          },
+          {
+            text: 'will be',
+            isCorrect: false,
+            feedback: 'If only 後面不可接未來式 will be！快戴上平行時空眼鏡，把動詞變成 were 試試看！'
+          }
+        ]
+      },
+      {
+        id: 4,
+        grammarTag: 'unless（除非 = if not）',
+        title: '第四關：倒數計時炸彈石門',
+        sceneType: 'bomb',
+        story: '你來到了魔王城堡大門前，門上的魔法炸彈正在「滴答、滴答」倒數！石門上的提示寫著：「除非你勇敢嘗試，否則你永遠不知道自己能做到什麼。」選出文法完全正確的拆彈咒語！',
+        question: '請選出正確使用 "unless（除非）" 的句子：',
+        options: [
+          {
+            text: "Unless you try, you won't know what you can do.",
+            isCorrect: true,
+            feedback: '拆彈成功！unless 本身就等於 "if ... not"（除非），自帶否定意思，所以後面直接接肯定現在式 try 就好，千萬不能再加 don\'t！'
+          },
+          {
+            text: "Unless you don't try, you won't know what you can do.",
+            isCorrect: false,
+            feedback: '炸彈冒出黑煙啦！unless 已經有「不（not）」的意思了，後面再加 don\'t 會變成「除非你不嘗試（= 如果你嘗試）」的雙重否定錯誤！'
+          },
+          {
+            text: "Unless try you, you won't know.",
+            isCorrect: false,
+            feedback: '語序排反囉！unless 是連接詞，後面要接正常的「主詞 + 動詞（you try）」。'
+          },
+          {
+            text: "Unless you will try, you won't know.",
+            isCorrect: false,
+            feedback: '條件子句（if / unless 引導的句子）裡不可以用未來式 will 喔！要用現在簡單式 try 代替未來。'
+          }
+        ]
+      },
+      {
+        id: 5,
+        grammarTag: 'If I were..., I would...（想像結果）',
+        title: '第五關：無底深淵與黃金獅鷲獸',
+        sceneType: 'abyss',
+        story: '城堡內是一座萬丈深淵，對面高台上就關著你的夥伴！黃金獅鷲獸展翅飛來，舉起一卷黃金捲軸："If I were rich, I would help others." 牠問你：「懂這句魔法的真諦，我就載你飛過去！」',
+        question: '句子 "If I were rich, I would help others." 表達的是什麼意思？',
+        options: [
+          {
+            text: 'an imagined present result（想像中的現在結果）',
+            isCorrect: true,
+            feedback: '太神準了！前面用 If I were（事實上現在並不富有），後面搭配 I would help（就會幫助別人），表達的正是「想像中的現在結果」！獅鷲獸載著你飛越了深淵！'
+          },
+          {
+            text: 'a real plan for tomorrow（明天的真實計畫）',
+            isCorrect: false,
+            feedback: '這不是明天的真實計畫喔！因為句中用了 were 和 would，代表說話者現在其實不富有，純粹是在「想像」而已。'
+          },
+          {
+            text: 'a past habit（過去的習慣）',
+            isCorrect: false,
+            feedback: '過去的習慣通常會用 used to（例如：I used to help others）；這句有 If I were...，是在假設「現在」的情況。'
+          },
+          {
+            text: 'a general fact（一般客觀事實）',
+            isCorrect: false,
+            feedback: '一般客觀事實（例如太陽從東邊升起）會用現在簡單式；這句是與現在事實相反的「想像結果（imagined present result）」。'
+          }
+        ]
+      }
+    ];
+
+    // 第六關魔王戰：五大符文配對（完全對應原測驗第 6–10 題）
+    const BOSS_RUNE_PAIRS = [
+      {
+        id: 'if',
+        word: 'if',
+        badge: '條件引導詞',
+        clueZh: '中文小線索：「如果」—— 用來引導一個「條件」或可能發生的情況。',
+        definitionEn: 'used to introduce a condition or possible situation',
+        explainZh: 'if 負責打開條件之門（introduce a condition or possible situation），表示「如果發生某個條件……」。'
+      },
+      {
+        id: 'would',
+        word: 'would',
+        badge: '假設結果詞',
+        clueZh: '中文小線索：「將會」—— 用在假設句中，表示想像中可能產生的「結果」。',
+        definitionEn: 'used to show a possible result in a conditional sentence',
+        explainZh: 'would 常與 If ... were 搭配，用在假設句的主要子句中，表示想像中可能產生的「結果（possible result）」。'
+      },
+      {
+        id: 'wish',
+        word: 'wish',
+        badge: '現在許願詞',
+        clueZh: '中文小線索：「但願」—— 希望現在擁有某件「目前並非事實」或不太可能發生的事。',
+        definitionEn: 'to want something that is not true or is unlikely now',
+        explainZh: 'wish 用來許願（to want something that is not true or is unlikely now），表達希望「現在」能改變目前並非事實的情況。'
+      },
+      {
+        id: 'unless',
+        word: 'unless',
+        badge: '反向條件詞',
+        clueZh: '中文小線索：「除非（= if not）」—— 用來表示「否定的條件」。',
+        definitionEn: 'except if; used to show a negative condition',
+        explainZh: 'unless 等於 except if（除非），本身就用來表達「否定的條件（negative condition）」，後面不可再加 not。'
+      },
+      {
+        id: 'although',
+        word: 'although',
+        badge: '語氣轉折詞',
+        clueZh: '中文小線索：「雖然」—— 用來表達前後「對比轉折」或出乎意料的事實。',
+        definitionEn: 'used to show a contrast or unexpected fact',
+        explainZh: 'although（雖然）用來連接前後反差，表達「對比轉折（contrast）或出乎意料的事實（unexpected fact）」。'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 遊戲狀態管理
+     * ============================================================================
+     */
+    const state = {
+      screen: 'start', // 'start' | 'stage' | 'boss' | 'victory'
+      heroName: '小勇者',
+      companionId: 'dragon',
+      hearts: 3,
+      maxHearts: 3,
+      score: 0,
+      combo: 0,
+      stageIndex: 0, // 0..4 對應 STORY_STAGES
+      stagesData: [], // 每次開局洗牌後的選項副本
+      answeredCorrectly: false,
+      selectedOptionIdx: null,
+      lastFeedback: null, // { isCorrect: boolean, text: string }
+      // 第六關魔王戰狀態
+      bossWords: [],
+      bossDefs: [],
+      selectedWordId: null,
+      selectedDefId: null,
+      matchedIds: new Set(),
+      showBossClues: true,
+      bossFeedback: null, // { isCorrect: boolean, title: string, text: string }
+      // 錯題紀錄（供最後證書頁回顧）
+      mistakes: [],
+      // 咒語書眼鏡模式
+      glassesOn: false
+    };
+
+    // 洗牌工具函式
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 初始化或重新開始遊戲
+    function resetGame(keepProfile = true) {
+      if (!keepProfile) {
+        state.heroName = '小勇者';
+        state.companionId = 'dragon';
+      }
+      state.screen = 'stage';
+      state.hearts = 3;
+      state.score = 0;
+      state.combo = 0;
+      state.stageIndex = 0;
+      state.stagesData = STORY_STAGES.map(stage => ({
+        ...stage,
+        options: shuffleArray(stage.options)
+      }));
+      state.answeredCorrectly = false;
+      state.selectedOptionIdx = null;
+      state.lastFeedback = null;
+
+      // 初始化第六關魔王配對
+      state.bossWords = shuffleArray(BOSS_RUNE_PAIRS);
+      state.bossDefs = shuffleArray(BOSS_RUNE_PAIRS);
+      state.selectedWordId = null;
+      state.selectedDefId = null;
+      state.matchedIds = new Set();
+      state.bossFeedback = null;
+      state.mistakes = [];
+
+      render();
+    }
+
+    /**
+     * ============================================================================
+     * 4. 場景 SVG 插畫產生器（純內嵌向量繪圖，豐富奇幻繪本感）
+     * ============================================================================
+     */
+    function renderSceneIllustration(sceneType, isCleared) {
+      const comp = COMPANIONS[state.companionId];
+      switch (sceneType) {
+        case 'door':
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-b from-indigo-950 via-slate-900 to-emerald-950 border-2 border-amber-400/50 shadow-inner">
+              <!-- 月亮與星星 -->
+              <circle cx="52" cy="36" r="16" fill="#fef08a" opacity="0.9" />
+              <circle cx="58" cy="32" r="14" fill="#1e1b4b" />
+              <circle cx="110" cy="25" r="2" fill="#fde047" />
+              <circle cx="290" cy="30" r="2.5" fill="#fde047" />
+              <circle cx="320" cy="55" r="2" fill="#fde047" />
+              <!-- 地面草地 -->
+              <rect x="0" y="122" width="360" height="28" fill="#14532d" />
+              <!-- 巨大木門 -->
+              <path d="M135 124 L135 44 A45 45 0 0 1 225 44 L225 124 Z" fill="#78350f" stroke="#f59e0b" stroke-width="3"/>
+              <line x1="180" y1="2" x2="180" y2="124" stroke="#451a03" stroke-width="2.5"/>
+              <!-- 高處的金色鑰匙 -->
+              <g transform="${isCleared ? 'translate(180, 95) scale(1.1)' : 'translate(180, 22)'}" class="transition-all duration-700">
+                <circle cx="0" cy="0" r="9" fill="none" stroke="#facc15" stroke-width="3.5" />
+                <line x1="9" y1="0" x2="24" y2="0" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="18" y1="0" x2="18" y2="6" stroke="#facc15" stroke-width="3" />
+                <line x1="23" y1="0" x2="23" y2="6" stroke="#facc15" stroke-width="3" />
+              </g>
+              <!-- 許願魔鏡 -->
+              <ellipse cx="82" cy="92" rx="18" ry="26" fill="${isCleared ? '#fef08a' : '#38bdf8'}" stroke="#fbbf24" stroke-width="3" opacity="0.85"/>
+              <text x="82" y="97" text-anchor="middle" font-size="16">${isCleared ? '✨' : '🪞'}</text>
+              <!-- 勇者高度指示 -->
+              <text x="275" y="${isCleared ? '78' : '114'}" text-anchor="middle" font-size="${isCleared ? '44' : '26'}" class="transition-all duration-700">🧙‍♂️</text>
+            </svg>
+          `;
+        case 'bridge':
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-b from-slate-800 via-slate-700 to-cyan-950 border-2 border-amber-400/50 shadow-inner">
+              <!-- 烏雲與閃電 -->
+              <path d="M50 38 Q65 20 85 32 Q105 18 122 35 Q135 45 118 52 L55 52 Q40 48 50 38 Z" fill="#475569" />
+              <path d="M235 34 Q252 16 272 28 Q290 15 308 32 Q320 42 302 48 L240 48 Q225 44 235 34 Z" fill="#475569" />
+              ${isCleared ? '<path d="M60 120 A120 85 0 0 1 300 120" fill="none" stroke="#fbbf24" stroke-width="5" stroke-dasharray="8 6" opacity="0.85"/>' : '<polygon points="88,52 78,72 90,72 82,92 102,68 90,68" fill="#fde047" />'}
+              <!-- 河水 -->
+              <rect x="0" y="118" width="360" height="32" fill="#0e7490" />
+              <!-- 獨木橋 -->
+              <path d="M35 102 Q180 122 325 102" fill="none" stroke="#b45309" stroke-width="8" stroke-linecap="round"/>
+              <path d="M35 88 Q180 108 325 88" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>
+              <!-- 終點旗幟 -->
+              <line x1="322" y1="62" x2="322" y2="104" stroke="#fef3c7" stroke-width="3"/>
+              <polygon points="322,62 346,70 322,78" fill="#ef4444"/>
+              <!-- 勇者過橋位置 -->
+              <text x="${isCleared ? '295' : '68'}" y="95" text-anchor="middle" font-size="30" class="transition-all duration-700">🏃‍♂️</text>
+            </svg>
+          `;
+        case 'ice':
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-b from-sky-950 via-cyan-900 to-blue-950 border-2 border-cyan-300/60 shadow-inner">
+              <!-- 雪花 -->
+              <text x="45" y="38" font-size="18" opacity="0.8">❄️</text>
+              <text x="305" y="42" font-size="20" opacity="0.8">❄️</text>
+              <text x="115" y="28" font-size="14" opacity="0.6">❄️</text>
+              <!-- 太陽（過關後變大發光） -->
+              <circle cx="275" cy="38" r="${isCleared ? '24' : '12'}" fill="${isCleared ? '#facc15' : '#fef08a'}" opacity="${isCleared ? '1' : '0.45'}" />
+              <!-- 雪地 -->
+              <rect x="0" y="120" width="360" height="30" fill="#e0f2fe" />
+              <!-- 寒冰水晶陣 -->
+              ${isCleared
+                ? '<text x="180" y="96" text-anchor="middle" font-size="44">☀️✨</text>'
+                : `<polygon points="150,120 165,45 180,120" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2" opacity="0.9"/>
+                   <polygon points="175,120 192,35 210,120" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2" opacity="0.9"/>
+                   <polygon points="130,120 144,62 158,120" fill="#bae6fd" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>`
+              }
+              <text x="85" y="112" text-anchor="middle" font-size="30">🧙‍♂️</text>
+            </svg>
+          `;
+        case 'bomb':
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-b from-stone-900 via-amber-950 to-stone-900 border-2 border-rose-400/60 shadow-inner">
+              <!-- 石牆背景 -->
+              <rect x="110" y="20" width="140" height="110" rx="14" fill="#44403c" stroke="#a8a29e" stroke-width="3"/>
+              <!-- 炸彈本體或開啟的大門 -->
+              ${isCleared
+                ? `<rect x="135" y="35" width="90" height="95" rx="8" fill="#fef08a" />
+                   <text x="180" y="92" text-anchor="middle" font-size="36">🔓✨</text>`
+                : `<circle cx="180" cy="84" r="28" fill="#1c1917" stroke="#f43f5e" stroke-width="3"/>
+                   <path d="M180 56 Q192 40 206 42" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                   <circle cx="208" cy="42" r="5" fill="#ef4444" />
+                   <text x="180" y="91" text-anchor="middle" fill="#fda4af" font-size="16" font-weight="bold">00:05</text>`
+              }
+              <text x="72" y="116" text-anchor="middle" font-size="30">🧙‍♂️</text>
+            </svg>
+          `;
+        case 'abyss':
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-b from-purple-950 via-indigo-950 to-slate-950 border-2 border-purple-400/60 shadow-inner">
+              <!-- 左側懸崖 -->
+              <polygon points="0,85 95,85 75,150 0,150" fill="#312e81" />
+              <!-- 右側高台 -->
+              <polygon points="265,85 360,85 360,150 285,150" fill="#312e81" />
+              <!-- 彩虹魔法橋（過關出現） -->
+              ${isCleared
+                ? '<path d="M90 86 Q180 52 270 86" fill="none" stroke="#facc15" stroke-width="8" stroke-linecap="round"/>'
+                : '<text x="180" y="128" text-anchor="middle" fill="#818cf8" font-size="13" opacity="0.7">〰️ 萬丈深淵 〰️</text>'
+              }
+              <!-- 獅鷲獸與被困夥伴 -->
+              <text x="180" y="52" text-anchor="middle" font-size="34">🦅✨</text>
+              <text x="52" y="80" text-anchor="middle" font-size="28">🧙‍♂️</text>
+              <text x="312" y="80" text-anchor="middle" font-size="30">${comp.emoji}</text>
+            </svg>
+          `;
+        default:
+          return '';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. 畫面渲染函式群
+     * ============================================================================
+     */
+    function renderTopHUD() {
+      const comp = COMPANIONS[state.companionId];
+      const totalSteps = 6;
+      const currentStep = state.screen === 'boss' ? 6 : state.stageIndex + 1;
+
+      let heartsHtml = '';
+      for (let i = 0; i < state.maxHearts; i++) {
+        if (i < state.hearts) {
+          heartsHtml += `<span class="text-lg sm:text-xl drop-shadow">❤️</span>`;
+        } else {
+          heartsHtml += `<span class="text-lg sm:text-xl opacity-30 grayscale">🖤</span>`;
+        }
+      }
+
+      return `
+        <header class="bg-slate-900/90 backdrop-blur-md border-2 border-amber-400/60 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 mb-4 text-white shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- 左側：勇者與血量 -->
+            <div class="flex items-center gap-3">
+              <div class="bg-amber-500/20 border border-amber-400/50 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+                <span class="text-lg">🧙‍♂️</span>
+                <span class="font-bold text-amber-300 text-sm sm:text-base truncate max-w-[90px] sm:max-w-[140px]">${escapeHtml(state.heroName)}</span>
+              </div>
+              <div class="flex items-center gap-0.5" title="魔力愛心血量">
+                ${heartsHtml}
+              </div>
+            </div>
+
+            <!-- 中間：關卡進度與星星分數 -->
+            <div class="flex items-center gap-3 text-sm">
+              <span class="bg-indigo-900/90 border border-indigo-400/40 px-2.5 py-1 rounded-xl font-bold text-indigo-200">
+                第 ${currentStep} / ${totalSteps} 關
+              </span>
+              <span class="bg-amber-900/70 border border-amber-400/40 px-2.5 py-1 rounded-xl font-bold text-amber-300">
+                ⭐ ${state.score}
+              </span>
+              <span class="hidden md:inline-flex items-center gap-1 text-xs text-slate-300 bg-white/10 px-2.5 py-1 rounded-xl">
+                目標營救：${comp.emoji} ${comp.name}
+              </span>
+            </div>
+
+            <!-- 右側：咒語書與音效開關 -->
+            <div class="flex items-center gap-2">
+              <button id="open-spellbook-btn" class="magic-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow flex items-center gap-1">
+                <span>📖</span>
+                <span>咒語書</span>
+              </button>
+              <button id="toggle-sound-btn" class="magic-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm px-2.5 py-1.5 rounded-xl" title="切換音效">
+                ${SoundFX.isEnabled() ? '🔊' : '🔇'}
+              </button>
+            </div>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 h-full transition-all duration-500" style="width: ${(currentStep / totalSteps) * 100}%"></div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderStartScreen() {
+      const companionCards = Object.values(COMPANIONS).map(comp => {
+        const isSelected = state.companionId === comp.id;
+        return `
+          <button
+            type="button"
+            data-select-companion="${comp.id}"
+            class="magic-btn p-4 rounded-2xl border-2 text-center flex flex-col items-center gap-1.5 ${
+              isSelected
+                ? 'bg-amber-100 border-amber-600 ring-4 ring-amber-400/40 shadow-lg'
+                : 'bg-white/80 border-stone-300 hover:border-amber-400'
+            }"
+          >
+            <span class="text-4xl sm:text-5xl animate-float">${comp.emoji}</span>
+            <span class="font-bold text-stone-900 text-sm sm:text-base mt-1">${comp.name}</span>
+            <span class="text-xs text-stone-600">${comp.trait}</span>
+            ${isSelected ? '<span class="mt-1 text-xs font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full">✓ 營救目標</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 flex items-center justify-center py-2">
+          <div class="parchment-card rounded-3xl w-full p-5 sm:p-8 text-center space-y-6">
+            <!-- 頂部徽章 -->
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 bg-indigo-950 text-amber-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-amber-400/60 shadow">
+                <span>✨</span> 互動英語文法劇情冒險 RPG <span>✨</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black text-amber-950 tracking-tight leading-snug">
+                魔法森林大冒險：<span class="text-amber-700">咒語救援隊</span>
+              </h1>
+              <p class="text-sm sm:text-base text-stone-700 max-w-xl mx-auto leading-relaxed">
+                影子魔王把你的魔法夥伴關進城堡深處了！沿途有 <strong>6 道魔法關卡</strong>，選出正確的英文文法咒語，破解封印、救出夥伴吧！
+              </p>
+            </div>
+
+            <!-- 步驟一：輸入勇者名字 -->
+            <div class="parchment-subcard rounded-2xl p-4 max-w-md mx-auto text-left">
+              <label for="hero-name-input" class="block text-sm font-bold text-amber-900 mb-1.5">
+                1. 請輸入小勇者的名字：
+              </label>
+              <input
+                id="hero-name-input"
+                type="text"
+                maxlength="16"
+                value="${escapeHtml(state.heroName)}"
+                placeholder="例如：小勇者、Kevin、Mia"
+                class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-400 bg-white text-stone-900 font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <!-- 步驟二：選擇要營救的魔法夥伴 -->
+            <div class="space-y-2.5">
+              <p class="text-sm font-bold text-amber-900">2. 選擇一位被抓走的魔法夥伴來營救：</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${companionCards}
+              </div>
+            </div>
+
+            <!-- 開始冒險按鈕與咒語書預習 -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                id="start-adventure-btn"
+                class="magic-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 text-white font-black text-lg shadow-xl border-2 border-amber-200 flex items-center justify-center gap-2"
+              >
+                <span>⚔️</span>
+                <span>出發拯救夥伴！</span>
+              </button>
+              <button
+                id="open-spellbook-btn"
+                class="magic-btn w-full sm:w-auto px-5 py-4 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-amber-300 font-bold text-base shadow-lg border border-amber-400/50 flex items-center justify-center gap-2"
+              >
+                <span>📖</span>
+                <span>先看魔法咒語書</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStoryStage() {
+      const stage = state.stagesData[state.stageIndex];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const optionsHtml = stage.options.map((opt, idx) => {
+        let btnStyle = 'bg-white hover:bg-amber-50 border-stone-300 hover:border-amber-500 text-stone-800';
+        let statusIcon = '';
+
+        if (state.selectedOptionIdx === idx) {
+          if (opt.isCorrect) {
+            btnStyle = 'bg-emerald-100 border-emerald-600 text-emerald-950 ring-4 ring-emerald-400/40 animate-spell-burst';
+            statusIcon = '✅';
+          } else {
+            btnStyle = 'bg-rose-100 border-rose-500 text-rose-950 animate-shake';
+            statusIcon = '💥';
+          }
+        } else if (state.answeredCorrectly && opt.isCorrect) {
+          btnStyle = 'bg-emerald-100 border-emerald-600 text-emerald-950';
+          statusIcon = '✅';
+        }
+
+        return `
+          <button
+            type="button"
+            data-option-idx="${idx}"
+            ${state.answeredCorrectly ? 'disabled' : ''}
+            class="magic-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 font-semibold text-sm sm:text-base flex items-center justify-between gap-3 shadow-sm ${btnStyle}"
+          >
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-950 font-black flex items-center justify-center shrink-0 text-sm">
+                ${letters[idx]}
+              </span>
+              <span class="leading-snug">${escapeHtml(opt.text)}</span>
+            </div>
+            <span class="text-xl shrink-0">${statusIcon}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 精靈導師回饋區
+      let feedbackHtml = '';
+      if (state.lastFeedback) {
+        const isOk = state.lastFeedback.isCorrect;
+        feedbackHtml = `
+          <div class="rounded-2xl p-4 sm:p-5 border-2 ${
+            isOk
+              ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+              : 'bg-rose-50 border-rose-400 text-rose-950'
+          } space-y-3">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl sm:text-3xl shrink-0">${isOk ? '🧚‍♀️✨' : '🦉💡'}</span>
+              <div class="space-y-1">
+                <h4 class="font-bold text-base sm:text-lg">
+                  ${isOk ? '施法成功！精靈導師解析：' : '咒語反彈啦！看看精靈導師怎麼說：'}
+                </h4>
+                <p class="text-sm sm:text-base leading-relaxed">${escapeHtml(state.lastFeedback.text)}</p>
+              </div>
+            </div>
+            ${isOk ? `
+              <div class="pt-1 flex justify-end">
+                <button
+                  id="next-stage-btn"
+                  class="magic-btn px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg flex items-center gap-2"
+                >
+                  <span>${state.stageIndex < state.stagesData.length - 1 ? '繼續前進下一關' : '挑戰最終魔王封印陣'}</span>
+                  <span>➡️</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        ${renderTopHUD()}
+        <main class="parchment-card rounded-3xl p-4 sm:p-7 space-y-5 flex-1">
+          <!-- 關卡標題與文法標籤 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-300/70 pb-3">
+            <h2 class="text-xl sm:text-2xl font-black text-amber-950">${stage.title}</h2>
+            <span class="text-xs sm:text-sm font-bold bg-indigo-900 text-amber-300 px-3 py-1 rounded-full">
+              🔮 ${stage.grammarTag}
+            </span>
+          </div>
+
+          <!-- 劇情插畫與故事框 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-5">
+              ${renderSceneIllustration(stage.sceneType, state.answeredCorrectly)}
+            </div>
+            <div class="md:col-span-7 parchment-subcard rounded-2xl p-4 space-y-2">
+              <p class="text-sm sm:text-base text-stone-800 leading-relaxed">${stage.story}</p>
+              <div class="pt-1 border-t border-amber-300/60">
+                <p class="font-bold text-amber-950 text-sm sm:text-base">
+                  🎯 任務考驗：${escapeHtml(stage.question)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 咒語選項按鈕 -->
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+
+          <!-- 即時回饋區 -->
+          ${feedbackHtml}
+        </main>
+      `;
+    }
+
+    function renderBossStage() {
+      const comp = COMPANIONS[state.companionId];
+      const matchedCount = state.matchedIds.size;
+      const allMatched = matchedCount === BOSS_RUNE_PAIRS.length;
+
+      // 左欄：5 個關鍵魔法字
+      const wordButtonsHtml = state.bossWords.map(item => {
+        const isMatched = state.matchedIds.has(item.id);
+        const isSelected = state.selectedWordId === item.id;
+
+        let cls = 'bg-white hover:bg-amber-50 border-stone-300 text-stone-900';
+        if (isMatched) {
+          cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-75';
+        } else if (isSelected) {
+          cls = 'bg-amber-200 border-amber-600 text-amber-950 ring-4 ring-amber-400/50 scale-[1.02]';
+        }
+
+        return `
+          <button
+            type="button"
+            data-boss-word="${item.id}"
+            ${isMatched ? 'disabled' : ''}
+            class="magic-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between gap-2 shadow-sm ${cls}"
+          >
+            <div>
+              <div class="font-black text-lg sm:text-xl tracking-wide text-indigo-950">${item.word}</div>
+              ${state.showBossClues ? `<div class="text-xs font-bold text-amber-800 mt-0.5">${item.badge}</div>` : ''}
+            </div>
+            <span class="text-xl">${isMatched ? '🔓' : isSelected ? '✨' : '🔮'}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 右欄：5 個英文定義符文
+      const defButtonsHtml = state.bossDefs.map(item => {
+        const isMatched = state.matchedIds.has(item.id);
+        const isSelected = state.selectedDefId === item.id;
+
+        let cls = 'bg-white hover:bg-indigo-50 border-stone-300 text-stone-800';
+        if (isMatched) {
+          cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-75';
+        } else if (isSelected) {
+          cls = 'bg-indigo-100 border-indigo-600 text-indigo-950 ring-4 ring-indigo-400/50 scale-[1.02]';
+        }
+
+        return `
+          <button
+            type="button"
+            data-boss-def="${item.id}"
+            ${isMatched ? 'disabled' : ''}
+            class="magic-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between gap-2.5 shadow-sm ${cls}"
+          >
+            <div class="space-y-1">
+              <div class="font-semibold text-xs sm:text-sm leading-snug text-slate-900">
+                "${escapeHtml(item.definitionEn)}"
+              </div>
+              ${state.showBossClues ? `
+                <div class="text-xs text-amber-900 bg-amber-100/80 px-2 py-1 rounded-lg font-medium">
+                  ${escapeHtml(item.clueZh)}
+                </div>
+              ` : ''}
+            </div>
+            <span class="text-lg shrink-0">${isMatched ? '✅' : '📜'}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 魔王戰回饋區
+      let bossFeedbackHtml = '';
+      if (state.bossFeedback) {
+        const isOk = state.bossFeedback.isCorrect;
+        bossFeedbackHtml = `
+          <div class="rounded-2xl p-4 border-2 ${
+            isOk ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-rose-50 border-rose-400 text-rose-950 animate-shake'
+          } flex items-start gap-3">
+            <span class="text-2xl shrink-0">${isOk ? '⚡✨' : '💥🦉'}</span>
+            <div>
+              <h4 class="font-bold text-sm sm:text-base">${escapeHtml(state.bossFeedback.title)}</h4>
+              <p class="text-xs sm:text-sm mt-0.5 leading-relaxed">${escapeHtml(state.bossFeedback.text)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderTopHUD()}
+        <main class="parchment-card rounded-3xl p-4 sm:p-7 space-y-5 flex-1">
+          <!-- 魔王戰頂部橫幅 -->
+          <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 border-2 border-amber-400/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="text-4xl sm:text-5xl animate-float">😈⛓️${comp.emoji}</div>
+              <div>
+                <span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">最終魔王戰：五大符文封印陣</span>
+                <h2 class="text-lg sm:text-xl font-black text-amber-300 mt-1">解除 5 道鎖鏈，救出 ${comp.name}！</h2>
+                <p class="text-xs sm:text-sm text-slate-300">先點左邊的「魔法關鍵字」，再點右邊對應的「英文魔法定義」即可解開封印！</p>
+              </div>
+            </div>
+
+            <!-- 中文小線索切換開關 -->
+            <button
+              id="toggle-boss-clues-btn"
+              class="magic-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border ${
+                state.showBossClues
+                  ? 'bg-amber-400 text-slate-950 border-amber-200'
+                  : 'bg-slate-800 text-amber-300 border-amber-400/50'
+              }"
+            >
+              💡 中文小線索：${state.showBossClues ? '開啟中' : '已隱藏'}
+            </button>
+          </div>
+
+          <!-- 鎖鏈解除進度 -->
+          <div class="flex items-center justify-between bg-amber-100/80 border border-amber-300 rounded-xl px-4 py-2 text-sm font-bold text-amber-950">
+            <span>封印解除進度：${matchedCount} / 5 道符文</span>
+            <span>${allMatched ? '🎉 全部封印已解除！' : '👆 請配對左右兩側符文'}</span>
+          </div>
+
+          <!-- 即時配對回饋 -->
+          ${bossFeedbackHtml}
+
+          <!-- 左右兩欄配對區 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900 px-1">1. 選擇魔法關鍵字</div>
+              ${wordButtonsHtml}
+            </div>
+            <div class="md:col-span-8 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-900 px-1">2. 配對正確英文定義</div>
+              ${defButtonsHtml}
+            </div>
+          </div>
+
+          <!-- 全部解除後的救援按鈕 -->
+          ${allMatched ? `
+            <div class="pt-2 text-center">
+              <button
+                id="finish-rescue-btn"
+                class="magic-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-amber-400 text-slate-950 font-black text-lg shadow-2xl border-2 border-white animate-spell-burst"
+              >
+                🏆 打開黃金牢籠，救出 ${comp.name}！
+              </button>
+            </div>
+          ` : ''}
+        </main>
+      `;
+    }
+
+    function renderVictoryScreen() {
+      const comp = COMPANIONS[state.companionId];
+      // 根據失誤次數評定星等
+      const mistakeCount = state.mistakes.length;
+      let starRank = '★★★ 傳說級皇家文法大法師';
+      let rankComment = '太驚人了！你幾乎零失誤破解了所有文法封印，連影子魔王都佩服你的魔法實力！';
+      if (mistakeCount >= 1 && mistakeCount <= 2) {
+        starRank = '★★☆ 黃金級森林咒語騎士';
+        rankComment = '表現非常棒！你成功運用平行時空眼鏡與拆彈魔法救出了夥伴！';
+      } else if (mistakeCount > 2) {
+        starRank = '★☆☆ 潛力級見習魔法使';
+        rankComment = '恭喜完成冒險並成功救出夥伴！看看下方的修練回顧，再挑戰一次就能拿到三顆星喔！';
+      }
+
+      // 錯題回顧區塊
+      let mistakesHtml = '';
+      if (state.mistakes.length === 0) {
+        mistakesHtml = `
+          <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-center text-emerald-950">
+            <p class="font-bold text-base">🌟 完美全對紀錄！本趟冒險沒有任何咒語失誤！</p>
+          </div>
+        `;
+      } else {
+        const itemsHtml = state.mistakes.map((m, i) => `
+          <div class="bg-white border border-amber-300 rounded-xl p-3.5 text-left space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full">修練重點 ${i + 1}：${escapeHtml(m.stageTitle)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-700"><strong>題目情境：</strong>${escapeHtml(m.questionSummary)}</p>
+            <p class="text-xs sm:text-sm text-rose-700"><strong>曾誤選：</strong>${escapeHtml(m.wrongChoice)}</p>
+            <p class="text-xs sm:text-sm text-emerald-800"><strong>正確咒語：</strong>${escapeHtml(m.correctAnswer)}</p>
+            <p class="text-xs text-stone-600 bg-amber-50 p-2 rounded-lg mt-1">💡 ${escapeHtml(m.tip)}</p>
+          </div>
+        `).join('');
+
+        mistakesHtml = `
+          <div class="parchment-subcard rounded-2xl p-4 space-y-3 text-left">
+            <h3 class="font-bold text-amber-950 text-base flex items-center gap-2">
+              <span>📜</span> 魔法師修練回顧（共記錄 ${state.mistakes.length} 次施法調整）
+            </h3>
+            <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex items-center justify-center py-2">
+          <div class="parchment-card rounded-3xl w-full p-5 sm:p-8 text-center space-y-5 relative overflow-hidden">
+            <!-- 證書頂部裝飾 -->
+            <div class="inline-block bg-gradient-to-r from-amber-600 to-yellow-600 text-white text-xs sm:text-sm font-black px-5 py-1.5 rounded-full shadow tracking-wider">
+              ROYAL GRAMMAR ARCHMAGE CERTIFICATE
+            </div>
+
+            <div class="space-y-1">
+              <h1 class="text-2xl sm:text-4xl font-black text-amber-950">皇家文法大法師救援證書</h1>
+              <p class="text-sm text-stone-600">茲證明小勇者成功破解魔法森林六大文法封印</p>
+            </div>
+
+            <!-- 勇者與夥伴合照框 -->
+            <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 border-4 border-amber-400 shadow-xl max-w-lg mx-auto space-y-3">
+              <div class="flex items-center justify-center gap-4 text-5xl sm:text-6xl">
+                <span class="animate-float">🧙‍♂️</span>
+                <span class="text-3xl text-amber-300">💖</span>
+                <span class="animate-float">${comp.emoji}</span>
+              </div>
+              <div>
+                <p class="text-xs text-amber-300 uppercase tracking-widest">Hero & Rescued Companion</p>
+                <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
+                  ${escapeHtml(state.heroName)} ＆ ${comp.name}
+                </h2>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-sm">
+                <div class="bg-white/10 rounded-xl py-2 px-3">
+                  <div class="text-xs text-slate-300">獲得魔力星星</div>
+                  <div class="font-black text-amber-300 text-lg">⭐ ${state.score} 分</div>
+                </div>
+                <div class="bg-white/10 rounded-xl py-2 px-3">
+                  <div class="text-xs text-slate-300">大法師稱號</div>
+                  <div class="font-bold text-emerald-300 text-xs sm:text-sm mt-0.5">${starRank}</div>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-indigo-200 leading-relaxed pt-1">
+                ${rankComment}
+              </p>
+            </div>
+
+            <!-- 錯題回顧區 -->
+            ${mistakesHtml}
+
+            <!-- 底部操作按鈕 -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                id="play-again-btn"
+                class="magic-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg"
+              >
+                🔄 再挑戰一次（題目順序重新洗牌）
+              </button>
+              <button
+                id="back-home-btn"
+                class="magic-btn w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-base"
+              >
+                🏠 更換夥伴或名字
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 6. 互動事件處理邏輯
+     * ============================================================================
+     */
+    function handleStoryOptionClick(idx) {
+      if (state.answeredCorrectly) return;
+      const stage = state.stagesData[state.stageIndex];
+      const chosen = stage.options[idx];
+      if (!chosen) return;
+
+      state.selectedOptionIdx = idx;
+
+      if (chosen.isCorrect) {
+        SoundFX.playCorrect();
+        state.answeredCorrectly = true;
+        state.combo += 1;
+        const bonus = state.combo >= 2 ? 20 : 0;
+        state.score += 100 + bonus;
+        state.lastFeedback = {
+          isCorrect: true,
+          text: chosen.feedback + (bonus > 0 ? `（連續施法成功！額外獲得 +${bonus} 顆魔力星星！）` : '')
+        };
+      } else {
+        SoundFX.playWrong();
+        state.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        const correctOpt = stage.options.find(o => o.isCorrect);
+        state.lastFeedback = {
+          isCorrect: false,
+          text: chosen.feedback
+        };
+        // 記錄錯題
+        state.mistakes.push({
+          stageTitle: stage.title,
+          questionSummary: stage.question,
+          wrongChoice: chosen.text,
+          correctAnswer: correctOpt ? correctOpt.text : '',
+          tip: chosen.feedback
+        });
+
+        // 若愛心歸零，顯示精靈祝福復活視窗
+        if (state.hearts === 0) {
+          setTimeout(() => {
+            const modal = document.getElementById('revive-modal');
+            if (modal) {
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+          }, 450);
+        }
+      }
+
+      render();
+    }
+
+    function handleBossSelection(type, id) {
+      if (state.matchedIds.has(id)) return;
+      SoundFX.playClick();
+
+      if (type === 'word') {
+        state.selectedWordId = state.selectedWordId === id ? null : id;
+      } else {
+        state.selectedDefId = state.selectedDefId === id ? null : id;
+      }
+
+      // 若左右兩邊都選了，進行比對
+      if (state.selectedWordId && state.selectedDefId) {
+        const wordObj = BOSS_RUNE_PAIRS.find(p => p.id === state.selectedWordId);
+        const defObj = BOSS_RUNE_PAIRS.find(p => p.id === state.selectedDefId);
+
+        if (state.selectedWordId === state.selectedDefId) {
+          // 配對成功！
+          SoundFX.playCorrect();
+          state.matchedIds.add(wordObj.id);
+          state.score += 80;
+          state.bossFeedback = {
+            isCorrect: true,
+            title: `封印解除！「${wordObj.word}」配對成功！`,
+            text: wordObj.explainZh
+          };
+        } else {
+          // 配對錯誤
+          SoundFX.playWrong();
+          state.hearts = Math.max(0, state.hearts - 1);
+          state.bossFeedback = {
+            isCorrect: false,
+            title: `符文排斥！「${wordObj.word}」與這個定義不符喔！`,
+            text: `提示：${wordObj.clueZh}`
+          };
+          state.mistakes.push({
+            stageTitle: '第六關：五大符文封印陣',
+            questionSummary: `找出關鍵字 "${wordObj.word}" 的英文定義`,
+            wrongChoice: defObj ? defObj.definitionEn : '',
+            correctAnswer: wordObj.definitionEn,
+            tip: wordObj.explainZh
+          });
+
+          if (state.hearts === 0) {
+            setTimeout(() => {
+              const modal = document.getElementById('revive-modal');
+              if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+              }
+            }, 450);
+          }
+        }
+
+        state.selectedWordId = null;
+        state.selectedDefId = null;
+      }
+
+      render();
+    }
+
+    /**
+     * ============================================================================
+     * 7. 魔法咒語書內的「平行時空眼鏡」互動切換器
+     * ============================================================================
+     */
+    function updateSpellbookGlassesUI() {
+      const btn = document.getElementById('glasses-toggle-btn');
+      const desc = document.getElementById('glasses-desc');
+      const examples = document.getElementById('glasses-examples');
+      if (!btn || !desc || !examples) return;
+
+      if (!state.glassesOn) {
+        btn.textContent = '戴上金色白日夢眼鏡 ✨';
+        btn.className = 'magic-btn px-4 py-2 rounded-xl font-bold text-sm shadow-md bg-amber-400 hover:bg-amber-300 text-slate-950';
+        desc.innerHTML = '目前在【現實世界】：描述現在的真實情況，be 動詞正常使用 <code class="bg-white/15 px-1.5 py-0.5 rounded text-amber-200">am / is</code>。';
+        examples.innerHTML = `
+          <div>1. I <strong class="text-sky-300">am</strong> short.（我現在很矮——事實）</div>
+          <div>2. The world <strong class="text-sky-300">is</strong> cold.（世界現在很冷酷——事實）</div>
+          <div>3. I <strong class="text-sky-300">am</strong> not rich.（我現在沒有錢——事實）</div>
+        `;
+      } else {
+        btn.textContent = '摘下眼鏡回到現實 👓';
+        btn.className = 'magic-btn px-4 py-2 rounded-xl font-bold text-sm shadow-md bg-emerald-400 hover:bg-emerald-300 text-slate-950';
+        desc.innerHTML = '已戴上【平行時空眼鏡】：進入想像與許願世界！動詞退一步，所有 <code class="bg-white/15 px-1.5 py-0.5 rounded text-amber-200">am / is</code> 全部變形為 <strong class="text-amber-300 underline">were</strong>！';
+        examples.innerHTML = `
+          <div>1. I wish I <strong class="text-amber-300 text-base">were</strong> taller!（真希望我現在更高！）</div>
+          <div>2. If only the world <strong class="text-amber-300 text-base">were</strong> kinder!（要是世界更善良就好了！）</div>
+          <div>3. If I <strong class="text-amber-300 text-base">were</strong> rich, I <strong class="text-amber-300 text-base">would</strong> help others.（如果我有錢，我就會幫助別人。）</div>
+        `;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. 主渲染與事件委派綁定
+     * ============================================================================
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (state.screen === 'start') {
+        app.innerHTML = renderStartScreen();
+      } else if (state.screen === 'stage') {
+        app.innerHTML = renderStoryStage();
+      } else if (state.screen === 'boss') {
+        app.innerHTML = renderBossStage();
+      } else if (state.screen === 'victory') {
+        app.innerHTML = renderVictoryScreen();
+      }
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      // 開始頁事件
+      const nameInput = document.getElementById('hero-name-input');
+      if (nameInput) {
+        nameInput.addEventListener('input', (e) => {
+          state.heroName = e.target.value.trim() || '小勇者';
+        });
+      }
+
+      document.querySelectorAll('[data-select-companion]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.companionId = btn.getAttribute('data-select-companion');
+          render();
+        });
+      });
+
+      const startBtn = document.getElementById('start-adventure-btn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => {
+          const inp = document.getElementById('hero-name-input');
+          if (inp && inp.value.trim()) {
+            state.heroName = inp.value.trim();
+          }
+          SoundFX.playCorrect();
+          resetGame(true);
+        });
+      }
+
+      // 關卡選項事件
+      document.querySelectorAll('[data-option-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-option-idx'));
+          handleStoryOptionClick(idx);
+        });
+      });
+
+      // 下一關按鈕
+      const nextBtn = document.getElementById('next-stage-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          if (state.stageIndex < state.stagesData.length - 1) {
+            state.stageIndex += 1;
+            state.answeredCorrectly = false;
+            state.selectedOptionIdx = null;
+            state.lastFeedback = null;
+          } else {
+            state.screen = 'boss';
+          }
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // 第六關魔王戰事件
+      document.querySelectorAll('[data-boss-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleBossSelection('word', btn.getAttribute('data-boss-word'));
+        });
+      });
+
+      document.querySelectorAll('[data-boss-def]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleBossSelection('def', btn.getAttribute('data-boss-def'));
+        });
+      });
+
+      const toggleCluesBtn = document.getElementById('toggle-boss-clues-btn');
+      if (toggleCluesBtn) {
+        toggleCluesBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.showBossClues = !state.showBossClues;
+          render();
+        });
+      }
+
+      const finishRescueBtn = document.getElementById('finish-rescue-btn');
+      if (finishRescueBtn) {
+        finishRescueBtn.addEventListener('click', () => {
+          SoundFX.playVictory();
+          state.screen = 'victory';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // 勝利頁按鈕
+      const playAgainBtn = document.getElementById('play-again-btn');
+      if (playAgainBtn) {
+        playAgainBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          resetGame(true);
+        });
+      }
+
+      const backHomeBtn = document.getElementById('back-home-btn');
+      if (backHomeBtn) {
+        backHomeBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.screen = 'start';
+          render();
+        });
+      }
+
+      // 頂部 HUD 咒語書與音效開關
+      document.querySelectorAll('#open-spellbook-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const modal = document.getElementById('spellbook-modal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateSpellbookGlassesUI();
+          }
+        });
+      });
+
+      const soundBtn = document.getElementById('toggle-sound-btn');
+      if (soundBtn) {
+        soundBtn.addEventListener('click', () => {
+          const isNowOn = SoundFX.toggle();
+          if (isNowOn) SoundFX.playClick();
+          render();
+        });
+      }
+    }
+
+    // 產生背景微光星空
+    function initStarfield() {
+      const container = document.getElementById('starfield');
+      if (!container) return;
+      let starsHtml = '';
+      for (let i = 0; i < 28; i++) {
+        const left = (i * 37) % 100;
+        const top = (i * 53) % 100;
+        const size = (i % 3) + 2;
+        const delay = (i % 5) * 0.6;
+        starsHtml += `<div class="star-twinkle absolute rounded-full bg-amber-200" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></div>`;
+      }
+      container.innerHTML = starsHtml;
+    }
+
+    // 全域 Modal 按鈕初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initStarfield();
+
+      const closeSpellbookBtn = document.getElementById('close-spellbook-btn');
+      const spellbookModal = document.getElementById('spellbook-modal');
+      if (closeSpellbookBtn && spellbookModal) {
+        closeSpellbookBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          spellbookModal.classList.add('hidden');
+          spellbookModal.classList.remove('flex');
+        });
+        spellbookModal.addEventListener('click', (e) => {
+          if (e.target === spellbookModal) {
+            spellbookModal.classList.add('hidden');
+            spellbookModal.classList.remove('flex');
+          }
+        });
+      }
+
+      const glassesToggleBtn = document.getElementById('glasses-toggle-btn');
+      if (glassesToggleBtn) {
+        glassesToggleBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.glassesOn = !state.glassesOn;
+          updateSpellbookGlassesUI();
+        });
+      }
+
+      const reviveBtn = document.getElementById('revive-confirm-btn');
+      const reviveModal = document.getElementById('revive-modal');
+      if (reviveBtn && reviveModal) {
+        reviveBtn.addEventListener('click', () => {
+          SoundFX.playCorrect();
+          state.hearts = state.maxHearts;
+          reviveModal.classList.add('hidden');
+          reviveModal.classList.remove('flex');
+          render();
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
