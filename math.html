@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>超越盃幾何與圖形神探：先思考・再動手大冒險（無遮擋高清圖解版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #fbf8f1;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 印章與動畫特效 */
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      75% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .shake-box {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* 確保所有 SVG 圖片框永遠明亮、高對比、無遮擋 */
+    .hd-diagram-box {
+      background-color: #ffffff;
+      border: 3px solid #1e3a8a;
+      box-shadow: 0 8px 20px -4px rgba(30, 58, 138, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#fbf8f1] text-slate-800">
+
+  <!-- 頂部溫暖護眼深藍導覽列 -->
+  <header class="bg-[#1e3a8a] text-white sticky top-0 z-30 shadow-md border-b-4 border-amber-400">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-[#1e3a8a] flex items-center justify-center text-2xl font-black shadow-sm border-2 border-white">
+          🦉
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-base sm:text-xl tracking-wide text-white">超越盃幾何與圖形神探</h1>
+            <span class="hidden sm:inline-block text-xs font-black bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full">無遮擋高清圖解版</span>
+          </div>
+          <p class="text-amber-200 text-xs sm:text-sm font-bold">先看清圖片思考・再解鎖動手驗證</p>
+        </div>
+      </div>
+
+      <!-- 模式與關卡切換按鈕列 -->
+      <nav id="top-nav" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+        <!-- 由 JS 動態生成 4 關 + 四題圖片總覽按鈕 -->
+      </nav>
+
+      <!-- 右側工具鈕：防粗心心法 & 音效 -->
+      <div class="flex items-center gap-2">
+        <button onclick="openTipsModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-[#1e3a8a] font-black text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          <span>🎓</span>
+          <span>防粗心口訣</span>
+        </button>
+        <button id="sound-btn" onclick="toggleSound()" title="音效開關" class="p-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-amber-300 border border-blue-700 transition active:scale-95">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容舞台 -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- 【模式 A：單關闖關舞台】 -->
+    <div id="single-level-view" class="flex flex-col gap-5">
+
+      <!-- 1. 置頂題目與貓頭鷹教練提示橫幅 -->
+      <section class="bg-white border-2 border-blue-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="lvl-badge" class="px-3 py-1 rounded-full bg-[#1e3a8a] text-white font-black text-xs sm:text-sm">
+              第一關：方格斜邊面積之謎
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+              👁️ 圖片 100% 清晰無遮擋
+            </span>
+          </div>
+          <button onclick="resetCurrentLevel()" class="text-xs font-bold text-slate-400 hover:text-orange-600 underline transition">
+            ↺ 重置本關進度
+          </button>
+        </div>
+
+        <!-- 題目敘述 -->
+        <p id="problem-text" class="text-slate-900 font-black text-base sm:text-lg leading-relaxed bg-amber-50/80 border-l-4 border-orange-500 px-3.5 py-2.5 rounded-r-xl mb-3">
+          <!-- JS 填入題目 -->
+        </p>
+
+        <!-- 貓頭鷹教練即時回饋 -->
+        <div id="owl-box" class="flex items-start sm:items-center gap-3 bg-blue-50/90 border border-blue-200 rounded-2xl p-3 transition-all">
+          <span id="owl-emoji" class="text-2xl sm:text-3xl flex-shrink-0">🦉</span>
+          <p id="owl-msg" class="text-sm sm:text-base font-bold text-[#1e3a8a] leading-snug">
+            <!-- JS 填入教練提示 -->
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. 核心雙區塊：上方/左側【100% 無遮擋高清幾何圖形】 + 下方/右側【先思考 → 再動手步驟區】 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 高清幾何圖形展示區 (永遠明亮、無任何遮罩、手機端永遠置頂！) -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="hd-diagram-box rounded-3xl p-3 sm:p-4 relative">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs sm:text-sm font-black text-[#1e3a8a] flex items-center gap-1.5">
+                <span>📐</span> 高清題目圖解（請先仔細觀察圖形細節）
+              </span>
+              <span id="diagram-status-tag" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-orange-800 border border-orange-300">
+                步驟 1：觀察與思考中
+              </span>
+            </div>
+
+            <!-- SVG 畫布容器：絕不覆蓋任何遮罩或模糊層 -->
+            <div class="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center">
+              <svg id="main-svg" viewBox="0 0 600 400" class="w-full h-auto max-h-[420px] block"></svg>
+            </div>
+          </div>
+
+          <!-- 步驟 2：動手驗證工具列 (思考完成前僅鎖定按鈕，絕不遮擋上方圖片！) -->
+          <div id="hands-on-panel" class="rounded-3xl border-2 p-4 transition-all bg-slate-100 border-slate-300">
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="hands-on-title" class="font-black text-sm sm:text-base text-slate-600 flex items-center gap-1.5">
+                <span>🔒</span> 步驟 2：動手實驗驗證工具（完成右方思考題後解鎖）
+              </h3>
+            </div>
+            <div id="hands-on-buttons" class="flex flex-wrap items-center gap-2.5">
+              <!-- JS 動態生成鎖定或解鎖後的工具按鈕 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 1 與最終作答互動區 -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div id="step-cards-container" class="space-y-4">
+            <!-- JS 動態生成思考題卡片與最終作答區 -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 【模式 B：🖼️ 四題圖片總覽模式】 -->
+    <div id="overview-view" class="hidden flex-col gap-5">
+      <div class="bg-white border-2 border-blue-200 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-[#1e3a8a] flex items-center gap-2">
+            <span>🖼️</span> 四大關卡高清幾何圖形總覽
+          </h2>
+          <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">
+            家長與孩子可以先在這裡一次看清所有題目與圖形細節，討論完思路後再點擊「進入闖關」挑戰！
+          </p>
+        </div>
+        <button onclick="setViewMode('single')" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-black text-sm shadow transition active:scale-95">
+          🔙 返回單關闖關模式
+        </button>
+      </div>
+
+      <!-- 2x2 響應式四題圖形卡片網格 -->
+      <div id="overview-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- JS 動態生成 4 題完整卡片與清晰 SVG -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 彈窗 1：神探防粗心口訣卡 -->
+  <div id="tips-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#fbf8f1] border-4 border-[#1e3a8a] rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-blue-200 pb-3 mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-[#1e3a8a] flex items-center gap-2">
+          <span>🎓</span> 神探「先思考・再動手」四大防粗心口訣
+        </h2>
+        <button onclick="closeTipsModal()" class="w-9 h-9 rounded-full bg-slate-200 hover:bg-orange-500 hover:text-white font-black text-slate-700 transition">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+        <div class="bg-white border-2 border-blue-200 rounded-2xl p-4">
+          <div class="font-black text-[#1e3a8a] text-base mb-1">1️⃣ 斜邊面積用「大框減空白」</div>
+          <p class="text-slate-700 font-medium leading-relaxed">方格紙上看到斜線，先框出緊貼頂點的大正方形，算整數面積再減掉外圍 4 個直角三角形（記得底×高÷2）。</p>
+        </div>
+        <div class="bg-white border-2 border-orange-200 rounded-2xl p-4">
+          <div class="font-black text-orange-700 text-base mb-1">2️⃣ 金字塔逐層寫算式</div>
+          <p class="text-slate-700 font-medium leading-relaxed">第 1 層 1 個、第 2 層 2 個、第 3 層 3 個……把每一層數字寫出來再相加，看清楚題目問的是「相差幾個」。</p>
+        </div>
+        <div class="bg-white border-2 border-rose-200 rounded-2xl p-4">
+          <div class="font-black text-rose-700 text-base mb-1">3️⃣ 半點時針在兩數字正中間</div>
+          <p class="text-slate-700 font-medium leading-relaxed">時鐘 1 大格是 30°，半格就是 15°！3 時 30 分時，時針不在 3 上面，而是走到 3 和 4 的正中間。</p>
+        </div>
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4">
+          <div class="font-black text-emerald-700 text-base mb-1">4️⃣ 半徑變直徑・間隔要減 1</div>
+          <p class="text-slate-700 font-medium leading-relaxed">圓環寬度要看「直徑 = 半徑 × 2」；5 個圓環連成一排，中間只有 5 - 1 = 4 個重疊處！</p>
+        </div>
+      </div>
+      <div class="mt-5 text-center">
+        <button onclick="closeTipsModal()" class="px-6 py-2.5 rounded-xl bg-[#1e3a8a] hover:bg-blue-800 text-white font-black text-base shadow transition active:scale-95">
+          懂了！繼續看圖闖關 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：過關慶祝視窗 -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#fbf8f1] border-4 border-emerald-500 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="text-5xl mb-2">🏆🎉⭐</div>
+      <h2 id="victory-title" class="text-2xl font-black text-[#1e3a8a] mb-2">恭喜破案！</h2>
+      <p id="victory-desc" class="text-slate-700 font-bold text-sm sm:text-base mb-5 leading-relaxed"></p>
+      <div class="flex justify-center gap-3">
+        <button onclick="closeVictoryModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+          留在這關看圖
+        </button>
+        <button id="victory-next-btn" onclick="goNextLevel()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base shadow transition active:scale-95">
+          挑戰下一關 ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 輕量音效引擎
+    // ==========================================
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', dur = 0.14, vol = 0.16, delay = 0) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      wrong: () => { playTone(180, 'sawtooth', 0.15, 0.16, 0); playTone(145, 'sawtooth', 0.2, 0.16, 0.12); },
+      unlock: () => { playTone(523.25, 'triangle', 0.12, 0.18, 0); playTone(659.25, 'triangle', 0.12, 0.18, 0.09); playTone(783.99, 'triangle', 0.2, 0.2, 0.18); },
+      tool: () => { playTone(740, 'sine', 0.09, 0.15, 0); playTone(987.77, 'sine', 0.15, 0.15, 0.07); },
+      win: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.22, 0.2, i * 0.1)); }
+    };
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) SFX.tool();
+    }
+
+    // ==========================================
+    // 2. 四道關卡完整題庫與高清 SVG 繪圖器
+    // ==========================================
+    const LEVEL_META = [
+      {
+        id: 1,
+        short: '方格斜邊面積',
+        title: '第一關：方格斜邊面積之謎',
+        icon: '📐',
+        problem: '下方 6×6 方格紙中，每一小格的邊長都是 1 公分。請問中央淺藍色的傾斜四邊形，面積是多少平方公分？',
+        thinkQ1: {
+          title: '【思考步驟 1】先框出緊貼頂點的大正方形外框',
+          prompt: '請觀察上方的方格紙，虛線框出的大正方形外框，邊長是幾公分？外框總面積是多少？',
+          options: [
+            { text: '邊長 4 cm，外框面積 4 × 4 = 16 cm²', correct: false, hint: '再數一次大虛線框！從刻度 0 到刻度 5，共有 5 格喔！' },
+            { text: '邊長 5 cm，外框面積 5 × 5 = 25 cm²', correct: true },
+            { text: '邊長 6 cm，外框面積 6 × 6 = 36 cm²', correct: false, hint: '6×6 是整張方格紙的大小，緊貼藍色頂點的虛線框是 5×5 喔！' }
+          ]
+        },
+        thinkQ2: {
+          title: '【思考步驟 2】算出外圍 4 個空白直角三角形',
+          prompt: '大正方形 (25 cm²) 扣除藍色四邊形後，外面有 4 個一模一樣的空白直角三角形（每個底 4 cm、高 1 cm）。請問這 4 個空白三角形合起來面積是多少？',
+          options: [
+            { text: '每個 4 × 1 ÷ 2 = 2 cm²，4 個共 8 cm²', correct: true },
+            { text: '每個 4 × 1 = 4 cm²，4 個共 16 cm²', correct: false, hint: '小心！直角三角形面積要記得「底 × 高 ÷ 2」喔！' },
+            { text: '每個 3 × 1 ÷ 2 = 1.5 cm²，4 個共 6 cm²', correct: false, hint: '數數看大虛線框每條邊被頂點分成 4 格和 1 格，所以底是 4 cm 喔！' }
+          ]
+        },
+        unitLabel: '平方公分 (cm²)',
+        answer: 17
+      },
+      {
+        id: 2,
+        short: '三角金字塔',
+        title: '第二關：三角金字塔規律密碼',
+        icon: '🔺',
+        problem: '觀察上方彩色小三角形排成的金字塔規律：圖一有 1 層（1 個）、圖二有 2 層（1+2 = 3 個）、圖三有 3 層（1+2+3 = 6 個）。請問「圖五」會比「圖三」多出幾個小三角形？',
+        thinkQ1: {
+          title: '【思考步驟 1】找出每一層增加的規律',
+          prompt: '看清楚上方的彩色金字塔！圖一有 1 層、圖二第 2 層多了 2 個、圖三第 3 層多了 3 個。照這個規律，圖四（4層）和圖五（5層）各有幾個？',
+          options: [
+            { text: '圖四 10 個（1+2+3+4），圖五 15 個（1+2+3+4+5）', correct: true },
+            { text: '圖四 8 個，圖五 10 個（每次固定加 2 個）', correct: false, hint: '看圖三最下面那排有 3 個，所以圖四最下面會增加 4 個、圖五增加 5 個喔！' },
+            { text: '圖四 12 個，圖五 18 個', correct: false, hint: '把每層數量加起來：1 + 2 + 3 + 4 = 10，再加上第 5 層的 5 個 = 15！' }
+          ]
+        },
+        thinkQ2: {
+          title: '【思考步驟 2】看清題目問「圖五比圖三多幾個」',
+          prompt: '圖五總共有 15 個，圖三總共有 6 個。請問「圖五比圖三多幾個」該怎麼列式？（其實就是多出來的第 4 層 + 第 5 層！）',
+          options: [
+            { text: '直接寫圖五的總數 15 個', correct: false, hint: '題目問的是「圖五比圖三多幾個」，不是問圖五總共有幾個喔！' },
+            { text: '15 - 6 = 9 個（也就是第 4 層 4 個 + 第 5 層 5 個）', correct: true },
+            { text: '15 + 6 = 21 個', correct: false, hint: '比較「多幾個」要用減法，不是把兩張圖加起來喔！' }
+          ]
+        },
+        unitLabel: '個小三角形',
+        answer: 9
+      },
+      {
+        id: 3,
+        short: '時鐘夾角雷達',
+        title: '第三關：時鐘夾角雷達',
+        icon: '🕒',
+        problem: '觀察上方的大錶面時鐘，現在時刻是「3 時 30 分」。請問此時「時針（紅色短針）」與「分針（藍色長針）」之間的夾角是幾度？',
+        thinkQ1: {
+          title: '【思考步驟 1】先算時鐘 1 大格是幾度',
+          prompt: '一個圓周是 360°，時鐘表面被數字 1～12 平分成 12 個大格。請問相鄰兩個數字之間（1 大格）是幾度？',
+          options: [
+            { text: '360° ÷ 12 = 30°', correct: true },
+            { text: '360° ÷ 60 = 6°', correct: false, hint: '6° 是 1 小格（1 分鐘）的角度，1 大格有 5 小格，360° ÷ 12 = 30° 喔！' },
+            { text: '90° ÷ 2 = 45°', correct: false, hint: '從 12 到 3 是直角 90°，中間有 3 個大格，所以 1 大格是 90° ÷ 3 = 30°！' }
+          ]
+        },
+        thinkQ2: {
+          title: '【思考步驟 2】破除陷阱：3 時 30 分的時針指在哪裡？',
+          prompt: '仔細看上方時鐘圖！分針（藍色）指著 6，那紅色短針（時針）指在數字 3 上面，還是 3 和 4 的正中間？',
+          options: [
+            { text: '正對著數字 3，所以夾角剛好 3 大格 = 90°', correct: false, hint: '放大看上方圖形的紅色短針！因為已經過了 30 分鐘（半小時），時針已經往 4 走了半格喔！' },
+            { text: '停在 3 和 4 正中間！所以到 6 之間是「2 大格半」', correct: true },
+            { text: '已經走到數字 4 上面，所以只有 2 大格 = 60°', correct: false, hint: '走到 4 上面是 4 時整，3 時 30 分時針剛好在 3 和 4 的正中間！' }
+          ]
+        },
+        unitLabel: '度 (°)',
+        answer: 75
+      },
+      {
+        id: 4,
+        short: '重疊圓環總長度',
+        title: '第四關：重疊圓環總長度神探',
+        icon: '⭕',
+        problem: '上方有 5 個大小相同的彩色圓環排成一橫排，每個圓環的「半徑 = 5 cm（直徑 = 10 cm）」，相鄰兩圓重疊連接處的寬度都是「2 cm」。請問這 5 個圓環連起來的總長度是幾公分？',
+        thinkQ1: {
+          title: '【思考步驟 1】先算 5 個圓環「不重疊」時的總寬度',
+          prompt: '看清楚圖上標示：1 個圓環的完整寬度（直徑）是 10 cm。如果 5 個圓環排成一排且完全不重疊，總長度是多少？',
+          options: [
+            { text: '5 × 5 = 25 cm（誤用了半徑 5 cm）', correct: false, hint: '小心！5 cm 是半徑，1 個圓環的完整寬度是直徑 10 cm 喔！' },
+            { text: '10 × 5 = 50 cm', correct: true },
+            { text: '10 + 5 = 15 cm', correct: false, hint: '有 5 個一樣大的圓環排成一排，要用 10 cm × 5 個 = 50 cm 喔！' }
+          ]
+        },
+        thinkQ2: {
+          title: '【思考步驟 2】數一數共有幾個「2 cm 重疊處」',
+          prompt: '請直接數上方圖形中紅色的重疊區塊！5 個圓環連成一橫排，中間共有幾個重疊連接處？總共會縮短幾公分？',
+          options: [
+            { text: '5 個重疊處，共縮短 5 × 2 = 10 cm', correct: false, hint: '再數一次上方圖形裡紅色的重疊區！5 個圓環之間只有 5 - 1 = 4 個連接處喔！' },
+            { text: '4 個重疊處（5 - 1 = 4），共縮短 4 × 2 = 8 cm', correct: true },
+            { text: '3 個重疊處，共縮短 3 × 2 = 6 cm', correct: false, hint: '第1-2環、第2-3環、第3-4環、第4-5環，一共有 4 個重疊處！' }
+          ]
+        },
+        unitLabel: '公分 (cm)',
+        answer: 42
+      }
+    ];
+
+    // 遊戲狀態
+    let state = {
+      viewMode: 'single', // 'single' | 'overview'
+      currentLevel: 1,
+      completed: new Set(),
+      // 每關進度
+      progress: {
+        1: { step: 1, toolUsed: false, cutDone: false, showOuter: true },
+        2: { step: 1, toolUsed: false, builtLayer4: false, builtLayer5: false },
+        3: { step: 1, toolUsed: false, showProtractor: false },
+        4: { step: 1, toolUsed: false, highlightOverlaps: false }
+      }
+    };
+
+    // ==========================================
+    // 3. 高清 SVG 繪圖函式庫（供單關舞台與總覽共用）
+    // ==========================================
+
+    // 第一關 SVG：6x6 方格紙 + 頂點 (1,0),(5,1),(4,5),(0,4) 淺藍四邊形 + 5x5 虛線外框
+    function buildLevel1SVG(opts = { showOuter: true, cutDone: false }) {
+      const ox = 115, oy = 45, cell = 52; // 6x6 網格，總寬 312，總高 312
+      let s = `<rect x="0" y="0" width="600" height="400" fill="#ffffff"/>`;
+
+      // 比例尺標示 (上方 1 cm)
+      s += `<line x1="${ox}" y1="${oy - 14}" x2="${ox + cell}" y2="${oy - 14}" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<line x1="${ox}" y1="${oy - 20}" x2="${ox}" y2="${oy - 8}" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<line x1="${ox + cell}" y1="${oy - 20}" x2="${ox + cell}" y2="${oy - 8}" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<text x="${ox + cell / 2}" y="${oy - 22}" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">1 cm</text>`;
+
+      // 6x6 網格底色與粗黑格線
+      s += `<rect x="${ox}" y="${oy}" width="${6 * cell}" height="${6 * cell}" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>`;
+      for (let i = 1; i < 6; i++) {
+        s += `<line x1="${ox + i * cell}" y1="${oy}" x2="${ox + i * cell}" y2="${oy + 6 * cell}" stroke="#94a3b8" stroke-width="1.5"/>`;
+        s += `<line x1="${ox}" y1="${oy + i * cell}" x2="${ox + 6 * cell}" y2="${oy + i * cell}" stroke="#94a3b8" stroke-width="1.5"/>`;
+      }
+
+      // 座標刻度 (0~6) 方便學生對點數格
+      for (let i = 0; i <= 6; i++) {
+        s += `<text x="${ox + i * cell}" y="${oy + 6 * cell + 20}" text-anchor="middle" font-size="13" font-weight="900" fill="#475569">${i}</text>`;
+        s += `<text x="${ox - 16}" y="${oy + (6 - i) * cell + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#475569">${i}</text>`;
+      }
+
+      // 座標轉換輔助：數學座標 (x, y) -> SVG 像素 (左下角為 (0,0))
+      const pt = (gx, gy) => [ox + gx * cell, oy + (6 - gy) * cell];
+
+      // 5x5 大正方形外框 (0,0) 到 (5,5)
+      if (opts.showOuter) {
+        const [bx, by] = pt(0, 5);
+        s += `<rect x="${bx}" y="${by}" width="${5 * cell}" height="${5 * cell}" fill="none" stroke="#f97316" stroke-width="3.5" stroke-dasharray="9,6"/>`;
+        s += `<text x="${bx + 2.5 * cell}" y="${by - 8}" text-anchor="middle" font-size="14" font-weight="900" fill="#ea580c">外框寬 = 5 cm</text>`;
+        s += `<text x="${bx + 5 * cell + 14}" y="${by + 2.5 * cell}" text-anchor="start" font-size="14" font-weight="900" fill="#ea580c">高 5 cm</text>`;
+      }
+
+      // 4 個外圍空白直角三角形 (若 cutDone 則標示為已切除的紅色虛線三角形)
+      const outerTris = [
+        { pts: [pt(0, 0), pt(1, 0), pt(0, 4)], lx: 0.35, ly: 1.3 },
+        { pts: [pt(1, 0), pt(5, 0), pt(5, 1)], lx: 3.7, ly: 0.35 },
+        { pts: [pt(5, 1), pt(5, 5), pt(4, 5)], lx: 4.65, ly: 3.7 },
+        { pts: [pt(4, 5), pt(0, 5), pt(0, 4)], lx: 1.3, ly: 4.65 }
+      ];
+
+      outerTris.forEach((t, idx) => {
+        const pStr = t.pts.map(p => p.join(',')).join(' ');
+        const [tx, ty] = pt(t.lx, t.ly);
+        if (opts.cutDone) {
+          s += `<polygon points="${pStr}" fill="rgba(244, 63, 94, 0.22)" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4" class="animate-pop"/>`;
+          s += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="12" font-weight="900" fill="#be123c">-2</text>`;
+        }
+      });
+
+      // 中央淺藍色傾斜四邊形：(1,0), (5,1), (4,5), (0,4)
+      const quadPts = [pt(1, 0), pt(5, 1), pt(4, 5), pt(0, 4)];
+      s += `<polygon points="${quadPts.map(p => p.join(',')).join(' ')}" fill="#bae6fd" stroke="#1e3a8a" stroke-width="3.5"/>`;
+
+      // 四個頂點圓點與座標標籤
+      const labels = [
+        { p: pt(1, 0), txt: '(1,0)', dx: 0, dy: 22 },
+        { p: pt(5, 1), txt: '(5,1)', dx: 26, dy: 5 },
+        { p: pt(4, 5), txt: '(4,5)', dx: 0, dy: -12 },
+        { p: pt(0, 4), txt: '(0,4)', dx: -26, dy: 5 }
+      ];
+      labels.forEach(item => {
+        s += `<circle cx="${item.p[0]}" cy="${item.p[1]}" r="5.5" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>`;
+      });
+
+      // 中央面積標籤
+      const [cx, cy] = pt(2.5, 2.5);
+      if (opts.cutDone) {
+        s += `<g class="animate-pop">
+          <rect x="${cx - 75}" y="${cy - 20}" width="150" height="40" rx="10" fill="#1e3a8a"/>
+          <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">25 - 8 = 17 cm²</text>
+        </g>`;
+      } else {
+        s += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#1e3a8a">面積 = ? cm²</text>`;
+      }
+
+      return s;
+    }
+
+    // 第二關 SVG：三角金字塔規律（圖一 1層=1, 圖二 2層=3, 圖三 3層=6, 圖四 4層虛線/實心, 圖五 5層虛線/實心）
+    function drawTriangleStack(cx, baseY, layers, side, isDashedOutline = false, highlightNewLayers = false) {
+      const h = side * Math.sqrt(3) / 2;
+      let out = '';
+
+      if (isDashedOutline) {
+        // 繪製外圍大三角形虛線輪廓
+        const topX = cx;
+        const topY = baseY - layers * h;
+        const leftX = cx - (layers * side) / 2;
+        const rightX = cx + (layers * side) / 2;
+        out += `<polygon points="${topX},${topY} ${leftX},${baseY} ${rightX},${baseY}" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7,5"/>`;
+        out += `<text x="${cx}" y="${baseY - (layers * h) * 0.35}" text-anchor="middle" font-size="22" font-weight="900" fill="#64748b">?</text>`;
+        return out;
+      }
+
+      const rowColors = ['#fbbf24', '#60a5fa', '#34d399', '#f472b6', '#a78bfa'];
+      for (let r = 0; r < layers; r++) {
+        const yTop = baseY - (layers - r) * h;
+        const yBot = yTop + h;
+        const count = r + 1;
+        const startX = cx - (count * side) / 2;
+        const isExtra = highlightNewLayers && r >= 3;
+
+        for (let k = 0; k < count; k++) {
+          const x1 = startX + k * side + side / 2;
+          const x2 = startX + k * side;
+          const x3 = startX + (k + 1) * side;
+          const fill = rowColors[r % rowColors.length];
+          out += `<polygon points="${x1},${yTop} ${x2},${yBot} ${x3},${yBot}" fill="${fill}" stroke="#1e293b" stroke-width="2" class="${isExtra ? 'animate-pop' : ''}"/>`;
+        }
+      }
+      return out;
+    }
+
+    function buildLevel2SVG(opts = { builtLayer4: false, builtLayer5: false }) {
+      let s = `<rect x="0" y="0" width="600" height="400" fill="#ffffff"/>`;
+
+      // 上排：圖一 (1層)、圖二 (2層)、圖三 (3層)
+      const topFigs = [
+        { name: '圖一 (1層)', sub: '1 個', layers: 1, cx: 95 },
+        { name: '圖二 (2層)', sub: '1+2 = 3 個', layers: 2, cx: 265 },
+        { name: '圖三 (3層)', sub: '1+2+3 = 6 個', layers: 3, cx: 465 }
+      ];
+
+      topFigs.forEach(f => {
+        s += drawTriangleStack(f.cx, 145, f.layers, 34, false, false);
+        s += `<text x="${f.cx}" y="168" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">${f.name}</text>`;
+        s += `<text x="${f.cx}" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="#ea580c">${f.sub}</text>`;
+      });
+
+      // 分隔線
+      s += `<line x1="25" y1="202" x2="575" y2="202" stroke="#e2e8f0" stroke-width="2"/>`;
+
+      // 下排：圖四 (4層) 與 圖五 (5層)
+      // 圖四
+      s += drawTriangleStack(165, 348, 4, 30, !opts.builtLayer4, true);
+      s += `<text x="165" y="370" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">圖四 (4層)</text>`;
+      s += `<text x="165" y="388" text-anchor="middle" font-size="13" font-weight="800" fill="${opts.builtLayer4 ? '#059669' : '#64748b'}">${opts.builtLayer4 ? '1+2+3+4 = 10 個' : '虛線輪廓框 (?)'}</text>`;
+
+      // 圖五
+      s += drawTriangleStack(425, 348, 5, 28, !opts.builtLayer5, true);
+      s += `<text x="425" y="370" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">圖五 (5層)</text>`;
+      s += `<text x="425" y="388" text-anchor="middle" font-size="13" font-weight="800" fill="${opts.builtLayer5 ? '#059669' : '#64748b'}">${opts.builtLayer5 ? '1+2+3+4+5 = 15 個' : '虛線輪廓框 (?)'}</text>`;
+
+      return s;
+    }
+
+    // 第三關 SVG：大錶面時鐘 3 時 30 分（60分鐘刻度 + 1~12數字 + 紅短針停在3和4中間 + 藍長針指6）
+    function buildLevel3SVG(opts = { showProtractor: false }) {
+      let s = `<rect x="0" y="0" width="600" height="400" fill="#ffffff"/>`;
+      const cx = 240, cy = 200, r = 162;
+
+      // 外錶框
+      s += `<circle cx="${cx}" cy="${cy}" r="${r + 10}" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="5"/>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
+
+      // 量角器驗證扇形 (時針 15° 到 分針 90°)
+      if (opts.showProtractor) {
+        const hx = cx + (r - 12) * Math.cos(15 * Math.PI / 180);
+        const hy = cy + (r - 12) * Math.sin(15 * Math.PI / 180);
+        const mx = cx + (r - 12) * Math.cos(90 * Math.PI / 180);
+        const my = cy + (r - 12) * Math.sin(90 * Math.PI / 180);
+        s += `<path d="M ${cx} ${cy} L ${hx} ${hy} A ${r - 12} ${r - 12} 0 0 1 ${mx} ${my} Z" fill="rgba(249, 115, 22, 0.25)" stroke="#f97316" stroke-width="2.5" class="animate-pop"/>`;
+
+        // 畫出 3.5->4 (15°), 4->5 (30°), 5->6 (30°) 的角度標示
+        s += `<text x="${cx + 76}" y="${cy + 36}" font-size="14" font-weight="900" fill="#ea580c">15°</text>`;
+        s += `<text x="${cx + 58}" y="${cy + 76}" font-size="14" font-weight="900" fill="#ea580c">30°</text>`;
+        s += `<text x="${cx + 22}" y="${cy + 102}" font-size="14" font-weight="900" fill="#ea580c">30°</text>`;
+      }
+
+      // 60 個分鐘刻度
+      for (let m = 0; m < 60; m++) {
+        const ang = (m * 6 - 90) * Math.PI / 180;
+        const isHour = (m % 5 === 0);
+        const r1 = r - (isHour ? 15 : 8);
+        const r2 = r - 2;
+        const x1 = cx + r1 * Math.cos(ang);
+        const y1 = cy + r1 * Math.sin(ang);
+        const x2 = cx + r2 * Math.cos(ang);
+        const y2 = cy + r2 * Math.sin(ang);
+        s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isHour ? '#1e3a8a' : '#94a3b8'}" stroke-width="${isHour ? 3.5 : 1.5}"/>`;
+      }
+
+      // 1 ~ 12 數字
+      for (let n = 1; n <= 12; n++) {
+        const ang = (n * 30 - 90) * Math.PI / 180;
+        const tx = cx + (r - 34) * Math.cos(ang);
+        const ty = cy + (r - 34) * Math.sin(ang) + 7;
+        const highlight = (n === 3 || n === 4 || n === 6);
+        s += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="${highlight ? 22 : 18}" font-weight="900" fill="${highlight ? '#1e3a8a' : '#334155'}">${n}</text>`;
+      }
+
+      // 3 和 4 正中間的輔助虛線 (顯示時針精準停在中間)
+      const midAng = 15 * Math.PI / 180;
+      s += `<line x1="${cx}" y1="${cy}" x2="${cx + (r - 16) * Math.cos(midAng)}" y2="${cy + (r - 16) * Math.sin(midAng)}" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+      // 分針（藍色長針，指向 6）
+      s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + r - 24}" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>`;
+
+      // 時針（紅色短針，停在 3 和 4 正中間 -> 15°）
+      const hxEnd = cx + 88 * Math.cos(midAng);
+      const hyEnd = cy + 88 * Math.sin(midAng);
+      s += `<line x1="${cx}" y1="${cy}" x2="${hxEnd}" y2="${hyEnd}" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>`;
+
+      // 中心軸點
+      s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/>`;
+
+      // 右側圖例說明卡
+      s += `<rect x="430" y="55" width="150" height="290" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+      s += `<text x="505" y="88" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">現在時刻</text>`;
+      s += `<rect x="448" y="100" width="114" height="36" rx="10" fill="#1e3a8a"/>`;
+      s += `<text x="505" y="124" text-anchor="middle" font-size="18" font-weight="900" fill="#fbbf24">3 : 30</text>`;
+
+      s += `<line x1="450" y1="165" x2="480" y2="165" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<text x="488" y="170" font-size="13" font-weight="900" fill="#dc2626">時針 (短)</text>`;
+      s += `<text x="450" y="190" font-size="12" font-weight="700" fill="#475569">停在 3 和 4 中間</text>`;
+
+      s += `<line x1="450" y1="220" x2="480" y2="220" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>`;
+      s += `<text x="488" y="225" font-size="13" font-weight="900" fill="#2563eb">分針 (長)</text>`;
+      s += `<text x="450" y="245" font-size="12" font-weight="700" fill="#475569">正對著數字 6</text>`;
+
+      if (opts.showProtractor) {
+        s += `<rect x="444" y="270" width="122" height="54" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="2" class="animate-pop"/>`;
+        s += `<text x="505" y="293" text-anchor="middle" font-size="13" font-weight="900" fill="#9a3412">15° + 30° + 30°</text>`;
+        s += `<text x="505" y="314" text-anchor="middle" font-size="17" font-weight="900" fill="#ea580c">= 75°</text>`;
+      } else {
+        s += `<rect x="444" y="275" width="122" height="44" rx="10" fill="#e2e8f0"/>`;
+        s += `<text x="505" y="303" text-anchor="middle" font-size="16" font-weight="900" fill="#334155">夾角 = ?°</text>`;
+      }
+
+      return s;
+    }
+
+    // 第四關 SVG：5 個彩色圓環 + 半徑5cm/直徑10cm標示 + 4個2cm重疊區 + 公分刻度尺
+    function buildLevel4SVG(opts = { highlightOverlaps: false }) {
+      let s = `<rect x="0" y="0" width="600" height="400" fill="#ffffff"/>`;
+
+      // 比例尺：1 cm = 11.5 px，起始 X = 58
+      const startX = 58;
+      const px = 11.5;
+      const r = 5 * px; // 57.5px
+      const step = 8 * px; // 92px (10cm - 2cm重疊)
+      const cy = 165;
+      const colors = ['#2563eb', '#f59e0b', '#1e293b', '#16a34a', '#dc2626'];
+
+      // 上方尺寸標註：第 1 個圓環的「直徑 = 10 cm (半徑 5 cm)」
+      const c1x = startX + r;
+      s += `<line x1="${startX}" y1="68" x2="${startX + 2 * r}" y2="68" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<line x1="${startX}" y1="60" x2="${startX}" y2="76" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<line x1="${startX + 2 * r}" y1="60" x2="${startX + 2 * r}" y2="76" stroke="#1e3a8a" stroke-width="2.5"/>`;
+      s += `<rect x="${c1x - 56}" y="40" width="112" height="22" rx="6" fill="#1e3a8a"/>`;
+      s += `<text x="${c1x}" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">直徑 = 10 cm</text>`;
+
+      // 畫 5 個彩色圓環
+      for (let i = 0; i < 5; i++) {
+        const cx = startX + r + i * step;
+        s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,0.25)" stroke="${colors[i]}" stroke-width="7"/>`;
+        s += `<text x="${cx}" y="${cy - r - 10}" text-anchor="middle" font-size="13" font-weight="900" fill="${colors[i]}">圓${i + 1}</text>`;
+      }
+
+      // 第 1 圓內部半徑線
+      s += `<circle cx="${c1x}" cy="${cy}" r="4.5" fill="#dc2626"/>`;
+      s += `<line x1="${c1x}" y1="${cy}" x2="${c1x + r}" y2="${cy}" stroke="#dc2626" stroke-width="3"/>`;
+      s += `<text x="${c1x + r / 2}" y="${cy - 7}" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">半徑5cm</text>`;
+
+      // 4 個重疊連接處標示 (寬度 2 cm)
+      for (let i = 1; i <= 4; i++) {
+        const ox = startX + i * step;
+        const ow = 2 * px;
+        const isHi = opts.highlightOverlaps;
+        s += `<rect x="${ox}" y="${cy - 24}" width="${ow}" height="48" rx="4" fill="${isHi ? 'rgba(225, 29, 72, 0.45)' : 'rgba(244, 63, 94, 0.22)'}" stroke="#e11d48" stroke-width="${isHi ? 2.5 : 1.5}"/>`;
+        s += `<text x="${ox + ow / 2}" y="${cy + 5}" text-anchor="middle" font-size="11" font-weight="900" fill="#9f1239">2cm</text>`;
+        if (isHi) {
+          s += `<text x="${ox + ow / 2}" y="${cy + 40}" text-anchor="middle" font-size="11" font-weight="900" fill="#e11d48">重疊${i}</text>`;
+        }
+      }
+
+      // 底部公分刻度尺 (0 到 45 cm)
+      const rulerY = 278;
+      s += `<rect x="${startX}" y="${rulerY}" width="${45 * px}" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>`;
+      for (let cm = 0; cm <= 45; cm += 1) {
+        const tx = startX + cm * px;
+        const isTen = (cm % 10 === 0);
+        const isKey = (cm === 42);
+        const tickH = isTen || isKey ? 16 : (cm % 5 === 0 ? 11 : 6);
+        s += `<line x1="${tx}" y1="${rulerY}" x2="${tx}" y2="${rulerY + tickH}" stroke="${isKey ? '#dc2626' : '#92400e'}" stroke-width="${isTen || isKey ? 2.2 : 1}"/>`;
+        if (isTen || (opts.highlightOverlaps && isKey)) {
+          s += `<text x="${tx}" y="${rulerY + 31}" text-anchor="middle" font-size="12" font-weight="900" fill="${isKey ? '#dc2626' : '#78350f'}">${cm}</text>`;
+        }
+      }
+
+      // 總長度指示箭頭
+      const endX = startX + 42 * px;
+      s += `<line x1="${startX}" y1="342" x2="${endX}" y2="342" stroke="#1e3a8a" stroke-width="3"/>`;
+      s += `<polygon points="${startX},342 ${startX + 10},337 ${startX + 10},347" fill="#1e3a8a"/>`;
+      s += `<polygon points="${endX},342 ${endX - 10},337 ${endX - 10},347" fill="#1e3a8a"/>`;
+      s += `<rect x="${(startX + endX) / 2 - 75}" y="328" width="150" height="28" rx="8" fill="${opts.highlightOverlaps ? '#059669' : '#1e3a8a'}"/>`;
+      s += `<text x="${(startX + endX) / 2}" y="347" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">${opts.highlightOverlaps ? '50 - 8 = 42 cm' : '總長度 = ? cm'}</text>`;
+
+      return s;
+    }
+
+    function getLevelSVGMarkup(lvlId, customOpts = null) {
+      const p = state.progress[lvlId];
+      if (lvlId === 1) return buildLevel1SVG(customOpts || { showOuter: true, cutDone: p.cutDone });
+      if (lvlId === 2) return buildLevel2SVG(customOpts || { builtLayer4: p.builtLayer4, builtLayer5: p.builtLayer5 });
+      if (lvlId === 3) return buildLevel3SVG(customOpts || { showProtractor: p.showProtractor });
+      if (lvlId === 4) return buildLevel4SVG(customOpts || { highlightOverlaps: p.highlightOverlaps });
+      return '';
+    }
+
+    // ==========================================
+    // 4. 導覽列與視圖切換邏輯
+    // ==========================================
+    function renderTopNav() {
+      const nav = document.getElementById('top-nav');
+      let html = LEVEL_META.map(lvl => {
+        const active = (state.viewMode === 'single' && state.currentLevel === lvl.id);
+        const done = state.completed.has(lvl.id);
+        let cls = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1.5 whitespace-nowrap border-2 ';
+        if (active) {
+          cls += 'bg-amber-400 text-[#1e3a8a] border-white shadow-sm';
+        } else if (done) {
+          cls += 'bg-emerald-600/90 text-white border-emerald-300 hover:bg-emerald-500';
+        } else {
+          cls += 'bg-blue-900/80 text-blue-100 border-blue-700 hover:bg-blue-800';
+        }
+        return `<button onclick="selectLevel(${lvl.id})" class="${cls}">
+          <span>${done ? '⭐' : lvl.icon}</span>
+          <span>第${lvl.id}關</span>
+        </button>`;
+      }).join('');
+
+      // 四題圖片總覽一鍵切換鈕
+      const isOverview = (state.viewMode === 'overview');
+      html += `<button onclick="setViewMode('${isOverview ? 'single' : 'overview'}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1.5 whitespace-nowrap border-2 ${isOverview ? 'bg-orange-500 text-white border-white shadow-sm' : 'bg-white text-[#1e3a8a] border-amber-300 hover:bg-amber-50'}">
+        <span>🖼️</span>
+        <span>四題圖片總覽</span>
+      </button>`;
+
+      nav.innerHTML = html;
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const singleEl = document.getElementById('single-level-view');
+      const overEl = document.getElementById('overview-view');
+      if (mode === 'overview') {
+        singleEl.classList.add('hidden');
+        overEl.classList.remove('hidden');
+        overEl.classList.add('flex');
+        renderOverviewGrid();
+      } else {
+        overEl.classList.add('hidden');
+        overEl.classList.remove('flex');
+        singleEl.classList.remove('hidden');
+        renderSingleLevel();
+      }
+      renderTopNav();
+    }
+
+    function selectLevel(lvlId) {
+      state.currentLevel = lvlId;
+      setViewMode('single');
+    }
+
+    function resetCurrentLevel() {
+      const id = state.currentLevel;
+      if (id === 1) state.progress[1] = { step: 1, toolUsed: false, cutDone: false, showOuter: true };
+      if (id === 2) state.progress[2] = { step: 1, toolUsed: false, builtLayer4: false, builtLayer5: false };
+      if (id === 3) state.progress[3] = { step: 1, toolUsed: false, showProtractor: false };
+      if (id === 4) state.progress[4] = { step: 1, toolUsed: false, highlightOverlaps: false };
+      renderSingleLevel();
+    }
+
+    // ==========================================
+    // 5. 渲染【四題圖片總覽】模式
+    // ==========================================
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overview-grid');
+      grid.innerHTML = LEVEL_META.map(lvl => {
+        const done = state.completed.has(lvl.id);
+        return `
+          <div class="bg-white border-2 ${done ? 'border-emerald-400' : 'border-blue-200'} rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full bg-[#1e3a8a] text-white font-black text-xs sm:text-sm">${lvl.icon} ${lvl.title}</span>
+                ${done ? '<span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">⭐ 已破關</span>' : ''}
+              </div>
+              <p class="text-slate-800 font-bold text-xs sm:text-sm leading-relaxed mb-3 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                ${lvl.problem}
+              </p>
+              <div class="hd-diagram-box rounded-2xl p-2 bg-white">
+                <svg viewBox="0 0 600 400" class="w-full h-auto block">${getLevelSVGMarkup(lvl.id, {})}</svg>
+              </div>
+            </div>
+            <button onclick="selectLevel(${lvl.id})" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-black text-sm shadow transition active:scale-95">
+              進入第 ${lvl.id} 關「先思考・再動手」 ➡️
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 6. 渲染【單關闖關】模式（無遮擋高清圖 + 兩步思考鎖 + 動手工具）
+    // ==========================================
+    function setOwlCoach(htmlText, status = 'info') {
+      const box = document.getElementById('owl-box');
+      const emoji = document.getElementById('owl-emoji');
+      const msg = document.getElementById('owl-msg');
+      msg.innerHTML = htmlText;
+
+      box.className = 'flex items-start sm:items-center gap-3 rounded-2xl p-3 border transition-all ';
+      if (status === 'warn') {
+        emoji.textContent = '🦉💡';
+        box.classList.add('bg-orange-50', 'border-orange-300');
+        msg.className = 'text-sm sm:text-base font-bold text-orange-900 leading-snug';
+      } else if (status === 'success') {
+        emoji.textContent = '🦉✨';
+        box.classList.add('bg-emerald-50', 'border-emerald-300');
+        msg.className = 'text-sm sm:text-base font-bold text-emerald-900 leading-snug';
+      } else {
+        emoji.textContent = '🦉';
+        box.classList.add('bg-blue-50/90', 'border-blue-200');
+        msg.className = 'text-sm sm:text-base font-bold text-[#1e3a8a] leading-snug';
+      }
+    }
+
+    function renderSingleLevel() {
+      const lvl = LEVEL_META.find(l => l.id === state.currentLevel);
+      const p = state.progress[lvl.id];
+
+      document.getElementById('lvl-badge').textContent = `${lvl.icon} ${lvl.title}`;
+      document.getElementById('problem-text').textContent = lvl.problem;
+
+      // 1. 永遠無遮擋渲染高清 SVG 圖形
+      document.getElementById('main-svg').innerHTML = getLevelSVGMarkup(lvl.id);
+
+      // 2. 更新圖形右上角狀態標籤
+      const tagEl = document.getElementById('diagram-status-tag');
+      if (p.step < 3) {
+        tagEl.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-orange-800 border border-orange-300';
+        tagEl.textContent = `步驟 1：先思考 (${p.step}/2)`;
+      } else {
+        tagEl.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        tagEl.textContent = '步驟 2：工具已解鎖・動手驗證！';
+      }
+
+      // 3. 渲染左側【動手實驗驗證工具列】（思考完成前只鎖按鈕、不遮圖片！）
+      renderHandsOnPanel(lvl.id, p);
+
+      // 4. 渲染右側【思考步驟卡與最終作答區】
+      const container = document.getElementById('step-cards-container');
+      let cardsHtml = '';
+
+      // 思考題 1
+      cardsHtml += renderThinkCard(lvl.id, 1, lvl.thinkQ1, p.step > 1, p.step === 1);
+
+      // 思考題 2 (解開第 1 題後顯示)
+      if (p.step >= 2) {
+        cardsHtml += renderThinkCard(lvl.id, 2, lvl.thinkQ2, p.step > 2, p.step === 2);
+      }
+
+      // 最終作答區 (解開第 2 題後顯示)
+      if (p.step >= 3) {
+        cardsHtml += `
+          <div class="bg-white border-2 border-emerald-500 rounded-3xl p-4 sm:p-5 shadow-md animate-pop">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-black text-xs">步驟 3・破案作答</span>
+              <h3 class="font-black text-[#1e3a8a] text-base">輸入你的最終計算結果</h3>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mb-3">
+              ${p.toolUsed ? '✅ 你已經使用動手工具驗證完畢！請填入最終數字：' : '💡 建議先點左下方橘色「動手驗證工具」看動畫確認，再填寫答案喔！'}
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="final-answer-input" type="number" placeholder="輸入數字" class="w-32 px-3 py-2.5 rounded-xl border-2 border-[#1e3a8a] font-black text-center text-lg text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-orange-400">
+              <span class="font-black text-slate-700 text-sm sm:text-base">${lvl.unitLabel}</span>
+            </div>
+            <button onclick="submitLevelAnswer(${lvl.id})" class="mt-3.5 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow transition active:scale-95">
+              提交答案並破案！ 🎉
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = cardsHtml;
+
+      // 預設貓頭鷹提示
+      if (p.step === 1) {
+        setOwlCoach('圖片已經完整清楚顯示在上方囉！先看圖回答【思考步驟 1】，答對就能一步步解鎖動手工具！', 'info');
+      } else if (p.step === 2) {
+        setOwlCoach('第一步推理正確！繼續看圖回答【思考步驟 2】，馬上就能解鎖下方的動手驗證工具！', 'info');
+      } else if (!p.toolUsed) {
+        setOwlCoach('太棒了！思考關卡全數通過，下方的【動手實驗驗證工具】已經解鎖，快點點看親自驗證吧！', 'success');
+      }
+    }
+
+    function renderThinkCard(lvlId, qNum, qData, isDone, isCurrent) {
+      if (isDone) {
+        const correctOpt = qData.options.find(o => o.correct);
+        return `
+          <div class="bg-emerald-50/90 border-2 border-emerald-400 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-emerald-900 text-sm">${qData.title}</span>
+              <span class="text-xs font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full">✅ 已完成</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-emerald-800 mt-1">結論：${correctOpt.text}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div id="think-card-${qNum}" class="bg-white border-2 border-[#1e3a8a] rounded-3xl p-4 sm:p-5 shadow-md">
+          <h3 class="font-black text-[#1e3a8a] text-base mb-1.5">${qData.title}</h3>
+          <p class="text-slate-700 font-bold text-sm leading-relaxed mb-3">${qData.prompt}</p>
+          <div class="space-y-2">
+            ${qData.options.map((opt, idx) => `
+              <button onclick="handleThinkChoice(${lvlId}, ${qNum}, ${idx})" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-orange-400 font-bold text-xs sm:text-sm text-slate-800 transition active:scale-99">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleThinkChoice(lvlId, qNum, optIdx) {
+      const lvl = LEVEL_META.find(l => l.id === lvlId);
+      const qData = qNum === 1 ? lvl.thinkQ1 : lvl.thinkQ2;
+      const chosen = qData.options[optIdx];
+
+      if (chosen.correct) {
+        SFX.unlock();
+        state.progress[lvlId].step = qNum + 1;
+        renderSingleLevel();
+      } else {
+        SFX.wrong();
+        const card = document.getElementById(`think-card-${qNum}`);
+        if (card) {
+          card.classList.remove('shake-box');
+          void card.offsetWidth;
+          card.classList.add('shake-box');
+        }
+        setOwlCoach(`再看一次上方圖片喔！${chosen.hint}`, 'warn');
+      }
+    }
+
+    // 渲染動手驗證工具列（僅鎖按鈕，絕不遮擋圖形）
+    function renderHandsOnPanel(lvlId, p) {
+      const panel = document.getElementById('hands-on-panel');
+      const title = document.getElementById('hands-on-title');
+      const btns = document.getElementById('hands-on-buttons');
+      const unlocked = (p.step >= 3);
+
+      if (!unlocked) {
+        panel.className = 'rounded-3xl border-2 p-4 transition-all bg-slate-100 border-slate-300';
+        title.className = 'font-black text-sm sm:text-base text-slate-500 flex items-center gap-1.5';
+        title.innerHTML = `<span>🔒</span> 步驟 2：動手驗證工具（請先看上方圖形完成思考步驟 1、2 後解鎖）`;
+
+        const lockedLabels = {
+          1: ['✂️ 雷射剪刀：切除 4 個空白三角形'],
+          2: ['🧱 堆疊第 4 層金字塔', '🏗️ 堆疊第 5 層金字塔'],
+          3: ['📐 開啟量角器扇形測量夾角'],
+          4: ['🔍 標亮 4 個重疊處與刻度尺總長']
+        };
+        btns.innerHTML = lockedLabels[lvlId].map(label => `
+          <button onclick="remindThinkFirst()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-400 border border-slate-300 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center gap-1.5">
+            <span>🔒</span> ${label}
+          </button>
+        `).join('');
+        return;
+      }
+
+      // 已解鎖狀態
+      panel.className = 'rounded-3xl border-2 p-4 transition-all bg-amber-50 border-orange-400 shadow-sm';
+      title.className = 'font-black text-sm sm:text-base text-orange-900 flex items-center gap-1.5';
+      title.innerHTML = `<span>🛠️</span> 步驟 2：動手實驗驗證工具（點擊按鈕在上方圖形親自驗證！）`;
+
+      if (lvlId === 1) {
+        btns.innerHTML = `
+          <button onclick="runTool1()" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow transition active:scale-95 ${p.cutDone ? 'bg-emerald-600 text-white' : 'bg-orange-500 hover:bg-orange-400 text-white'}">
+            ${p.cutDone ? '✅ 已切除 4 個空白三角形 (25 - 8 = 17 cm²)' : '✂️ 雷射剪刀：切除 4 個空白三角形'}
+          </button>
+        `;
+      } else if (lvlId === 2) {
+        btns.innerHTML = `
+          <button onclick="runTool2(4)" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow transition active:scale-95 ${p.builtLayer4 ? 'bg-emerald-600 text-white' : 'bg-orange-500 hover:bg-orange-400 text-white'}">
+            ${p.builtLayer4 ? '✅ 已堆疊圖四 (10 個)' : '🧱 堆疊圖四 (4層)'}
+          </button>
+          <button onclick="runTool2(5)" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow transition active:scale-95 ${p.builtLayer5 ? 'bg-emerald-600 text-white' : 'bg-[#1e3a8a] hover:bg-blue-800 text-white'}">
+            ${p.builtLayer5 ? '✅ 已堆疊圖五 (15 個)' : '🏗️ 堆疊圖五 (5層)'}
+          </button>
+        `;
+      } else if (lvlId === 3) {
+        btns.innerHTML = `
+          <button onclick="runTool3()" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow transition active:scale-95 ${p.showProtractor ? 'bg-emerald-600 text-white' : 'bg-orange-500 hover:bg-orange-400 text-white'}">
+            ${p.showProtractor ? '✅ 量角器已測量：15° + 30° + 30° = 75°' : '📐 開啟量角器扇形測量夾角'}
+          </button>
+        `;
+      } else if (lvlId === 4) {
+        btns.innerHTML = `
+          <button onclick="runTool4()" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow transition active:scale-95 ${p.highlightOverlaps ? 'bg-emerald-600 text-white' : 'bg-orange-500 hover:bg-orange-400 text-white'}">
+            ${p.highlightOverlaps ? '✅ 已標出 4 個重疊處 (50 - 8 = 42 cm)' : '🔍 標亮 4 個重疊處與刻度尺總長'}
+          </button>
+        `;
+      }
+    }
+
+    function remindThinkFirst() {
+      SFX.wrong();
+      setOwlCoach('神探守則：先看上方高清圖片回答右邊的【思考步驟 1 與 2】，答對後這把工具就會立刻解鎖喔！', 'warn');
+    }
+
+    function runTool1() {
+      SFX.tool();
+      state.progress[1].cutDone = true;
+      state.progress[1].toolUsed = true;
+      renderSingleLevel();
+      setOwlCoach('看上方圖形！5×5 大正方形 (25 cm²) 切掉 4 個 2 cm² 的空白三角形後，藍色面積就是 17 cm²！', 'success');
+    }
+
+    function runTool2(layerNum) {
+      SFX.tool();
+      if (layerNum === 4) state.progress[2].builtLayer4 = true;
+      if (layerNum === 5) state.progress[2].builtLayer5 = true;
+      state.progress[2].toolUsed = true;
+      renderSingleLevel();
+      setOwlCoach('看上方圖形！圖五 (15 個) 比圖三 (6 個) 多出了第 4 層 (4個) 和第 5 層 (5個)，一共多 9 個！', 'success');
+    }
+
+    function runTool3() {
+      SFX.tool();
+      state.progress[3].showProtractor = true;
+      state.progress[3].toolUsed = true;
+      renderSingleLevel();
+      setOwlCoach('量角器扇形展開囉！從 3.5 到 4 是 15°，加上 4 到 6 的兩個 30°，夾角精準等於 75°！', 'success');
+    }
+
+    function runTool4() {
+      SFX.tool();
+      state.progress[4].highlightOverlaps = true;
+      state.progress[4].toolUsed = true;
+      renderSingleLevel();
+      setOwlCoach('看下方刻度尺！5 個圓環原本 50 cm，扣掉 4 個紅色 2 cm 重疊處 (8 cm)，終點精準停在 42 cm！', 'success');
+    }
+
+    function submitLevelAnswer(lvlId) {
+      const lvl = LEVEL_META.find(l => l.id === lvlId);
+      const inputEl = document.getElementById('final-answer-input');
+      const val = Number(inputEl.value);
+
+      if (val === lvl.answer) {
+        SFX.win();
+        state.completed.add(lvlId);
+        renderTopNav();
+        showVictoryModal(lvl);
+      } else {
+        SFX.wrong();
+        setOwlCoach(`數字還差一點點喔！再看看上方圖形與思考步驟的結論（提示：答案單位是 ${lvl.unitLabel}）。`, 'warn');
+      }
+    }
+
+    // ==========================================
+    // 7. 彈窗控制
+    // ==========================================
+    function showVictoryModal(lvl) {
+      const modal = document.getElementById('victory-modal');
+      const title = document.getElementById('victory-title');
+      const desc = document.getElementById('victory-desc');
+      const nextBtn = document.getElementById('victory-next-btn');
+
+      if (state.completed.size === 4) {
+        title.textContent = '🎊 恭喜成為超越盃滿星幾何神探！';
+        desc.textContent = `你已經完成全部 4 關挑戰！學會了「先看清圖形思考、再動手驗證」的解題絕招！`;
+        nextBtn.textContent = '查看四題圖片總覽 🖼️';
+        nextBtn.onclick = () => { closeVictoryModal(); setViewMode('overview'); };
+      } else {
+        title.textContent = `恭喜破案！第 ${lvl.id} 關獲得神探金星 ⭐`;
+        desc.textContent = `完全正確！答案就是 ${lvl.answer} ${lvl.unitLabel}。你完美發揮了先思考再動手的神探精神！`;
+        nextBtn.textContent = '挑戰下一關 ➡️';
+        nextBtn.onclick = () => goNextLevel();
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeVictoryModal() {
+      document.getElementById('victory-modal').classList.add('hidden');
+    }
+
+    function goNextLevel() {
+      closeVictoryModal();
+      const next = state.currentLevel < 4 ? state.currentLevel + 1 : 1;
+      selectLevel(next);
+    }
+
+    function openTipsModal() {
+      document.getElementById('tips-modal').classList.remove('hidden');
+    }
+
+    function closeTipsModal() {
+      document.getElementById('tips-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 8. 啟動初始化
+    // ==========================================
+    window.onload = function () {
+      renderTopNav();
+      renderSingleLevel();
+    };
+  </script>
+</body>
+</html>
