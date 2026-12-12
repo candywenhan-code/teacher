@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小四年級資優數學：8大關鍵錯題手寫闖關白板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f4f1ea;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    /* 嚴格單欄垂直佈局，絕無重疊 */
+    .main-column {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 獨立 SVG 圖解容器 */
+    .diagram-box {
+      width: 100%;
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      max-height: 280px;
+      display: block;
+    }
+
+    /* 手寫白板方格背景與防滑動設定 */
+    .scratchpad-wrapper {
+      width: 100%;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 2.5px solid #94a3b8;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #scratchpad-canvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+      touch-action: none; /* 防止平板與手機書寫時頁面滾動 */
+      cursor: crosshair;
+    }
+
+    /* 慶祝彩帶動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.4s ease-in forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- 頂部黑板風格標題列 -->
+  <header class="bg-emerald-900 text-white shadow-md px-4 py-4 border-b-4 border-amber-500">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-emerald-950 font-black flex items-center justify-center text-2xl shadow">
+          筆
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-wide">
+            國小四年級資優數學：8大關鍵錯題手寫闖關白板
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-200">
+            先畫圖寫算式 ➔ 再通過雙重數字驗證 ➔ 真正看懂不靠猜！
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="bg-emerald-950/80 border border-emerald-500 px-3.5 py-1.5 rounded-full text-sm font-black text-amber-300">
+          闖關進度：<span id="progress-text">0</span> / 8 關
+        </div>
+        <button id="btn-teacher-mode" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-amber-300/70 bg-emerald-800 hover:bg-emerald-700 text-amber-200 transition active:scale-95">
+          🔓 老師預覽模式 (解鎖全部關卡)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 8 關卡導覽列 -->
+  <nav class="bg-white border-b-2 border-slate-200 px-3 py-3 overflow-x-auto shadow-sm">
+    <div id="level-tabs" class="max-w-4xl mx-auto flex items-center gap-2 min-w-max">
+      <!-- 由 JS 動態產生 -->
+    </div>
+  </nav>
+
+  <!-- 主闖關內容區：嚴格單欄垂直排列 -->
+  <main class="flex-1 w-full px-3 sm:px-5 pt-5">
+    <div class="main-column">
+
+      <!-- 區塊 1：題目原題與錯題診斷 -->
+      <section class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="q-badge" class="bg-emerald-700 text-white text-sm font-black px-3.5 py-1 rounded-xl">
+              第 2 題
+            </span>
+            <h2 id="q-title" class="text-lg sm:text-xl font-black text-slate-900">
+              圓形堆疊三角形周長
+            </h2>
+          </div>
+          <span id="q-trap-tag" class="bg-rose-50 text-rose-700 border border-rose-300 text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+            上次盲點提醒
+          </span>
+        </div>
+
+        <div id="q-problem" class="text-lg sm:text-xl text-slate-800 font-bold leading-relaxed bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+          題目載入中...
+        </div>
+      </section>
+
+      <!-- 區塊 2：Step 1 題意視覺化（獨立 SVG 圖解白板） -->
+      <section class="diagram-box shadow-sm">
+        <div class="w-full flex items-center justify-between mb-2 pb-2 border-b border-slate-200">
+          <span class="text-sm font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg">
+            📐 Step 1：題意視覺化圖解
+          </span>
+          <span class="text-xs font-bold text-slate-500">先看懂圖形與數量關係，再動筆算！</span>
+        </div>
+        <div id="svg-container" class="w-full flex justify-center">
+          <!-- 獨立 SVG 或表格 -->
+        </div>
+      </section>
+
+      <!-- 區塊 3：Step 2 老師拆解關鍵 -->
+      <section class="bg-emerald-950 text-white rounded-2xl p-5 shadow-sm border-2 border-emerald-800">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xl">👩‍🏫</span>
+          <h3 class="text-base sm:text-lg font-black text-amber-300">
+            Step 2：老師拆解關鍵（圖文轉譯心法）
+          </h3>
+        </div>
+        <p id="teacher-breakdown" class="text-base sm:text-lg text-slate-100 leading-relaxed font-medium">
+          老師拆解說明...
+        </p>
+      </section>
+
+      <!-- 區塊 4：Step 3 手寫算式草稿白板（Canvas） -->
+      <section class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-black text-blue-800 bg-blue-100 px-3 py-1 rounded-lg">
+              ✍️ Step 3-A：手寫算式與畫圖白板（必填）
+            </span>
+            <span id="stroke-status" class="text-xs sm:text-sm font-bold text-rose-600">
+              尚未書寫（請在下方格子寫出算式或畫圖）
+            </span>
+          </div>
+
+          <!-- 畫筆工具列 -->
+          <div class="flex items-center gap-2">
+            <button type="button" data-color="#0f172a" class="pen-btn w-8 h-8 rounded-full bg-slate-900 ring-2 ring-offset-2 ring-amber-400" title="黑色筆"></button>
+            <button type="button" data-color="#2563eb" class="pen-btn w-8 h-8 rounded-full bg-blue-600" title="藍色筆"></button>
+            <button type="button" data-color="#dc2626" class="pen-btn w-8 h-8 rounded-full bg-red-600" title="紅色筆"></button>
+            <button type="button" id="btn-eraser" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-700">
+              🧽 橡皮擦
+            </button>
+            <button type="button" id="btn-clear-pad" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-xs sm:text-sm font-bold text-rose-700">
+              🗑️ 清除重寫
+            </button>
+          </div>
+        </div>
+
+        <div class="scratchpad-wrapper">
+          <canvas id="scratchpad-canvas"></canvas>
+        </div>
+        <p class="mt-2 text-xs font-bold text-slate-500">
+          💡 支援 iPad 觸控筆、手指與滑鼠書寫。把圖上的數字與算式寫在格子裡，大腦就不會算錯！
+        </p>
+      </section>
+
+      <!-- 區塊 5：Step 3-B 雙階段精準輸入驗證鎖 -->
+      <section class="bg-white rounded-2xl border-2 border-amber-400 p-5 shadow-sm flex flex-col gap-5">
+        <div class="flex items-center gap-2 border-b border-amber-200 pb-2.5">
+          <span class="text-sm font-black text-amber-900 bg-amber-200 px-3 py-1 rounded-lg">
+            🔐 Step 3-B：雙重數字驗證鎖（不靠猜，自己算出答案！）
+          </span>
+        </div>
+
+        <!-- 第一道鎖：關鍵中間步驟驗證 -->
+        <div id="lock1-box" class="bg-slate-50 rounded-xl border-2 border-slate-300 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-black text-blue-700">【第一道鎖】關鍵中間步驟驗證</span>
+            <span id="lock1-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">待解鎖</span>
+          </div>
+          <label id="lock1-prompt" for="lock1-input" class="block text-base sm:text-lg font-black text-slate-800 mb-3">
+            中間步驟問題...
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="lock1-input"
+              type="text"
+              autocomplete="off"
+              placeholder="請輸入數字或答案..."
+              class="flex-1 text-lg sm:text-xl font-black px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none bg-white"
+            />
+            <button
+              id="lock1-submit"
+              type="button"
+              class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-base sm:text-lg shadow transition active:scale-95"
+            >
+              驗證中間步驟 ✔
+            </button>
+          </div>
+          <div id="lock1-feedback" class="hidden mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold"></div>
+        </div>
+
+        <!-- 第二道鎖：最終闖關答案驗證 -->
+        <div id="lock2-box" class="bg-slate-100 rounded-xl border-2 border-slate-300 p-4 opacity-60 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-black text-emerald-800">【第二道鎖】最終闖關答案驗證</span>
+            <span id="lock2-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">🔒 請先解開第一道鎖</span>
+          </div>
+          <label id="lock2-prompt" for="lock2-input" class="block text-base sm:text-lg font-black text-slate-800 mb-3">
+            最終答案問題...
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="lock2-input"
+              type="text"
+              disabled
+              autocomplete="off"
+              placeholder="解開第一道鎖後即可輸入..."
+              class="flex-1 text-lg sm:text-xl font-black px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-600 focus:outline-none bg-white disabled:bg-slate-200"
+            />
+            <button
+              id="lock2-submit"
+              type="button"
+              disabled
+              class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-400 text-white font-black text-base sm:text-lg shadow transition active:scale-95"
+            >
+              送出最終答案 🏆
+            </button>
+          </div>
+          <div id="lock2-feedback" class="hidden mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold"></div>
+        </div>
+
+        <!-- 過關防呆金句與下一關按鈕 -->
+        <div id="stage-clear-banner" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-lg font-black text-emerald-900 mb-1">
+                🎉 太棒了！你靠自己的算式破解了這道題！
+              </div>
+              <div class="text-sm sm:text-base font-bold text-emerald-800">
+                💡 老師防呆金句：<span id="golden-rule-display" class="underline decoration-amber-500 decoration-2"></span>
+              </div>
+            </div>
+            <button
+              id="btn-next-level"
+              type="button"
+              class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-black text-base sm:text-lg shadow transition active:scale-95"
+            >
+              前往下一關 ▶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 全破榮譽證書區塊（8 關全部通關時顯示） -->
+      <section id="certificate-card" class="hidden bg-gradient-to-br from-amber-50 via-yellow-50 to-emerald-50 rounded-3xl border-4 border-amber-400 p-6 sm:p-8 shadow-lg text-center animate-pop">
+        <div class="text-5xl mb-3">🏆🎓🌟</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-2">
+          恭喜通關！國小四年級資優數學「錯題破解大師」證書
+        </h2>
+        <p class="text-base sm:text-lg font-bold text-slate-700 mb-5">
+          你已經親手寫出算式並通過全部 8 道關鍵錯題的雙重驗證，成功學會「看圖標數字、拆解隱藏陷阱」的超強能力！
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto mb-6 text-xs sm:text-sm font-black text-emerald-900">
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第2題：周長108</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第4題：買法13種</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第5題：紙卡23張</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第6題：802,204,206</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第11題：80990999</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第13題：寬9公分</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第17題：8.8~9.3</div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-300">✅ 第21題：9組奇數對</div>
+        </div>
+        <p class="text-sm font-bold text-amber-800">
+          👉 現在請回到紙本考卷，把這 8 題的輔助畫線與算式工整寫上去吧！
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 8 大關鍵錯題資料庫（含 SVG 圖解、手寫算式檢查、雙重輸入驗證與陷阱回饋）
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 2,
+        label: "第 2 題",
+        title: "圓形堆疊三角形周長",
+        trapTag: "上次原答 36 ➔ 陷阱：只算出一條邊！",
+        problem: "由半徑 3 公分的圓做規律排列，【圖①】1 層、【圖②】2 層、【圖③】3 層……繼續排下去，【圖⑥】所產生的三角形周長是（　）公分。",
+        breakdown: "先看半徑 3 公分，代表每個圓的「直徑 ＝ 3 × 2 ＝ 6 公分」。連出圓心三角形：【圖①】每邊 1 段直徑（6 cm）、【圖②】每邊 2 段直徑（12 cm）、【圖③】每邊 3 段直徑（18 cm）。推論到【圖⑥】，每邊有 6 段直徑，算出單邊長後，千萬別忘記三角形有「3 條邊」！",
+        goldenRule: "三角形周長有 3 條邊，算完一條邊一定要 × 3！",
+        renderDiagram: () => `
+          <svg viewBox="0 0 740 235">
+            <!-- 圖1 -->
+            <g transform="translate(20, 15)">
+              <text x="75" y="18" text-anchor="middle" font-size="15" font-weight="900" fill="#1e293b">【圖①】1 層</text>
+              <circle cx="75" cy="56" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="53" cy="94" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="97" cy="94" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <polygon points="75,56 53,94 97,94" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-width="3"/>
+              <text x="75" y="138" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">每邊 1 段直徑</text>
+              <text x="75" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">＝ 6 cm</text>
+            </g>
+            <!-- 圖2 -->
+            <g transform="translate(185, 15)">
+              <text x="85" y="18" text-anchor="middle" font-size="15" font-weight="900" fill="#1e293b">【圖②】2 層</text>
+              <circle cx="85" cy="44" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="67" cy="75" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="103" cy="75" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="49" cy="106" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="85" cy="106" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="121" cy="106" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <polygon points="85,44 49,106 121,106" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-width="3"/>
+              <text x="85" y="146" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">每邊 2 段直徑</text>
+              <text x="85" y="168" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">＝ 12 cm</text>
+            </g>
+            <!-- 圖3 -->
+            <g transform="translate(365, 15)">
+              <text x="90" y="18" text-anchor="middle" font-size="15" font-weight="900" fill="#1e293b">【圖③】3 層</text>
+              <circle cx="90" cy="36" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="75" cy="62" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="105" cy="62" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="60" cy="88" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="90" cy="88" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="120" cy="88" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="45" cy="114" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="75" cy="114" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="105" cy="114" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="135" cy="114" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <polygon points="90,36 45,114 135,114" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-width="3"/>
+              <text x="90" y="152" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">每邊 3 段直徑</text>
+              <text x="90" y="174" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">＝ 18 cm</text>
+            </g>
+            <!-- 關鍵提示卡 -->
+            <g transform="translate(555, 25)">
+              <rect x="0" y="0" width="165" height="175" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="82" y="34" text-anchor="middle" font-size="15" font-weight="900" fill="#92400e">🔑 換算鑰匙</text>
+              <text x="82" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">半徑 ＝ 3 cm</text>
+              <text x="82" y="98" text-anchor="middle" font-size="15" font-weight="900" fill="#dc2626">直徑 ＝ 6 cm</text>
+              <line x1="20" y1="115" x2="145" y2="115" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="82" y="142" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">【圖⑥】每邊 6 段</text>
+              <text x="82" y="164" text-anchor="middle" font-size="13" font-weight="900" fill="#059669">周長有 3 條邊！</text>
+            </g>
+          </svg>
+        `,
+        step1: {
+          prompt: "【圖⑥】三角形的「一條邊」長是多少公分？（提示：每邊有 6 段直徑）",
+          placeholder: "請輸入單邊長度（數字）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9.]/g, "");
+            if (v === "36") return { ok: true, msg: "✅ 答對了！6 × 6 ＝ 36 公分，這就是三角形「一條邊」的長度！" };
+            if (v === "18") return { ok: false, msg: "💡 陷阱提醒：半徑是 3 公分，所以一個圓的「直徑」是 3 × 2 ＝ 6 公分喔！6 段直徑是 6 × 6。" };
+            return { ok: false, msg: "❌ 再算算看：1 段直徑 ＝ 6 公分，【圖⑥】每邊有 6 段直徑，6 × 6 是多少呢？" };
+          }
+        },
+        step2: {
+          prompt: "【圖⑥】三角形的「周長」總共是多少公分？",
+          placeholder: "請輸入三角形周長（數字）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9.]/g, "");
+            if (v === "108") return { ok: true, msg: "🎉 完美過關！36 × 3 ＝ 108 公分，這次完全避開只算單邊的陷阱了！" };
+            if (v === "36") return { ok: false, msg: "🚨 抓到陷阱囉！36 公分只是「一條邊」的長度，三角形有 3 條邊，記得乘以 3！" };
+            return { ok: false, msg: "❌ 再想想看：正三角形三條邊都一樣長（每邊 36 公分），周長 ＝ 36 × 3 ＝ ？" };
+          }
+        }
+      },
+
+      {
+        id: 4,
+        label: "第 4 題",
+        title: "早餐店組合列舉",
+        trapTag: "上次原答 9 ➔ 陷阱：漏算「多份相同品項」！",
+        problem: "價目表：主餐（卡啦雞腿堡 70元、火腿蛋吐司 55元、培根蛋餅 45元）；飲料（美式咖啡 65元、鮮奶茶 50元、紅茶 25元）。虹虹帶 110 元，至少買一份主餐且錢不一定要花完，可購買多份相同或不同品項，共有（　）種買法。",
+        breakdown: "用「主餐分類樹狀圖」依序排才不會漏！特別注意「可購買多份相同品項」：除了單點與主餐配一杯飲料外，還能買「吐司+吐司(110元)」、「吐司+蛋餅(100元)」、「蛋餅+蛋餅(90元)」以及「蛋餅+兩杯紅茶(95元)」！",
+        goldenRule: "看到「可買多份相同」，一定要檢查 2 份主餐或 2 杯飲料！",
+        renderDiagram: () => `
+          <svg viewBox="0 0 740 235">
+            <!-- 價目表 -->
+            <g transform="translate(15, 15)">
+              <rect x="0" y="0" width="215" height="205" rx="12" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+              <text x="107" y="28" text-anchor="middle" font-size="15" font-weight="900" fill="#be123c">📋 價目表（預算 ≤ 110元）</text>
+              <text x="16" y="56" font-size="13" font-weight="900" fill="#1e293b">【主餐】雞腿堡70、吐司55、蛋餅45</text>
+              <text x="16" y="82" font-size="13" font-weight="900" fill="#1d4ed8">【飲料】咖啡65、鮮奶茶50、紅茶25</text>
+              <rect x="14" y="102" width="187" height="86" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+              <text x="107" y="126" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">⭐ 關鍵規則：</text>
+              <text x="107" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">可買「多份相同」品項！</text>
+              <text x="107" y="170" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">（例如 2份吐司、2杯紅茶）</text>
+            </g>
+            <!-- 三分支樹狀圖 -->
+            <g transform="translate(245, 15)">
+              <rect x="0" y="0" width="480" height="205" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+              <text x="240" y="28" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">🌳 三大主餐分類樹狀圖（不重複遺漏）</text>
+
+              <rect x="16" y="42" width="448" height="44" rx="8" fill="#ffe4e6"/>
+              <text x="28" y="69" font-size="13" font-weight="900" fill="#be123c">① 雞腿堡(70)：單點(70)、+紅茶(95) ➔ 共 2 種</text>
+
+              <rect x="16" y="94" width="448" height="48" rx="8" fill="#dbeafe"/>
+              <text x="28" y="115" font-size="13" font-weight="900" fill="#1d4ed8">② 吐司(55)：單點(55)、+吐司(110)、+蛋餅(100)、</text>
+              <text x="102" y="135" font-size="13" font-weight="900" fill="#1d4ed8">+鮮奶茶(105)、+紅茶(80) ➔ 共 5 種</text>
+
+              <rect x="16" y="150" width="448" height="46" rx="8" fill="#dcfce7"/>
+              <text x="28" y="170" font-size="13" font-weight="900" fill="#15803d">③ 蛋餅(45)：單點(45)、+蛋餅(90)、+咖啡(110)、</text>
+              <text x="102" y="189" font-size="13" font-weight="900" fill="#15803d">+鮮奶茶(95)、+紅茶(70)、+兩杯紅茶(95) ➔ 共 6 種</text>
+            </g>
+          </svg>
+        `,
+        step1: {
+          prompt: "「只買主餐」（含買兩份相同或不同主餐，且不超過 110 元）共有幾種買法？",
+          placeholder: "請輸入只買主餐的種數",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "6") return { ok: true, msg: "✅ 答對了！單點 3 種（70, 55, 45）＋ 雙主餐 3 種（55+55=110、55+45=100、45+45=90）＝ 6 種！" };
+            if (v === "3") return { ok: false, msg: "💡 陷阱提醒：除了單點 1 份主餐（3種）之外，還可以買 2 份主餐（吐司+吐司、吐司+蛋餅、蛋餅+蛋餅）喔！" };
+            return { ok: false, msg: "❌ 再數數看：1 份主餐有 3 種，2 份主餐 ≤ 110 元的有幾種？加起來是多少？" };
+          }
+        },
+        step2: {
+          prompt: "加上「主餐配飲料」（包含蛋餅＋兩杯紅茶），全部共有幾種買法？",
+          placeholder: "請輸入全部買法總數",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "13") return { ok: true, msg: "🎉 太棒了！2 ＋ 5 ＋ 6 ＝ 13 種，全部隱藏組合都抓出來了！" };
+            if (v === "9") return { ok: false, msg: "🚨 你算成沒有重複購買的組合了！題目說「可購買多份相同品項」，別忘了兩份吐司、兩份蛋餅、吐司+蛋餅、蛋餅+兩杯紅茶這 4 種！" };
+            return { ok: false, msg: "❌ 再加總一次：雞腿堡類 2 種 ＋ 吐司類 5 種 ＋ 蛋餅類 6 種 ＝ ？" };
+          }
+        }
+      },
+
+      {
+        id: 5,
+        label: "第 5 題",
+        title: "紙卡規律黏貼",
+        trapTag: "上次原答 24 ➔ 陷阱：誤以為最後一組能貼到 D！",
+        problem: "四種相同長度紙卡 A、B、C、D 規律黏貼，每張長 10 公分，黏貼處 0.5 公分，黏貼成不超過 9 公尺（900 公分）的彩帶，最多要用（　）張紙卡 D。",
+        breakdown: "每張 10 cm、重疊 0.5 cm，每接 1 張增加 9.5 cm，所以 1 組 (A,B,C,D) 共 9.5 × 4 ＝ 38 cm。貼滿 23 組（含 23 張 D）總長 ＝ 38 × 23 ＋ 0.5 ＝ 874.5 cm。把剩下的空間畫出來看，第 24 組只能貼到 A 和 B 就撞到 900 cm 紅牆了！",
+        goldenRule: "餘數一定要畫格子實際排排看，有排到 D 才能 +1！",
+        renderDiagram: () => `
+          <svg viewBox="0 0 740 230">
+            <!-- 上半部：週期說明 -->
+            <g transform="translate(20, 12)">
+              <rect x="0" y="0" width="700" height="72" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+              <text x="350" y="28" text-anchor="middle" font-size="15" font-weight="900" fill="#1d4ed8">
+                1 組 (A+B+C+D) 週期 ＝ 9.5 × 4 ＝ 38 cm ｜ 23 組總長 ＝ 38 × 23 ＋ 0.5 ＝ 874.5 cm
+              </text>
+              <text x="350" y="54" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">
+                （單位換算：9 公尺 ＝ 900 公分）
+              </text>
+            </g>
+            <!-- 下半部：放大尺規 -->
+            <g transform="translate(20, 100)">
+              <text x="350" y="16" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">🔍 放大看 874.5 cm 到 900 cm 紅牆的最後空間：</text>
+              <rect x="10" y="32" width="165" height="54" rx="8" fill="#2563eb"/>
+              <text x="92" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">第23組結束 (874.5)</text>
+
+              <rect x="182" y="32" width="115" height="54" rx="8" fill="#fecaca" stroke="#dc2626" stroke-width="2.5"/>
+              <text x="239" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#991b1b">第24張 A (+9.5)</text>
+              <text x="239" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">884.0 cm</text>
+
+              <rect x="304" y="32" width="115" height="54" rx="8" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+              <text x="361" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#9a3412">第24張 B (+9.5)</text>
+              <text x="361" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">893.5 cm</text>
+
+              <line x1="432" y1="20" x2="432" y2="104" stroke="#dc2626" stroke-width="6"/>
+              <text x="432" y="118" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">🚧 900cm 紅牆</text>
+
+              <rect x="444" y="32" width="115" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+              <text x="501" y="64" text-anchor="middle" font-size="12" font-weight="bold" fill="#64748b">C (903 超標❌)</text>
+
+              <rect x="566" y="32" width="115" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+              <text x="623" y="64" text-anchor="middle" font-size="12" font-weight="bold" fill="#64748b">D (貼不到❌)</text>
+            </g>
+          </svg>
+        `,
+        step1: {
+          prompt: "貼完 23 組完整的 (A,B,C,D) 共 874.5 公分後，距離 900 公分還剩下幾公分？",
+          placeholder: "請輸入剩下的公分數（如 25.5）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9.]/g, "");
+            if (v === "25.5") return { ok: true, msg: "✅ 計算精準！900 － 874.5 ＝ 25.5 公分！" };
+            return { ok: false, msg: "❌ 再減減看：900.0 － 874.5 ＝ ？" };
+          }
+        },
+        step2: {
+          prompt: "剩下的 25.5 公分貼不到第 24 組的 D，所以最多用幾張紙卡 D？",
+          placeholder: "請輸入紙卡 D 的張數",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "23") return { ok: true, msg: "🎉 完全正確！25.5 公分只夠貼 A 和 B，貼不到第 24 張 D，所以最多 23 張！" };
+            if (v === "24") return { ok: false, msg: "🚨 25.5 公分貼完 A(9.5cm) 和 B(9.5cm) 後只剩 6.5 公分，連 C 都貼不上去，更貼不到 D 喔！" };
+            return { ok: false, msg: "❌ 看上方的尺規圖：只有前 23 組有貼到 D，第 24 組在 B 就停住了，所以 D 共有幾張？" };
+          }
+        }
+      },
+
+      {
+        id: 6,
+        label: "第 6 題",
+        title: "高鐵時刻表條件篩選",
+        trapTag: "上次原答 802,204,606 ➔ 陷阱：606 到板橋 08:51 已遲到，且漏看 206！",
+        problem: "這星期六，小志計畫從左營站搭車，且在上午 8 點 50 分前抵達板橋站，根據時刻表，他能搭乘的車次有哪幾班？（答案不止一個，全對才給分）",
+        breakdown: "用「三關刪去法」：① 星期六出發 ➔ 劃掉「一～五」的 1504、1602；② 從左營上車 ➔ 劃掉左營為「—」的 502；③ 上午 08:50 前抵達板橋 ➔ 606 是 08:51（遲到 1 分鐘！）、806 是 09:32，都要劃掉！",
+        goldenRule: "時刻表用刪去法：不符合條件整排畫掉，時間一分鐘都不能超過！",
+        renderDiagram: () => `
+          <div class="w-full max-w-2xl overflow-x-auto bg-white rounded-xl border-2 border-slate-300">
+            <table class="w-full text-center text-sm sm:text-base border-collapse">
+              <thead>
+                <tr class="bg-slate-200 text-slate-900 font-black border-b-2 border-slate-300">
+                  <th class="py-2 px-3 border-r border-slate-300">車次</th>
+                  <th class="py-2 px-3 border-r border-slate-300 bg-amber-100">行駛日 (週六)</th>
+                  <th class="py-2 px-3 border-r border-slate-300 bg-amber-100">左營站</th>
+                  <th class="py-2 px-3 border-r border-slate-300 bg-amber-100">板橋站 (&lt;08:50)</th>
+                  <th class="py-2 px-3">條件檢查</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-slate-200 bg-rose-50 text-slate-400 line-through decoration-rose-600 decoration-2">
+                  <td class="py-1.5 px-3 border-r">502</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">—</td><td class="py-1.5 px-3 border-r">07:22</td><td class="py-1.5 px-3 text-xs font-bold text-rose-600">❌ 沒停左營</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-rose-50 text-slate-400 line-through decoration-rose-600 decoration-2">
+                  <td class="py-1.5 px-3 border-r">1504</td><td class="py-1.5 px-3 border-r">一～五</td><td class="py-1.5 px-3 border-r">—</td><td class="py-1.5 px-3 border-r">07:47</td><td class="py-1.5 px-3 text-xs font-bold text-rose-600">❌ 週六沒開</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-emerald-50 text-emerald-950 font-black">
+                  <td class="py-1.5 px-3 border-r">802</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">06:15</td><td class="py-1.5 px-3 border-r">08:22</td><td class="py-1.5 px-3 text-xs font-black text-emerald-700">⭕ 符合</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-rose-50 text-slate-400 line-through decoration-rose-600 decoration-2">
+                  <td class="py-1.5 px-3 border-r">1602</td><td class="py-1.5 px-3 border-r">一～五</td><td class="py-1.5 px-3 border-r">06:40</td><td class="py-1.5 px-3 border-r">08:31</td><td class="py-1.5 px-3 text-xs font-bold text-rose-600">❌ 週六沒開</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-emerald-50 text-emerald-950 font-black">
+                  <td class="py-1.5 px-3 border-r">204</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">06:55</td><td class="py-1.5 px-3 border-r">08:27</td><td class="py-1.5 px-3 text-xs font-black text-emerald-700">⭕ 符合</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-rose-50 text-slate-400 line-through decoration-rose-600 decoration-2">
+                  <td class="py-1.5 px-3 border-r">606</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">07:00</td><td class="py-1.5 px-3 border-r text-rose-700 font-black">08:51</td><td class="py-1.5 px-3 text-xs font-bold text-rose-600">❌ 超過08:50</td>
+                </tr>
+                <tr class="border-b border-slate-200 bg-emerald-50 text-emerald-950 font-black">
+                  <td class="py-1.5 px-3 border-r">206</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">07:15</td><td class="py-1.5 px-3 border-r">08:47</td><td class="py-1.5 px-3 text-xs font-black text-emerald-700">⭕ 符合</td>
+                </tr>
+                <tr class="bg-rose-50 text-slate-400 line-through decoration-rose-600 decoration-2">
+                  <td class="py-1.5 px-3 border-r">806</td><td class="py-1.5 px-3 border-r">每天</td><td class="py-1.5 px-3 border-r">07:25</td><td class="py-1.5 px-3 border-r">09:32</td><td class="py-1.5 px-3 text-xs font-bold text-rose-600">❌ 超過08:50</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        step1: {
+          prompt: "看上表，606 車次幾點幾分抵達板橋站？（請輸入如 08:51 或 8:51）",
+          placeholder: "請輸入抵達時間（例如 08:51）",
+          check: (raw) => {
+            const norm = raw.trim().replace("：", ":");
+            if (norm === "08:51" || norm === "8:51") {
+              return { ok: true, msg: "✅ 看得非常清楚！08:51 超過上午 8 點 50 分 1 分鐘，所以 606 不能搭！" };
+            }
+            return { ok: false, msg: "❌ 請看表格第 6 列「606」車次對應「板橋站」的時間是多少？" };
+          }
+        },
+        step2: {
+          prompt: "請寫出全部符合條件的「3 個車次編號」（用逗號或空白隔開）",
+          placeholder: "例如：802, 204, 206",
+          check: (raw) => {
+            const nums = raw.match(/\d+/g) || [];
+            const unique = [...new Set(nums)];
+            if (unique.includes("606")) {
+              return { ok: false, msg: "🚨 606 車次 08:51 到板橋，已經超過 08:50 一分鐘囉！再看看 206 車次幾點到？" };
+            }
+            const target = ["802", "204", "206"];
+            const isExact = unique.length === 3 && target.every(t => unique.includes(t));
+            if (isExact) {
+              return { ok: true, msg: "🎉 全部找齊了！802、204、206 三班車全部準時在 08:50 前抵達板橋！" };
+            }
+            return { ok: false, msg: "❌ 還差一點點！請確認表格中打「⭕ 符合」的那 3 個車次編號都有寫出來喔。" };
+          }
+        }
+      },
+
+      {
+        id: 11,
+        label: "第 11 題",
+        title: "八位數最大與最小差",
+        trapTag: "上次原答 90990999 ➔ 陷阱：最小八位數最高位誤填 0！",
+        problem: "八位數中，若百萬位是 7、千位是 4 的數值中，最大和最小兩數相差（　）。",
+        breakdown: "畫出兩排 8 個位值方格，先把百萬位「7」和千位「4」鎖死。上方最大八位數全部補 9 ➔ 97994999；下方最小八位數注意：最左邊「千萬位」絕對不能放 0（放 0 會變七位數），最小只能放「1」，其餘空格才補 0 ➔ 17004000！",
+        goldenRule: "幾位數的最高位（最左邊）絕對不能放 0，最小只能放 1！",
+        renderDiagram: () => {
+          const labels = ["千萬", "百萬", "十萬", "萬", "千", "百", "十", "個"];
+          const r1 = ["9", "7", "9", "9", "4", "9", "9", "9"];
+          const r2 = ["1", "7", "0", "0", "4", "0", "0", "0"];
+          return `
+            <svg viewBox="0 0 700 225">
+              ${labels.map((lb, i) => `
+                <text x="${195 + i * 62}" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#475569">${lb}</text>
+              `).join("")}
+              <text x="152" y="68" text-anchor="end" font-size="16" font-weight="900" fill="#1d4ed8">最大八位數</text>
+              ${r1.map((v, i) => {
+                const locked = i === 1 || i === 4;
+                return `
+                  <rect x="${169 + i * 62}" y="40" width="52" height="44" rx="8" fill="${locked?'#fef3c7':'#eff6ff'}" stroke="${locked?'#f59e0b':'#3b82f6'}" stroke-width="2.5"/>
+                  <text x="${195 + i * 62}" y="69" text-anchor="middle" font-size="20" font-weight="900" fill="${locked?'#92400e':'#1e3a8a'}">${v}</text>
+                `;
+              }).join("")}
+
+              <text x="152" y="130" text-anchor="end" font-size="16" font-weight="900" fill="#be123c">最小八位數</text>
+              ${r2.map((v, i) => {
+                const locked = i === 1 || i === 4;
+                const first = i === 0;
+                return `
+                  <rect x="${169 + i * 62}" y="102" width="52" height="44" rx="8" fill="${first?'#ffe4e6':locked?'#fef3c7':'#f8fafc'}" stroke="${first?'#e11d48':locked?'#f59e0b':'#94a3b8'}" stroke-width="2.5"/>
+                  <text x="${195 + i * 62}" y="131" text-anchor="middle" font-size="20" font-weight="900" fill="${first?'#be123c':locked?'#92400e':'#1e293b'}">${v}</text>
+                `;
+              }).join("")}
+
+              <rect x="145" y="162" width="520" height="44" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+              <text x="405" y="190" text-anchor="middle" font-size="15" font-weight="900" fill="#be123c">
+                🚨 最高位（千萬位）不可放 0，最小只能放 1！
+              </text>
+            </svg>
+          `;
+        },
+        step1: {
+          prompt: "請寫出符合條件的「最小」八位數是多少？（百萬位是 7、千位是 4）",
+          placeholder: "請輸入 8 位數字",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "17004000") return { ok: true, msg: "✅ 完全正確！最高位填 1，百萬位 7、千位 4，其餘填 0 ➔ 17004000！" };
+            if (v.startsWith("0")) return { ok: false, msg: "🚨 陷阱提醒：八位數的千萬位不能是 0，否則會變成七位數！最小要放 1 喔。" };
+            return { ok: false, msg: "❌ 再檢查一下位值格子：千萬位 1、百萬位 7、千位 4，其他空格都填 0，合起來是多少？" };
+          }
+        },
+        step2: {
+          prompt: "最大八位數（97994999）減去最小八位數（17004000），相差多少？",
+          placeholder: "請輸入兩數相減的結果",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "80990999") return { ok: true, msg: "🎉 完美破關！97994999 － 17004000 ＝ 80990999！" };
+            if (v === "90990999") return { ok: false, msg: "🚨 千萬位是 9 － 1 ＝ 8，不是 9 － 0 喔！再算一次千萬位。" };
+            return { ok: false, msg: "❌ 請在上方手寫白板列出直式：97994999 － 17004000，對齊位數慢慢減！" };
+          }
+        }
+      },
+
+      {
+        id: 13,
+        label: "第 13 題",
+        title: "緞帶繞長方形 2 圈",
+        trapTag: "上次原答 29 ➔ 陷阱：「不夠」要加 5，且繞了 2 圈要先除以 2！",
+        problem: "用 95 公分的緞帶繞長方形的相框 2 圈，還不夠 5 公分，已知相框的長是 16 公分，則寬是（　）公分。",
+        breakdown: "第一步：手上有 95 cm，「還不夠 5 cm」代表兩圈總長度比 95 多 5 cm，所以兩圈總長 ＝ 95 ＋ 5 ＝ 100 cm。第二步：繞了 2 圈，一定要先除以 2 回到「一圈周長」＝ 100 ÷ 2 ＝ 50 cm。第三步：一圈包含 2 長 2 寬，長＋寬 ＝ 50 ÷ 2 ＝ 25 cm，寬 ＝ 25 － 16 ＝ 9 cm！",
+        goldenRule: "「不夠」要用加法補齊；繞 2 圈一定要先 ÷ 2 回到一圈周長！",
+        renderDiagram: () => `
+          <svg viewBox="0 0 740 225">
+            <!-- 左側長方形示意 -->
+            <g transform="translate(20, 20)">
+              <rect x="45" y="32" width="210" height="105" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3.5"/>
+              <rect x="33" y="20" width="234" height="129" rx="12" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7,4"/>
+              <text x="150" y="12" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">🎀 緞帶繞外圍 2 圈</text>
+              <text x="150" y="56" text-anchor="middle" font-size="15" font-weight="900" fill="#92400e">長 ＝ 16 cm</text>
+              <text x="150" y="124" text-anchor="middle" font-size="15" font-weight="900" fill="#92400e">長 ＝ 16 cm</text>
+              <text x="24" y="88" text-anchor="end" font-size="15" font-weight="900" fill="#2563eb">寬 ?</text>
+              <text x="276" y="88" text-anchor="start" font-size="15" font-weight="900" fill="#2563eb">寬 ?</text>
+            </g>
+            <!-- 右側三步驟流程 -->
+            <g transform="translate(335, 18)">
+              <rect x="0" y="0" width="380" height="54" rx="10" fill="#ffe4e6" stroke="#f43f5e" stroke-width="2"/>
+              <text x="190" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#be123c">
+                ① 兩圈總長 ＝ 95 ＋ 5（不夠要補上）＝ 100 cm
+              </text>
+
+              <rect x="0" y="66" width="380" height="54" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+              <text x="190" y="99" text-anchor="middle" font-size="15" font-weight="900" fill="#1d4ed8">
+                ② 一圈周長 ＝ 100 ÷ 2 圈 ＝ 50 cm
+              </text>
+
+              <rect x="0" y="132" width="380" height="54" rx="10" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
+              <text x="190" y="165" text-anchor="middle" font-size="15" font-weight="900" fill="#065f46">
+                ③ 長＋寬 ＝ 50 ÷ 2 ＝ 25 cm ➔ 寬 ＝ 25 － 16
+              </text>
+            </g>
+          </svg>
+        `,
+        step1: {
+          prompt: "相框「1 圈」的周長是多少公分？（提示：先算兩圈總長，再除以 2）",
+          placeholder: "請輸入一圈周長（數字）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "50") return { ok: true, msg: "✅ 完全正確！95 ＋ 5 ＝ 100 公分（兩圈），100 ÷ 2 ＝ 50 公分（一圈周長）！" };
+            if (v === "45" || v === "90") return { ok: false, msg: "🚨 「還不夠 5 公分」代表兩圈總長比 95 多 5 公分，要用 95 ＋ 5 ＝ 100 再除以 2 喔！" };
+            if (v === "100") return { ok: false, msg: "💡 100 公分是「2 圈」的長度，記得再除以 2 算出一圈周長！" };
+            return { ok: false, msg: "❌ 再算算看：(95 ＋ 5) ÷ 2 ＝ ？" };
+          }
+        },
+        step2: {
+          prompt: "已知長是 16 公分，相框的「寬」是多少公分？",
+          placeholder: "請輸入相框的寬度（數字）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "9") return { ok: true, msg: "🎉 太棒了！50 ÷ 2 ＝ 25（長＋寬），25 － 16 ＝ 9 公分！" };
+            if (v === "29") return { ok: false, msg: "🚨 29 是上次算錯的數字喔！記得用一圈周長 50 公分除以 2 得到 25，再減掉長 16 公分！" };
+            return { ok: false, msg: "❌ 一圈有 2 條長和 2 條寬，50 ÷ 2 ＝ 25 公分（一條長＋一條寬），25 － 16 ＝ ？" };
+          }
+        }
+      },
+
+      {
+        id: 17,
+        label: "第 17 題",
+        title: "裁判給分與第 3 名條件",
+        trapTag: "上次原答含 9.4 且漏 8.8 ➔ 陷阱：9.4 會平手第 2 名！",
+        problem: "才藝表演最小單位到小數點後第一位，刪去最高與最低分後加總。韓庶 25.2 分、魏芝素 25.9 分、方承祖 26.0 分。鄭斌零已有 9.8, 8.5, 7.9, 8.0，若他獲得第 3 名，E 裁判可能給他幾分？（答案不止一個，全對才給分）",
+        breakdown: "畫出總分跑道：第 1 名 26.0、第 2 名 25.9、第 4 名 25.2。鄭斌零要拿第 3 名，總分必須嚴格落在 25.2 與 25.9 之間（也就是 25.3 ～ 25.8 分，不能踩線平手！）。刪掉最高 9.8 和最低 7.9，固定分數為 8.5 ＋ 8.0 ＝ 16.5 分，一個一個試就知道 E 裁判能給哪些分數！",
+        goldenRule: "排名題一定要畫數線，檢查兩邊端點會不會「同分並列」！",
+        renderDiagram: () => {
+          const items = [
+            { s: "8.7", t: "25.2", ok: false, tag: "❌平手第4" },
+            { s: "8.8", t: "25.3", ok: true, tag: "⭕第3名" },
+            { s: "8.9", t: "25.4", ok: true, tag: "⭕第3名" },
+            { s: "9.0", t: "25.5", ok: true, tag: "⭕第3名" },
+            { s: "9.1", t: "25.6", ok: true, tag: "⭕第3名" },
+            { s: "9.2", t: "25.7", ok: true, tag: "⭕第3名" },
+            { s: "9.3", t: "25.8", ok: true, tag: "⭕第3名" },
+            { s: "9.4", t: "25.9", ok: false, tag: "❌平手第2" }
+          ];
+          return `
+            <svg viewBox="0 0 740 240">
+              <text x="370" y="22" text-anchor="middle" font-size="15" font-weight="900" fill="#1e293b">
+                🏃‍♂️ 總分跑道數線（鄭斌零固定分數 8.5 + 8.0 ＝ 16.5 分）
+              </text>
+              <line x1="60" y1="68" x2="680" y2="68" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+              <line x1="160" y1="68" x2="540" y2="68" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+
+              <circle cx="160" cy="68" r="8" fill="#475569"/>
+              <text x="160" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#475569">韓庶 25.2 (第4名)</text>
+
+              <text x="350" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#065f46">
+                ▲ 第 3 名安全區間：25.3 ～ 25.8 分（不能踩線！）
+              </text>
+
+              <circle cx="540" cy="68" r="8" fill="#e11d48"/>
+              <text x="540" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#e11d48">魏芝素 25.9 (第2名)</text>
+
+              <circle cx="655" cy="68" r="8" fill="#d97706"/>
+              <text x="655" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#d97706">方承祖 26.0</text>
+
+              ${items.map((it, idx) => {
+                const x = 35 + idx * 85;
+                return `
+                  <g transform="translate(${x}, 118)">
+                    <rect x="0" y="0" width="76" height="92" rx="10" fill="${it.ok?'#dcfce7':'#ffe4e6'}" stroke="${it.ok?'#10b981':'#f43f5e'}" stroke-width="2"/>
+                    <text x="38" y="25" text-anchor="middle" font-size="13" font-weight="900" fill="${it.ok?'#065f46':'#be123c'}">E=${it.s}</text>
+                    <text x="38" y="50" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">總 ${it.t}</text>
+                    <text x="38" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="${it.ok?'#065f46':'#be123c'}">${it.tag}</text>
+                  </g>
+                `;
+              }).join("")}
+            </svg>
+          `;
+        },
+        step1: {
+          prompt: "鄭斌零刪掉最高 9.8 和最低 7.9 後，剩下兩個已知分數 8.5 + 8.0 的和是多少？",
+          placeholder: "請輸入兩個分數的和（如 16.5）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9.]/g, "");
+            if (v === "16.5") return { ok: true, msg: "✅ 計算正確！8.5 ＋ 8.0 ＝ 16.5 分，接著再加上 E 裁判的分數！" };
+            return { ok: false, msg: "❌ 再加加看：8.5 ＋ 8.0 ＝ ？" };
+          }
+        },
+        step2: {
+          prompt: "請寫出 E 裁判可能給的「全部 6 個分數」（用逗號或空白隔開）",
+          placeholder: "例如：8.8, 8.9, 9.0, 9.1, 9.2, 9.3",
+          check: (raw) => {
+            const matches = raw.match(/\d+(?:\.\d+)?/g) || [];
+            const normalized = [...new Set(matches.map(n => parseFloat(n).toFixed(1)))];
+            if (normalized.includes("9.4")) {
+              return { ok: false, msg: "🚨 給 9.4 分會變成 25.9 分，跟第 2 名的魏芝素平手並列第 2 名囉！最高只能給 9.3 分。" };
+            }
+            if (!normalized.includes("8.8") && normalized.length >= 4) {
+              return { ok: false, msg: "💡 檢查一下下界：16.5 ＋ 8.8 ＝ 25.3 分，已經贏過 25.2 分的韓庶了，別漏掉 8.8 喔！" };
+            }
+            const target = ["8.8", "8.9", "9.0", "9.1", "9.2", "9.3"];
+            const isExact = normalized.length === 6 && target.every(t => normalized.includes(t));
+            if (isExact) {
+              return { ok: true, msg: "🎉 完美通關！8.8、8.9、9.0、9.1、9.2、9.3 一個不多、一個不少！" };
+            }
+            return { ok: false, msg: "❌ 請檢查數線上的綠色安全區（25.3 ～ 25.8 分），共有 6 個一位小數喔！" };
+          }
+        }
+      },
+
+      {
+        id: 21,
+        label: "第 21 題",
+        title: "八位數奇數與整除列舉",
+        trapTag: "上次原答只寫 4 組 ➔ 陷阱：漏掉萬能整除數 1，以及 □=9 的組合！",
+        problem: "□△408798 < 96408516，□ 和 △ 兩數皆為奇數，且 △ 要整除 □，請以 (□, △) 的模式列出所有的可能。（全對才給分）",
+        breakdown: "上下對齊比大小：後六位 408798 ＞ 408516，所以前兩位「□△」必須嚴格小於 96（當 □ = 9 時，△ 只能小於 6）。接著從奇數 {1, 3, 5, 7, 9} 依序找「△ 整除 □」：切記「1 可以整除任何奇數」，所以 (3,1)、(5,1)、(7,1)、(9,1) 通通要寫！",
+        goldenRule: "找整除數時，第一個永遠先寫「1」，再寫自己本身！",
+        renderDiagram: () => {
+          const cols = [
+            { k: "□ = 1", pairs: ["(1, 1)"], sub: "11 < 96" },
+            { k: "□ = 3", pairs: ["(3, 1)", "(3, 3)"], sub: "1, 3 整除 3" },
+            { k: "□ = 5", pairs: ["(5, 1)", "(5, 5)"], sub: "1, 5 整除 5" },
+            { k: "□ = 7", pairs: ["(7, 1)", "(7, 7)"], sub: "1, 7 整除 7" },
+            { k: "□ = 9", pairs: ["(9, 1)", "(9, 3)"], sub: "99 > 96 不合" }
+          ];
+          return `
+            <svg viewBox="0 0 740 245">
+              <rect x="65" y="10" width="610" height="72" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+              <text x="220" y="38" text-anchor="middle" font-size="16" font-weight="900" fill="#be123c">□ △ 4 0 8 7 9 8</text>
+              <text x="220" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#1d4ed8">9  6  4 0 8 5 1 6</text>
+              <text x="495" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">後六位 408798 ＞ 408516</text>
+              <text x="495" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="#dc2626">👉 前兩位 □△ 必須 ＜ 96</text>
+
+              ${cols.map((c, idx) => {
+                const x = 25 + idx * 140;
+                return `
+                  <g transform="translate(${x}, 98)">
+                    <rect x="0" y="0" width="128" height="134" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="2.5"/>
+                    <text x="64" y="26" text-anchor="middle" font-size="15" font-weight="900" fill="#1e293b">${c.k}</text>
+                    ${c.pairs.map((p, pi) => `
+                      <rect x="16" y="${38 + pi * 34}" width="96" height="28" rx="6" fill="#dcfce7"/>
+                      <text x="64" y="${57 + pi * 34}" text-anchor="middle" font-size="14" font-weight="900" fill="#065f46">${p}</text>
+                    `).join("")}
+                    <text x="64" y="123" text-anchor="middle" font-size="11" font-weight="bold" fill="#64748b">${c.sub}</text>
+                  </g>
+                `;
+              }).join("")}
+            </svg>
+          `;
+        },
+        step1: {
+          prompt: "符合條件的 (□, △) 數對一共有幾組？",
+          placeholder: "請輸入總組數（數字）",
+          check: (raw) => {
+            const v = raw.replace(/[^0-9]/g, "");
+            if (v === "9") return { ok: true, msg: "✅ 完全正確！1 ＋ 2 ＋ 2 ＋ 2 ＋ 2 ＝ 9 組！" };
+            if (v === "4") return { ok: false, msg: "🚨 別忘了「1 可以整除任何奇數」，例如 (3,1)、(5,1)、(7,1)，還有千萬位放 9 的 (9,1)、(9,3)！" };
+            return { ok: false, msg: "❌ 數數看上方五張綠色卡片裡，總共有幾個括號數對？" };
+          }
+        },
+        step2: {
+          prompt: "請寫出全部 9 組 (□, △) 數對（例如：(1,1), (3,1), (3,3)...）",
+          placeholder: "請輸入全部 9 組 (□, △)",
+          check: (raw) => {
+            // 擷取所有 (a, b) 數對，支援全形或半形括號與逗號
+            const normalizedText = raw.replace(/（/g, "(").replace(/）/g, ")").replace(/，/g, ",");
+            const pairRegex = /\(\s*(\d)\s*,\s*(\d)\s*\)/g;
+            const foundSet = new Set();
+            let match;
+            while ((match = pairRegex.exec(normalizedText)) !== null) {
+              foundSet.add(`${match[1]},${match[2]}`);
+            }
+
+            const expected = ["1,1", "3,1", "3,3", "5,1", "5,5", "7,1", "7,7", "9,1", "9,3"];
+            const missing = expected.filter(p => !foundSet.has(p));
+            const extra = [...foundSet].filter(p => !expected.includes(p));
+
+            if (extra.includes("9,9")) {
+              return { ok: false, msg: "🚨 注意 (9, 9) 排出來是 99408798，比 96408516 大，不符合小於的條件喔！" };
+            }
+            if (extra.length > 0) {
+              return { ok: false, msg: `❌ 裡面有不符合規則的數對 (${extra[0]})，請檢查是否為奇數且 △ 能整除 □！` };
+            }
+            if (missing.length === 0 && foundSet.size === 9) {
+              return { ok: true, msg: "🎉 太厲害了！全部 9 組 (□, △) 奇數整除數對一組不漏，全對過關！" };
+            }
+            return { ok: false, msg: `💡 目前寫對了 ${foundSet.size} 組，還少 ${missing.length} 組喔！記得每個奇數都要配「1」和「自己本身」（□=9 時只能配 1 和 3）。` };
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 狀態管理與 HTML5 Canvas 手寫白板控制
+    // =========================================================================
+    let currentIdx = 0;
+    let teacherMode = false;
+    const levelState = LEVELS.map(() => ({
+      strokes: 0,
+      step1Done: false,
+      step2Done: false
+    }));
+
+    const canvas = document.getElementById("scratchpad-canvas");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let penColor = "#0f172a";
+    let isEraser = false;
+
+    function resizeCanvasPreserve() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const tempImg = canvas.width > 0 ? canvas.toDataURL() : null;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (tempImg && levelState[currentIdx].strokes > 0) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = tempImg;
+      }
+    }
+
+    function clearCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      levelState[currentIdx].strokes = 0;
+      updateStrokeUI();
+    }
+
+    function updateStrokeUI() {
+      const st = levelState[currentIdx];
+      const statusEl = document.getElementById("stroke-status");
+      if (st.strokes > 0) {
+        statusEl.textContent = `✅ 已偵測到手寫算式（${st.strokes} 筆劃）`;
+        statusEl.className = "text-xs sm:text-sm font-black text-emerald-700";
+      } else {
+        statusEl.textContent = "⚠️ 尚未書寫（請先在下方格子寫出算式或畫圖）";
+        statusEl.className = "text-xs sm:text-sm font-bold text-rose-600";
+      }
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getPointerPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.globalCompositeOperation = isEraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = isEraser ? 22 : 3.2;
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      isDrawing = false;
+      ctx.closePath();
+      if (!isEraser) {
+        levelState[currentIdx].strokes += 1;
+        updateStrokeUI();
+      }
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    canvas.addEventListener("touchend", endDraw, { passive: false });
+
+    // 畫筆顏色與清除控制
+    document.querySelectorAll(".pen-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        isEraser = false;
+        penColor = btn.dataset.color;
+        document.querySelectorAll(".pen-btn").forEach(b => b.classList.remove("ring-2", "ring-offset-2", "ring-amber-400"));
+        btn.classList.add("ring-2", "ring-offset-2", "ring-amber-400");
+        document.getElementById("btn-eraser").classList.remove("bg-amber-200", "border-amber-500");
+      });
+    });
+
+    document.getElementById("btn-eraser").addEventListener("click", (e) => {
+      isEraser = true;
+      e.currentTarget.classList.add("bg-amber-200", "border-amber-500");
+    });
+
+    document.getElementById("btn-clear-pad").addEventListener("click", () => {
+      clearCanvas();
+    });
+
+    // =========================================================================
+    // 慶祝彩帶效果
+    // =========================================================================
+    function launchConfetti() {
+      const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ef4444", "#8b5cf6"];
+      for (let i = 0; i < 36; i++) {
+        const div = document.createElement("div");
+        div.className = "confetti-piece";
+        div.style.left = Math.random() * 100 + "vw";
+        div.style.backgroundColor = colors[i % colors.length];
+        div.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        div.style.animationDelay = Math.random() * 0.4 + "s";
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 2600);
+      }
+    }
+
+    // =========================================================================
+    // 關卡渲染與雙重鎖定邏輯
+    // =========================================================================
+    function isLevelUnlocked(idx) {
+      if (teacherMode || idx === 0) return true;
+      return levelState[idx - 1].step2Done;
+    }
+
+    function renderTabs() {
+      const tabWrap = document.getElementById("level-tabs");
+      const completedCount = levelState.filter(s => s.step2Done).length;
+      document.getElementById("progress-text").textContent = completedCount;
+
+      tabWrap.innerHTML = LEVELS.map((lv, idx) => {
+        const unlocked = isLevelUnlocked(idx);
+        const done = levelState[idx].step2Done;
+        const active = idx === currentIdx;
+
+        let cls = "px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-black transition flex items-center gap-1.5 ";
+        if (active) {
+          cls += "bg-emerald-800 text-white border-emerald-950 shadow";
+        } else if (done) {
+          cls += "bg-emerald-50 text-emerald-900 border-emerald-400 hover:bg-emerald-100";
+        } else if (unlocked) {
+          cls += "bg-white text-slate-800 border-slate-300 hover:bg-slate-100";
+        } else {
+          cls += "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed";
+        }
+
+        const icon = done ? "✅" : unlocked ? "🔓" : "🔒";
+        return `
+          <button type="button" onclick="selectLevel(${idx})" class="${cls}">
+            <span>${icon}</span>
+            <span>${lv.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      // 若 8 關全破，顯示榮譽證書
+      const certCard = document.getElementById("certificate-card");
+      if (completedCount === LEVELS.length) {
+        certCard.classList.remove("hidden");
+      } else {
+        certCard.classList.add("hidden");
+      }
+    }
+
+    window.selectLevel = function(idx) {
+      if (!isLevelUnlocked(idx)) {
+        const prevLabel = LEVELS[idx - 1].label;
+        showTempNotice(`🔒 請先完成「${prevLabel}」的手寫算式與雙重驗證，才能解鎖這一關喔！`);
+        return;
+      }
+      currentIdx = idx;
+      clearCanvas();
+      renderLevel();
+    };
+
+    function showTempNotice(msg) {
+      const fb = document.getElementById("lock1-feedback");
+      fb.classList.remove("hidden");
+      fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold bg-amber-100 text-amber-950 border-2 border-amber-400";
+      fb.textContent = msg;
+    }
+
+    function renderLevel() {
+      const lv = LEVELS[currentIdx];
+      const st = levelState[currentIdx];
+
+      renderTabs();
+
+      document.getElementById("q-badge").textContent = lv.label;
+      document.getElementById("q-title").textContent = lv.title;
+      document.getElementById("q-trap-tag").textContent = lv.trapTag;
+      document.getElementById("q-problem").textContent = lv.problem;
+      document.getElementById("svg-container").innerHTML = lv.renderDiagram();
+      document.getElementById("teacher-breakdown").textContent = lv.breakdown;
+
+      updateStrokeUI();
+
+      // 第一道鎖狀態
+      const lock1Input = document.getElementById("lock1-input");
+      const lock1Badge = document.getElementById("lock1-badge");
+      const lock1Fb = document.getElementById("lock1-feedback");
+      document.getElementById("lock1-prompt").textContent = lv.step1.prompt;
+      lock1Input.placeholder = lv.step1.placeholder;
+      lock1Input.value = "";
+      lock1Fb.classList.add("hidden");
+
+      if (st.step1Done) {
+        lock1Badge.textContent = "✅ 已通過";
+        lock1Badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        lock1Badge.textContent = "待解鎖";
+        lock1Badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      }
+
+      // 第二道鎖狀態
+      const lock2Box = document.getElementById("lock2-box");
+      const lock2Input = document.getElementById("lock2-input");
+      const lock2Submit = document.getElementById("lock2-submit");
+      const lock2Badge = document.getElementById("lock2-badge");
+      const lock2Fb = document.getElementById("lock2-feedback");
+      document.getElementById("lock2-prompt").textContent = lv.step2.prompt;
+      lock2Input.value = "";
+      lock2Fb.classList.add("hidden");
+
+      if (st.step1Done || teacherMode) {
+        lock2Box.classList.remove("opacity-60", "bg-slate-100");
+        lock2Box.classList.add("bg-emerald-50/40", "border-emerald-400");
+        lock2Input.disabled = false;
+        lock2Submit.disabled = false;
+        lock2Input.placeholder = lv.step2.placeholder;
+        lock2Badge.textContent = st.step2Done ? "✅ 已通關" : "🔓 已解鎖，請輸入最終答案";
+        lock2Badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        lock2Box.classList.add("opacity-60", "bg-slate-100");
+        lock2Box.classList.remove("bg-emerald-50/40", "border-emerald-400");
+        lock2Input.disabled = true;
+        lock2Submit.disabled = true;
+        lock2Input.placeholder = "解開第一道鎖後即可輸入...";
+        lock2Badge.textContent = "🔒 請先解開第一道鎖";
+        lock2Badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600";
+      }
+
+      // 過關橫幅
+      const clearBanner = document.getElementById("stage-clear-banner");
+      const nextBtn = document.getElementById("btn-next-level");
+      if (st.step2Done) {
+        clearBanner.classList.remove("hidden");
+        document.getElementById("golden-rule-display").textContent = lv.goldenRule;
+        nextBtn.textContent = currentIdx < LEVELS.length - 1 ? "前往下一關 ▶" : "查看全破榮譽證書 🏆";
+      } else {
+        clearBanner.classList.add("hidden");
+      }
+    }
+
+    // 驗證第一道鎖
+    document.getElementById("lock1-submit").addEventListener("click", () => {
+      const lv = LEVELS[currentIdx];
+      const st = levelState[currentIdx];
+      const fb = document.getElementById("lock1-feedback");
+      const rawVal = document.getElementById("lock1-input").value.trim();
+
+      // 檢查是否已手寫算式
+      if (st.strokes === 0 && !teacherMode) {
+        fb.classList.remove("hidden");
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-black bg-rose-100 text-rose-900 border-2 border-rose-500";
+        fb.textContent = "✍️ 請先在上方手寫白板寫下你的算式與畫圖，才能送出答案喔！";
+        return;
+      }
+
+      if (!rawVal) {
+        fb.classList.remove("hidden");
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold bg-amber-100 text-amber-950 border-2 border-amber-400";
+        fb.textContent = "請先在輸入框填入你的答案再按驗證喔！";
+        return;
+      }
+
+      const res = lv.step1.check(rawVal);
+      fb.classList.remove("hidden");
+      if (res.ok) {
+        st.step1Done = true;
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-black bg-emerald-100 text-emerald-950 border-2 border-emerald-500";
+        fb.textContent = res.msg;
+        renderLevel();
+        // 重新顯示剛剛的成功訊息
+        const fbAfter = document.getElementById("lock1-feedback");
+        fbAfter.classList.remove("hidden");
+        fbAfter.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-black bg-emerald-100 text-emerald-950 border-2 border-emerald-500";
+        fbAfter.textContent = res.msg;
+        document.getElementById("lock2-input").focus();
+      } else {
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold bg-rose-50 text-rose-900 border-2 border-rose-400";
+        fb.textContent = res.msg;
+      }
+    });
+
+    // 驗證第二道鎖
+    document.getElementById("lock2-submit").addEventListener("click", () => {
+      const lv = LEVELS[currentIdx];
+      const st = levelState[currentIdx];
+      const fb = document.getElementById("lock2-feedback");
+      const rawVal = document.getElementById("lock2-input").value.trim();
+
+      if (st.strokes === 0 && !teacherMode) {
+        fb.classList.remove("hidden");
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-black bg-rose-100 text-rose-900 border-2 border-rose-500";
+        fb.textContent = "✍️ 請先在上方手寫白板寫下你的算式與畫圖，才能送出答案喔！";
+        return;
+      }
+
+      if (!rawVal) {
+        fb.classList.remove("hidden");
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold bg-amber-100 text-amber-950 border-2 border-amber-400";
+        fb.textContent = "請先在輸入框填入最終答案再送出喔！";
+        return;
+      }
+
+      const res = lv.step2.check(rawVal);
+      fb.classList.remove("hidden");
+      if (res.ok) {
+        st.step2Done = true;
+        launchConfetti();
+        renderLevel();
+        const fbAfter = document.getElementById("lock2-feedback");
+        fbAfter.classList.remove("hidden");
+        fbAfter.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-black bg-emerald-100 text-emerald-950 border-2 border-emerald-500";
+        fbAfter.textContent = res.msg;
+      } else {
+        fb.className = "mt-3 p-3.5 rounded-xl text-sm sm:text-base font-bold bg-rose-50 text-rose-900 border-2 border-rose-400";
+        fb.textContent = res.msg;
+      }
+    });
+
+    // 按 Enter 鍵也能送出驗證
+    document.getElementById("lock1-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("lock1-submit").click();
+    });
+    document.getElementById("lock2-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("lock2-submit").click();
+    });
+
+    // 下一關按鈕
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      if (currentIdx < LEVELS.length - 1) {
+        selectLevel(currentIdx + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document.getElementById("certificate-card").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    // 老師預覽模式切換
+    document.getElementById("btn-teacher-mode").addEventListener("click", (e) => {
+      teacherMode = !teacherMode;
+      e.currentTarget.textContent = teacherMode
+        ? "🔒 切換回學生嚴格模式"
+        : "🔓 老師預覽模式 (解鎖全部關卡)";
+      e.currentTarget.classList.toggle("bg-amber-400", teacherMode);
+      e.currentTarget.classList.toggle("text-emerald-950", teacherMode);
+      renderLevel();
+    });
+
+    // 初始化畫布與第一關
+    window.addEventListener("resize", resizeCanvasPreserve);
+    window.addEventListener("load", () => {
+      resizeCanvasPreserve();
+      renderLevel();
+    });
+  </script>
+</body>
+</html>
