@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 20 題 互動動畫拆解教學影片｜無刻度容器倒水</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #fef9ee;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* 教室實驗室背景紋理 */
+    .lab-grid {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* 玻璃杯身效果（完全無刻度） */
+    .glass-beaker {
+      position: relative;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(224, 242, 254, 0.35) 50%,
+        rgba(255, 255, 255, 0.65) 100%
+      );
+      border: 4px solid #64748b;
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      box-shadow:
+        inset 6px 0 12px rgba(255, 255, 255, 0.8),
+        inset -6px 0 12px rgba(148, 163, 184, 0.25),
+        0 10px 20px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 杯口高光邊緣 */
+    .glass-rim {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      right: -6px;
+      height: 12px;
+      border: 3px solid #64748b;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 20;
+    }
+
+    /* 玻璃反光條 */
+    .glass-shine {
+      position: absolute;
+      top: 10%;
+      left: 12%;
+      width: 10px;
+      height: 75%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* 動態水位 */
+    .water-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      transition: height 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+      z-index: 5;
+    }
+
+    /* 水面波浪動畫 */
+    .water-wave {
+      position: absolute;
+      top: -10px;
+      left: -50%;
+      width: 200%;
+      height: 18px;
+      background: radial-gradient(circle at 50% 100%, transparent 45%, rgba(186, 230, 253, 0.85) 50%, #38bdf8 55%);
+      background-size: 36px 18px;
+      animation: waveMove 2.4s linear infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(36px); }
+    }
+
+    /* 水龍頭與倒水水柱動畫 */
+    .water-stream {
+      width: 10px;
+      background: linear-gradient(180deg, #7dd3fc, #0ea5e9);
+      border-radius: 999px;
+      transform-origin: top center;
+      animation: streamFlow 0.85s ease-in-out forwards;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    @keyframes streamFlow {
+      0% { transform: scaleY(0); opacity: 0.9; }
+      20% { transform: scaleY(1); opacity: 1; }
+      80% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0); opacity: 0; }
+    }
+
+    /* 杯子傾斜倒水動作 */
+    .tilt-right {
+      transform: rotate(28deg) translate(16px, -18px);
+    }
+    .tilt-left {
+      transform: rotate(-28deg) translate(-16px, -18px);
+    }
+    .tilt-dump {
+      transform: rotate(115deg) translate(10px, 10px);
+    }
+
+    /* 輸入框答對與答錯震動特效 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 慶祝彩帶漂浮 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(340px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部影片播放器標題列 -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-400 text-slate-900 font-black text-lg shadow">
+          ▶
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              國小四年級數學｜互動動畫課
+            </span>
+            <span id="chapterBadge" class="text-xs text-slate-300 font-medium">章節 1 / 6</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-amber-300">
+            第 20 題 互動動畫拆解教學影片
+          </h1>
+        </div>
+      </div>
+
+      <!-- 播放器控制按鈕列 -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btnVoiceToggle"
+          onclick="toggleVoice()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold transition active:scale-95"
+          title="開啟或關閉老師語音朗讀"
+        >
+          <span id="voiceIcon">🔊</span>
+          <span id="voiceLabel" class="hidden sm:inline">老師語音：開</span>
+        </button>
+
+        <button
+          id="btnReplay"
+          onclick="replayCurrentAnimation()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow transition active:scale-95"
+          title="重新播放這一步的倒水動畫"
+        >
+          <span>↻</span>
+          <span>重播本步動畫</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6 個章節時間軸進度條 -->
+    <div class="bg-slate-800/90 border-t border-slate-700 px-3 py-2.5">
+      <div class="max-w-5xl mx-auto">
+        <div id="timelineBar" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
+          <!-- 由 JS 動態渲染 6 個章節按鈕 -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主舞台區 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- 可摺疊原題小抄卡（方便隨時對照題意） -->
+    <section class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm p-3.5 sm:p-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2.5">
+          <span class="shrink-0 mt-0.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-black text-xs sm:text-sm">
+            題目原文
+          </span>
+          <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+            下面共有四組<span class="text-rose-600 underline decoration-wavy">沒有刻度</span>的容器，如果只用每組的兩個容器倒水，哪一組容器<span class="text-rose-600 font-black">不能</span>倒出 <span class="text-sky-700 font-black">100 mL</span> 的水？
+          </p>
+        </div>
+        <button
+          onclick="toggleQuestionDetail()"
+          class="shrink-0 text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-100 px-2.5 py-1.5 rounded-lg"
+        >
+          <span id="qDetailToggleText">展開四組</span>
+        </button>
+      </div>
+      <div id="questionGroupsList" class="hidden mt-3 pt-3 border-t border-amber-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-700 font-medium">
+        <div class="bg-amber-50/70 px-3 py-1.5 rounded-lg">• 第一組：300 mL 的容器和 200 mL 的容器</div>
+        <div class="bg-amber-50/70 px-3 py-1.5 rounded-lg">• 第二組：600 mL 和 300 mL 的容器</div>
+        <div class="bg-amber-50/70 px-3 py-1.5 rounded-lg">• 第三組：500 mL 的容器和 300 mL 的容器</div>
+        <div class="bg-amber-50/70 px-3 py-1.5 rounded-lg">• 第四組：500 mL 的容器和 200 mL 的容器</div>
+      </div>
+    </section>
+
+    <!-- 實驗室動畫舞台 -->
+    <section class="relative bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden lab-grid">
+      <!-- 舞台頂部狀態標籤 -->
+      <div class="bg-slate-100/90 backdrop-blur-sm border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <span id="stageTitle" class="ml-1 font-extrabold text-slate-800 text-sm sm:text-base">
+            序幕｜讀懂題目關鍵字
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+            ⚠️ 注意：杯身完全無刻度！
+          </span>
+        </div>
+      </div>
+
+      <!-- 動態實驗室畫面（序幕 / 四組實驗 / 終極總結 切換） -->
+      <div id="stageCanvas" class="relative min-h-[270px] sm:min-h-[310px] flex flex-col items-center justify-center p-4 sm:p-6">
+        <!-- 慶祝彩帶容器 -->
+        <div id="confettiContainer" class="pointer-events-none absolute inset-0 overflow-hidden z-30"></div>
+
+        <!-- 內容由 JS 動態渲染 -->
+      </div>
+
+      <!-- 老師教學字幕框 -->
+      <div class="bg-emerald-900 text-white px-4 py-3.5 sm:px-6 sm:py-4 border-t-4 border-amber-400">
+        <div class="flex items-start gap-3">
+          <div class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-xl sm:text-2xl shadow">
+            👩‍🏫
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-xs font-extrabold tracking-wider text-amber-300">老師旁白字幕</span>
+              <span id="speakingIndicator" class="hidden text-xs px-2 py-0.5 rounded-full bg-emerald-700 text-emerald-200 animate-pulse">
+                正在朗讀...
+              </span>
+            </div>
+            <p id="teacherSubtitle" class="text-sm sm:text-base font-medium leading-relaxed text-emerald-50">
+              載入中...
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動填空作答區（純填空，嚴格禁止任何選擇題） -->
+    <section id="interactionCard" class="bg-white rounded-3xl border-2 border-sky-300 shadow-md p-4 sm:p-6 transition-all">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="stepBadge" class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm">
+          動腦填空挑戰
+        </span>
+        <span id="stepProgressText" class="text-xs sm:text-sm font-bold text-slate-500">
+          步驟 1 / 1
+        </span>
+      </div>
+
+      <!-- 填空題目與輸入框區域 -->
+      <div id="questionPromptArea" class="text-base sm:text-lg font-bold text-slate-800 leading-loose">
+        <!-- 由 JS 動態產生輸入框 -->
+      </div>
+
+      <!-- 回饋訊息區（答錯算式引導 / 答對鼓勵） -->
+      <div id="feedbackBox" class="hidden mt-4 p-3.5 rounded-2xl text-sm sm:text-base font-bold leading-relaxed"></div>
+
+      <!-- 送出與下一步按鈕區 -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-slate-500 font-medium">
+          💡 提示：請直接用鍵盤輸入數字或國字，按 <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">Enter</kbd> 也能送出喔！
+        </p>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button
+            id="btnSubmit"
+            onclick="checkCurrentAnswer()"
+            class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-base shadow-md transition transform active:scale-95"
+          >
+            送出答案 ✓
+          </button>
+          <button
+            id="btnNextStep"
+            onclick="goToNextStep()"
+            class="hidden px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow-md transition transform active:scale-95 animate-pop"
+          >
+            繼續下一步 ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * 完整教學劇本與互動關卡資料結構
+     * 共有 6 大章節（index 0 ~ 5），每個章節內含 1~3 個小步驟
+     * 嚴格遵守「純填空、無選擇題」設計
+     */
+    const LESSON_CHAPTERS = [
+      {
+        id: 0,
+        shortTitle: "序幕讀題",
+        fullTitle: "序幕｜讀懂題目關鍵字",
+        mode: "intro",
+        steps: [
+          {
+            subtitle: "同學好！我們先一起看清楚題目：題目給了四組「沒有刻度」的杯子，要我們找出哪一組「不能」倒出剛好 100 mL 的水。先確認一下，我們的目標水量是多少 mL 呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>題目要我們找出「不能」倒出多少 mL 水的容器？請填入數字：</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["100"], type: "number" }
+            ],
+            hint: "再仔細看一次題目最後一句話：「哪一組容器不能倒出『多少』mL 的水？」把那個三位數填進去吧！",
+            successMsg: "答對了！我們的目標就是測試每一組杯子，能不能利用「裝滿、倒過去、倒掉」變出剛剛好 100 mL 的水！",
+            animBefore: { leftCap: 300, rightCap: 200, leftWater: 0, rightWater: 0, action: "idle", leftKnown: false, rightKnown: false },
+            animAfter: { leftCap: 300, rightCap: 200, leftWater: 100, rightWater: 0, action: "highlight100", leftKnown: true, rightKnown: false }
+          }
+        ]
+      },
+      {
+        id: 1,
+        shortTitle: "第1組實測",
+        fullTitle: "第 1 組實測｜300 mL 與 200 mL 的容器",
+        mode: "experiment",
+        leftCap: 300,
+        rightCap: 200,
+        steps: [
+          {
+            subtitle: "我們先來測試第一組：左邊是 300 mL 的大杯子，右邊是 200 mL 的小杯子。第一步，我們打開水龍頭，把左邊 300 mL 的杯子完全裝滿水，這時候大杯子裡有幾 mL 的水？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 1：先把 300 mL 杯裝滿水，此時大杯有</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["300"], type: "number" }
+            ],
+            hint: "杯子沒有刻度，所以只要一裝滿，水量就會剛好等於大杯子的總容量 300 mL 喔！",
+            successMsg: "沒錯！大杯裝滿就是 300 mL！請看上方動畫，水龍頭把 300 mL 杯裝滿了。",
+            animBefore: { leftWater: 0, rightWater: 0, action: "idle", leftKnown: false, rightKnown: false },
+            animAfter: { leftWater: 300, rightWater: 0, action: "fillLeft", leftKnown: true, rightKnown: false }
+          },
+          {
+            subtitle: "接著看第二步！我們把大杯子裡的 300 mL 水，倒進右邊空的 200 mL 小杯子，直到小杯子剛好裝滿為止。請問大杯子裡還剩下幾 mL 的水呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 2：把大杯的水倒進空的 200 mL 杯直到裝滿，算式 300 − 200 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["100"], type: "number" }
+            ],
+            hint: "算一算減法：大杯原本有 300 mL，倒出 200 mL 給小杯子，300 減 200 等於多少呢？",
+            successMsg: "太棒了！300 − 200 ＝ 100 mL！你看左邊大杯子裡正好剩下 100 mL 的水！",
+            animBefore: { leftWater: 300, rightWater: 0, action: "idle", leftKnown: true, rightKnown: false },
+            animAfter: { leftWater: 100, rightWater: 200, action: "pourLeftToRight", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "太順利了！第一組只倒了一次，大杯子就剛剛好剩下 100 mL 的水。那我們來做個小結論：第一組「能不能」倒出 100 mL 的水呢？請自己輸入「能」或「不能」。",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 3：所以第一組「能不能」倒出 100 mL？請輸入國字：</span>
+                <input id="ansInput0" type="text" placeholder="能 / 不能" class="w-28 text-center font-black text-xl text-emerald-700 bg-emerald-50 border-2 border-emerald-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-emerald-200" />
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["能", "可以"], type: "text" }
+            ],
+            hint: "剛才左邊杯子已經成功剩下 100 mL 囉！所以請輸入「能」（或「可以」）。",
+            successMsg: "完全正確！第一組「能」倒出 100 mL，所以不是題目要找的「不能」那一組，我們繼續看第二組！",
+            animBefore: { leftWater: 100, rightWater: 200, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 100, rightWater: 200, action: "celebrateLeft100", leftKnown: true, rightKnown: true }
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "第2組實測",
+        fullTitle: "第 2 組實測｜600 mL 與 300 mL 的容器",
+        mode: "experiment",
+        leftCap: 600,
+        rightCap: 300,
+        steps: [
+          {
+            subtitle: "現在來看第二組：左邊是 600 mL 大杯，右邊是 300 mL 小杯。如果我們把 600 mL 大杯裝滿，再倒進 300 mL 小杯直到裝滿，大杯還剩下幾 mL 呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 1：把 600 mL 杯裝滿，倒進 300 mL 杯直到裝滿，大杯還剩 600 − 300 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["300"], type: "number" }
+            ],
+            hint: "算算看：600 減去 300 等於多少？6 個百減 3 個百是 3 個百喔！",
+            successMsg: "答對了！600 − 300 ＝ 300 mL，大杯剩下 300 mL，小杯裝滿也是 300 mL！",
+            animBefore: { leftWater: 600, rightWater: 0, action: "idle", leftKnown: true, rightKnown: false },
+            animAfter: { leftWater: 300, rightWater: 300, action: "pourLeftToRight", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "咦？兩杯現在都是 300 mL！如果我們把右邊小杯的 300 mL 倒回左邊大杯，大杯裡總共會有多少 mL 的水？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 2：把兩杯 300 mL 都倒進 600 mL 杯，共有 300 ＋ 300 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["600"], type: "number" }
+            ],
+            hint: "300 加 300 等於多少呢？大杯又被裝滿回原本的容量囉！",
+            successMsg: "沒錯！300 ＋ 300 ＝ 600 mL，又變回滿滿的 600 mL 了！",
+            animBefore: { leftWater: 300, rightWater: 300, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 600, rightWater: 0, action: "pourRightToLeft", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "發現重要規律了嗎？因為 600 和 300 都是 300 的倍數，不管怎麼裝、怎麼倒，杯子裡永遠只會出現 0、300 或 600 mL！請完成下面的規律填空：",
+            promptHTML: `
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span>步驟 3：不管怎麼倒，水量永遠都是</span>
+                  <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                  <span>的倍數（只會出現 0、300、600），</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span>所以這組「能不能」倒出 100 mL？請輸入國字：</span>
+                  <input id="ansInput1" type="text" placeholder="能 / 不能" class="w-28 text-center font-black text-xl text-rose-700 bg-rose-50 border-2 border-rose-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-rose-200" />
+                </div>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["300"], type: "number" },
+              { id: "ansInput1", accepted: ["不能", "不可以"], type: "text" }
+            ],
+            hint: "第一格請看括號裡的數字（0、300、600），它們都是「300」的倍數；第二格因為湊不出 100，所以請填「不能」！",
+            successMsg: "太厲害了！我們抓到關鍵兇手了：第二組「不能」倒出 100 mL！為了當個嚴謹的小小數學家，我們把第三組和第四組也驗證完吧！",
+            animBefore: { leftWater: 600, rightWater: 0, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 600, rightWater: 0, action: "warnSecondGroup", leftKnown: true, rightKnown: true }
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "第3組實測",
+        fullTitle: "第 3 組實測｜500 mL 與 300 mL 的容器",
+        mode: "experiment",
+        leftCap: 500,
+        rightCap: 300,
+        steps: [
+          {
+            subtitle: "我們來驗證第三組：左邊 500 mL 大杯，右邊 300 mL 小杯。這次換個方向試試看：先把右邊 300 mL 小杯裝滿，全部倒進左邊 500 mL 大杯裡，這時 500 mL 大杯還差多少 mL 才會滿？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 1：先把 300 mL 杯裝滿，全部倒進 500 mL 杯裡，這時 500 mL 杯還差 500 − 300 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL 才會滿。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["200"], type: "number" }
+            ],
+            hint: "大杯總共可裝 500 mL，現在裡面裝了 300 mL，還剩下多少空間呢？算算 500 減 300！",
+            successMsg: "答對了！500 − 300 ＝ 200 mL，左邊大杯上面還空出 200 mL 的空間！",
+            animBefore: { leftWater: 0, rightWater: 300, action: "idle", leftKnown: false, rightKnown: true },
+            animAfter: { leftWater: 300, rightWater: 0, action: "pourRightToLeft", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "關鍵的一步來了！我們再把右邊 300 mL 小杯裝滿水，慢慢倒進左邊 500 mL 大杯裡，直到大杯剛好裝滿（也就是倒過去 200 mL）。那右邊 300 mL 小杯裡還剩下多少 mL 呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 2：再把 300 mL 杯裝滿，倒進 500 mL 杯直到剛好裝滿（倒過去 200 mL），那 300 mL 杯裡還剩下 300 − 200 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL！</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["100"], type: "number" }
+            ],
+            hint: "右邊小杯原本有 300 mL，倒出了 200 mL 幫大杯補滿，算算 300 減 200 等於多少？",
+            successMsg: "太神啦！300 − 200 ＝ 100 mL！看右邊小杯子，剛好剩下 100 mL 的水！",
+            animBefore: { leftWater: 300, rightWater: 300, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 500, rightWater: 100, action: "pourRightToLeftPartial", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "第三組也成功倒出 100 mL 了！請填寫結論：第三組「能不能」倒出 100 mL 的水？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 3：所以這組「能不能」倒出 100 mL？請輸入國字：</span>
+                <input id="ansInput0" type="text" placeholder="能 / 不能" class="w-28 text-center font-black text-xl text-emerald-700 bg-emerald-50 border-2 border-emerald-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-emerald-200" />
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["能", "可以"], type: "text" }
+            ],
+            hint: "右邊小杯子已經順利留住 100 mL 的水囉，請輸入「能」（或「可以」）。",
+            successMsg: "沒錯！第三組也「能」倒出 100 mL，接著來看最後一組——第四組！",
+            animBefore: { leftWater: 500, rightWater: 100, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 500, rightWater: 100, action: "celebrateRight100", leftKnown: true, rightKnown: true }
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "第4組實測",
+        fullTitle: "第 4 組實測｜500 mL 與 200 mL 的容器",
+        mode: "experiment",
+        leftCap: 500,
+        rightCap: 200,
+        steps: [
+          {
+            subtitle: "現在是最後一組：左邊 500 mL 大杯，右邊 200 mL 小杯。第一步，先把 500 mL 大杯裝滿，倒進 200 mL 小杯直到裝滿，大杯還剩下多少 mL 呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 1：先把 500 mL 杯裝滿，倒進 200 mL 杯直到裝滿，大杯還剩下 500 − 200 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL。</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["300"], type: "number" }
+            ],
+            hint: "大杯原本有 500 mL，倒出 200 mL 給小杯子，算算 500 減 200 等於多少？",
+            successMsg: "正確！500 − 200 ＝ 300 mL，大杯剩下 300 mL！",
+            animBefore: { leftWater: 500, rightWater: 0, action: "idle", leftKnown: true, rightKnown: false },
+            animAfter: { leftWater: 300, rightWater: 200, action: "pourLeftToRight", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "接著第二步：我們把右邊小杯裡的 200 mL 水全部倒掉（小杯變空了），再把左邊大杯裡剩下的 300 mL 倒進 200 mL 小杯直到裝滿，大杯最後會剩下幾 mL 呢？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 2：把小杯的水倒掉，再把大杯裡的 300 mL 倒進 200 mL 杯直到裝滿，大杯最後剩下 300 − 200 ＝</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-sky-700 bg-sky-50 border-2 border-sky-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-200" />
+                <span>mL！</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["100"], type: "number" }
+            ],
+            hint: "大杯裡剛剛剩下 300 mL，再倒出 200 mL 裝滿空的小杯，300 減 200 等於多少？",
+            successMsg: "太棒了！連續減兩次 200（500 − 200 − 200 ＝ 100），大杯最後也剩下 100 mL 了！",
+            animBefore: { leftWater: 300, rightWater: 200, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 100, rightWater: 200, action: "dumpRightThenPour", leftKnown: true, rightKnown: true }
+          },
+          {
+            subtitle: "第四組也順利變出 100 mL 了！請填寫第四組的結論：這組「能不能」倒出 100 mL 的水？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2">
+                <span>步驟 3：所以這組「能不能」倒出 100 mL？請輸入國字：</span>
+                <input id="ansInput0" type="text" placeholder="能 / 不能" class="w-28 text-center font-black text-xl text-emerald-700 bg-emerald-50 border-2 border-emerald-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-emerald-200" />
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["能", "可以"], type: "text" }
+            ],
+            hint: "左邊大杯子已經成功剩下 100 mL 囉，所以請輸入「能」（或「可以」）。",
+            successMsg: "全部四組都實測完成啦！我們立刻進入終極總結，自己寫出最終答案！",
+            animBefore: { leftWater: 100, rightWater: 200, action: "idle", leftKnown: true, rightKnown: true },
+            animAfter: { leftWater: 100, rightWater: 200, action: "celebrateLeft100", leftKnown: true, rightKnown: true }
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "終極總結",
+        fullTitle: "終極總結｜自己寫出最終答案",
+        mode: "summary",
+        steps: [
+          {
+            subtitle: "恭喜你完成了四組實驗！請看上方整理好的四組實測結果卡片，自己動手填出最終正確答案：哪一組容器「不能」倒出 100 mL 的水？",
+            promptHTML: `
+              <div class="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
+                <span>不能倒出 100 mL 水的容器，是</span>
+                <input id="ansInput0" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-rose-700 bg-rose-50 border-2 border-rose-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-rose-200" />
+                <span>mL 和</span>
+                <input id="ansInput1" type="number" inputmode="numeric" placeholder="?" class="w-24 text-center font-black text-xl text-rose-700 bg-rose-50 border-2 border-rose-400 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-4 focus:ring-rose-200" />
+                <span>mL 的容器！</span>
+              </div>
+            `,
+            inputs: [
+              { id: "ansInput0", accepted: ["600"], type: "number" },
+              { id: "ansInput1", accepted: ["300"], type: "number" }
+            ],
+            hint: "看看上方四張卡片中，唯一標示「❌ 不能」的是哪兩個容量？先填大杯子 600，再填小杯子 300 喔！",
+            successMsg: "🎉 恭喜完全通關！你靠自己的計算和推理找到了正確答案：600 mL 和 300 mL 的容器！",
+            animBefore: { solved: false },
+            animAfter: { solved: true }
+          }
+        ]
+      }
+    ];
+
+    // 狀態管理
+    let currentChapterIdx = 0;
+    let currentStepIdx = 0;
+    let unlockedChapterIdx = 0;
+    let stepCompleted = false;
+    let voiceEnabled = true;
+    let isQuestionExpanded = false;
+
+    // 初始化網頁
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTimeline();
+      loadCurrentStep(true);
+    });
+
+    // 展開／收合題目四組列表
+    function toggleQuestionDetail() {
+      isQuestionExpanded = !isQuestionExpanded;
+      const listEl = document.getElementById("questionGroupsList");
+      const textEl = document.getElementById("qDetailToggleText");
+      if (isQuestionExpanded) {
+        listEl.classList.remove("hidden");
+        textEl.textContent = "收合四組";
+      } else {
+        listEl.classList.add("hidden");
+        textEl.textContent = "展開四組";
+      }
+    }
+
+    // 語音朗讀切換（Web Speech API zh-TW）
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const icon = document.getElementById("voiceIcon");
+      const label = document.getElementById("voiceLabel");
+      if (voiceEnabled) {
+        icon.textContent = "🔊";
+        label.textContent = "老師語音：開";
+        const subtitle = document.getElementById("teacherSubtitle").textContent;
+        speakText(subtitle);
+      } else {
+        icon.textContent = "🔇";
+        label.textContent = "老師語音：關";
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        document.getElementById("speakingIndicator").classList.add("hidden");
+      }
+    }
+
+    // 執行語音朗讀
+    function speakText(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        // 清理符號讓朗讀更自然
+        const cleanText = text
+          .replace(/mL/g, "毫升")
+          .replace(/−/g, "減")
+          .replace(/＋/g, "加")
+          .replace(/＝/g, "等於");
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = "zh-TW";
+        utterance.rate = 0.96;
+        utterance.pitch = 1.05;
+
+        const indicator = document.getElementById("speakingIndicator");
+        utterance.onstart = () => indicator.classList.remove("hidden");
+        utterance.onend = () => indicator.classList.add("hidden");
+        utterance.onerror = () => indicator.classList.add("hidden");
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn("語音朗讀不支援:", e);
+      }
+    }
+
+    // 渲染頂部 6 章節時間軸進度條
+    function renderTimeline() {
+      const bar = document.getElementById("timelineBar");
+      bar.innerHTML = "";
+
+      LESSON_CHAPTERS.forEach((chap, idx) => {
+        const isCurrent = idx === currentChapterIdx;
+        const isUnlocked = idx <= unlockedChapterIdx;
+        const isPassed = idx < unlockedChapterIdx || (idx === 5 && currentChapterIdx === 5 && stepCompleted);
+
+        const btn = document.createElement("button");
+        btn.disabled = !isUnlocked;
+        btn.onclick = () => switchChapter(idx);
+
+        let baseStyle = "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ";
+        if (isCurrent) {
+          baseStyle += "bg-amber-400 text-slate-900 border-amber-300 shadow scale-[1.02]";
+        } else if (isPassed) {
+          baseStyle += "bg-emerald-600/90 hover:bg-emerald-500 text-white border-emerald-400/50 cursor-pointer";
+        } else if (isUnlocked) {
+          baseStyle += "bg-slate-700 hover:bg-slate-600 text-slate-100 border-slate-500 cursor-pointer";
+        } else {
+          baseStyle += "bg-slate-900/60 text-slate-500 border-slate-700/60 cursor-not-allowed";
+        }
+
+        btn.className = baseStyle;
+        const statusIcon = isPassed ? "✓" : isUnlocked ? `${idx + 1}.` : "🔒";
+        btn.innerHTML = `<span>${statusIcon}</span><span class="truncate">${chap.shortTitle}</span>`;
+        bar.appendChild(btn);
+      });
+    }
+
+    // 切換已解鎖章節
+    function switchChapter(chapIdx) {
+      if (chapIdx > unlockedChapterIdx) return;
+      currentChapterIdx = chapIdx;
+      currentStepIdx = 0;
+      loadCurrentStep(true);
+    }
+
+    // 載入目前章節與步驟
+    function loadCurrentStep(shouldSpeak = true) {
+      const chap = LESSON_CHAPTERS[currentChapterIdx];
+      const step = chap.steps[currentStepIdx];
+      stepCompleted = false;
+
+      // 更新頂部資訊
+      document.getElementById("chapterBadge").textContent = `章節 ${currentChapterIdx + 1} / ${LESSON_CHAPTERS.length}`;
+      document.getElementById("stageTitle").textContent = chap.fullTitle;
+      document.getElementById("stepBadge").textContent = `${chap.shortTitle}｜動腦填空挑戰`;
+      document.getElementById("stepProgressText").textContent = `步驟 ${currentStepIdx + 1} / ${chap.steps.length}`;
+
+      // 更新老師旁白
+      const subtitleEl = document.getElementById("teacherSubtitle");
+      subtitleEl.textContent = step.subtitle;
+      if (shouldSpeak) {
+        speakText(step.subtitle);
+      }
+
+      // 渲染填空題目與輸入框
+      const promptArea = document.getElementById("questionPromptArea");
+      promptArea.innerHTML = step.promptHTML;
+
+      // 綁定 Enter 鍵送出
+      step.inputs.forEach((inpCfg) => {
+        const el = document.getElementById(inpCfg.id);
+        if (el) {
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (!stepCompleted) {
+                checkCurrentAnswer();
+              } else {
+                goToNextStep();
+              }
+            }
+          });
+        }
+      });
+
+      // 自動聚焦第一個輸入框
+      setTimeout(() => {
+        const firstInput = document.getElementById("ansInput0");
+        if (firstInput) firstInput.focus();
+      }, 100);
+
+      // 重設回饋與按鈕
+      const feedbackBox = document.getElementById("feedbackBox");
+      feedbackBox.classList.add("hidden");
+      feedbackBox.innerHTML = "";
+
+      const btnSubmit = document.getElementById("btnSubmit");
+      const btnNext = document.getElementById("btnNextStep");
+      btnSubmit.classList.remove("hidden");
+      btnNext.classList.add("hidden");
+
+      // 清除彩帶
+      document.getElementById("confettiContainer").innerHTML = "";
+
+      // 渲染舞台畫面（作答前的狀態）
+      renderStageState(chap, step.animBefore, false);
+      renderTimeline();
+    }
+
+    // 重播本步動畫
+    function replayCurrentAnimation() {
+      const chap = LESSON_CHAPTERS[currentChapterIdx];
+      const step = chap.steps[currentStepIdx];
+      speakText(document.getElementById("teacherSubtitle").textContent);
+
+      if (stepCompleted) {
+        // 先回到動畫前，再播放到動畫後
+        renderStageState(chap, step.animBefore, false);
+        setTimeout(() => {
+          renderStageState(chap, step.animAfter, true);
+        }, 350);
+      } else {
+        renderStageState(chap, step.animBefore, true);
+      }
+    }
+
+    // 渲染實驗室舞台（依據章節類型：序幕 / 雙杯實驗 / 終極總結）
+    function renderStageState(chap, state, playMotion) {
+      const canvas = document.getElementById("stageCanvas");
+      // 保留彩帶容器
+      const confettiHTML = `<div id="confettiContainer" class="pointer-events-none absolute inset-0 overflow-hidden z-30"></div>`;
+
+      if (chap.mode === "intro") {
+        const isSolved = state.action === "highlight100";
+        canvas.innerHTML = `
+          ${confettiHTML}
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 w-full max-w-2xl">
+            <!-- 示意無刻度透明杯 -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-28 h-40 glass-beaker flex items-end justify-center">
+                <div class="glass-rim"></div>
+                <div class="glass-shine"></div>
+                <div class="water-fill" style="height: ${isSolved ? "33.3%" : "0%"};">
+                  <div class="water-wave"></div>
+                </div>
+                <div class="relative z-20 mb-3 px-2.5 py-1 rounded-lg ${isSolved ? "bg-amber-300 text-slate-900 font-black animate-pop" : "bg-white/80 text-slate-500 font-bold"} text-xs shadow">
+                  ${isSolved ? "目標：100 mL！" : "無刻度杯身"}
+                </div>
+              </div>
+              <span class="mt-2.5 text-xs font-extrabold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                沒有任何刻度線
+              </span>
+            </div>
+
+            <!-- 解題核心規則卡 -->
+            <div class="flex-1 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+              <h3 class="font-black text-amber-900 text-base mb-2 flex items-center gap-1.5">
+                <span>🔍</span> 實驗室三大規則
+              </h3>
+              <ul class="space-y-2 text-sm font-bold text-slate-700">
+                <li class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs">1</span>
+                  <span>水龍頭只能把杯子「完全裝滿」</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs">2</span>
+                  <span>兩個杯子互相倒水，直到「倒滿」或「倒光」</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs">3</span>
+                  <span>目標：變出剛剛好 <span class="text-rose-600 underline">${isSolved ? "100 mL" : "？ mL"}</span> 的水！</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (chap.mode === "summary") {
+        const solved = state.solved;
+        canvas.innerHTML = `
+          ${confettiHTML}
+          <div class="w-full max-w-3xl">
+            <div class="text-center mb-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-slate-800 text-amber-300 font-extrabold text-xs sm:text-sm">
+                📊 四組容器實測總整理表
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- 第 1 組 -->
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-700">第一組</div>
+                  <div class="font-black text-slate-800 text-base">300 mL 和 200 mL</div>
+                  <div class="text-xs font-bold text-slate-600 mt-0.5">算式：300 − 200 ＝ 100 mL</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-sm shadow">✅ 能</span>
+              </div>
+
+              <!-- 第 2 組 -->
+              <div class="${solved ? "bg-rose-100 border-rose-500 ring-4 ring-rose-200 scale-[1.02]" : "bg-rose-50 border-rose-300"} border-2 rounded-2xl p-3.5 flex items-center justify-between transition-all">
+                <div>
+                  <div class="text-xs font-extrabold text-rose-700">第二組</div>
+                  <div class="font-black text-slate-900 text-base">600 mL 和 300 mL</div>
+                  <div class="text-xs font-bold text-rose-700 mt-0.5">永遠都是 300 的倍數（0、300、600）</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-sm shadow">❌ 不能</span>
+              </div>
+
+              <!-- 第 3 組 -->
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-700">第三組</div>
+                  <div class="font-black text-slate-800 text-base">500 mL 和 300 mL</div>
+                  <div class="text-xs font-bold text-slate-600 mt-0.5">算式：300 − (500 − 300) ＝ 100 mL</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-sm shadow">✅ 能</span>
+              </div>
+
+              <!-- 第 4 組 -->
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-700">第四組</div>
+                  <div class="font-black text-slate-800 text-base">500 mL 和 200 mL</div>
+                  <div class="text-xs font-bold text-slate-600 mt-0.5">算式：500 − 200 − 200 ＝ 100 mL</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-sm shadow">✅ 能</span>
+              </div>
+            </div>
+
+            ${
+              solved
+                ? `<div class="mt-4 bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 text-slate-900 animate-pop shadow">
+                    <div class="font-black text-base sm:text-lg text-amber-900 mb-1">
+                      💡 解題小秘訣（速算法）：
+                    </div>
+                    <p class="text-sm sm:text-base font-bold leading-relaxed">
+                      因為 <span class="text-rose-600">600</span> 和 <span class="text-rose-600">300</span> 都是 <span class="text-sky-700 underline">300 的倍數</span>，每次裝滿或倒出都只會變動 300 mL，永遠湊不出 100 mL！
+                    </p>
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 雙杯實驗室模式 (mode === "experiment")
+      const leftCap = chap.leftCap;
+      const rightCap = chap.rightCap;
+      const leftPct = Math.min(100, Math.round((state.leftWater / leftCap) * 100));
+      const rightPct = Math.min(100, Math.round((state.rightWater / rightCap) * 100));
+
+      // 根據容量動態調整杯子高度比例，讓大小杯視覺更直觀
+      const maxCap = Math.max(leftCap, rightCap);
+      const leftHeightPx = Math.round(135 + (leftCap / maxCap) * 55);
+      const rightHeightPx = Math.round(135 + (rightCap / maxCap) * 55);
+
+      const action = playMotion ? state.action : "idle";
+      const showFaucetLeft = action === "fillLeft";
+      const showStreamCenter =
+        action === "pourLeftToRight" ||
+        action === "pourRightToLeft" ||
+        action === "pourRightToLeftPartial" ||
+        action === "dumpRightThenPour";
+
+      const leftTiltClass =
+        action === "pourLeftToRight" || action === "dumpRightThenPour" ? "tilt-right" : "";
+      const rightTiltClass =
+        action === "pourRightToLeft" || action === "pourRightToLeftPartial" ? "tilt-left" : "";
+
+      const leftHighlight = action === "celebrateLeft100";
+      const rightHighlight = action === "celebrateRight100";
+      const warnGroup = action === "warnSecondGroup";
+
+      // 動作標籤說明
+      let actionBanner = "觀察目前兩個無刻度容器的水量變化";
+      if (action === "fillLeft") actionBanner = `🚰 打開水龍頭，把 ${leftCap} mL 大杯裝滿！`;
+      if (action === "pourLeftToRight") actionBanner = `🫗 從大杯倒水進 ${rightCap} mL 小杯直到裝滿！`;
+      if (action === "pourRightToLeft") actionBanner = `🫗 把小杯的水全部倒進左邊大杯！`;
+      if (action === "pourRightToLeftPartial") actionBanner = `🫗 把小杯的水倒進大杯直到大杯剛好裝滿！`;
+      if (action === "dumpRightThenPour") actionBanner = `💦 先倒掉小杯的水，再把大杯的 300 mL 倒進小杯裝滿！`;
+      if (action === "celebrateLeft100" || action === "celebrateRight100") actionBanner = `✨ 成功留住剛剛好 100 mL 的水！`;
+      if (action === "warnSecondGroup") actionBanner = `⚠️ 發現規律：水量只會在 0、300、600 之間循環！`;
+
+      canvas.innerHTML = `
+        ${confettiHTML}
+        <!-- 頂部動作提示膠囊 -->
+        <div class="mb-4 px-4 py-1.5 rounded-full ${warnGroup ? "bg-rose-100 text-rose-800 border border-rose-300" : "bg-sky-100 text-sky-900 border border-sky-200"} font-extrabold text-xs sm:text-sm shadow-sm">
+          ${actionBanner}
+        </div>
+
+        <!-- 雙杯對照實驗台 -->
+        <div class="relative flex items-end justify-center gap-10 sm:gap-20 pt-6 pb-2 w-full max-w-xl">
+          
+          <!-- 左側大杯組 -->
+          <div class="relative flex flex-col items-center">
+            <!-- 水龍頭 SVG（僅在加水時出現） -->
+            ${
+              showFaucetLeft
+                ? `<div class="absolute -top-10 flex flex-col items-center z-30">
+                    <div class="px-2 py-0.5 bg-slate-700 text-white text-[10px] font-bold rounded-md mb-0.5">水龍頭</div>
+                    <div class="water-stream h-28"></div>
+                  </div>`
+                : ""
+            }
+
+            <!-- 目前杯內水量氣泡 -->
+            <div class="mb-2.5 px-3 py-1 rounded-xl border-2 text-xs sm:text-sm font-black shadow-sm transition-all ${
+              leftHighlight
+                ? "bg-amber-300 border-amber-500 text-slate-900 scale-110"
+                : state.leftKnown
+                ? "bg-sky-600 border-sky-700 text-white"
+                : "bg-slate-100 border-slate-300 text-slate-500"
+            }">
+              目前水量：${state.leftKnown ? `${state.leftWater} mL` : "？ mL"}
+            </div>
+
+            <!-- 玻璃杯身 -->
+            <div class="glass-beaker w-28 sm:w-32 ${leftTiltClass} ${leftHighlight ? "ring-4 ring-amber-400" : ""}" style="height: ${leftHeightPx}px;">
+              <div class="glass-rim"></div>
+              <div class="glass-shine"></div>
+              <div class="water-fill" style="height: ${leftPct}%;">
+                <div class="water-wave"></div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                <span class="text-[11px] font-bold text-slate-500/70 tracking-widest rotate-[-12deg] border border-slate-400/40 px-1.5 py-0.5 rounded">
+                  無刻度
+                </span>
+              </div>
+            </div>
+
+            <!-- 杯底總容量標示 -->
+            <div class="mt-2.5 px-3.5 py-1 rounded-xl bg-slate-800 text-white font-black text-xs sm:text-sm shadow">
+              大杯容量：${leftCap} mL
+            </div>
+          </div>
+
+          <!-- 中央倒水水流指示 -->
+          <div class="self-center flex flex-col items-center justify-center -mx-4 z-20">
+            ${
+              showStreamCenter
+                ? `<div class="flex flex-col items-center animate-pop">
+                    <span class="text-2xl sm:text-3xl">${
+                      action === "pourRightToLeft" || action === "pourRightToLeftPartial" ? "⬅️" : "➡️"
+                    }</span>
+                    <div class="water-stream h-16 mt-1"></div>
+                  </div>`
+                : `<span class="text-slate-300 font-black text-xl">⇄</span>`
+            }
+          </div>
+
+          <!-- 右側小杯組 -->
+          <div class="relative flex flex-col items-center">
+            <!-- 目前杯內水量氣泡 -->
+            <div class="mb-2.5 px-3 py-1 rounded-xl border-2 text-xs sm:text-sm font-black shadow-sm transition-all ${
+              rightHighlight
+                ? "bg-amber-300 border-amber-500 text-slate-900 scale-110"
+                : state.rightKnown
+                ? "bg-sky-600 border-sky-700 text-white"
+                : "bg-slate-100 border-slate-300 text-slate-500"
+            }">
+              目前水量：${state.rightKnown ? `${state.rightWater} mL` : "？ mL"}
+            </div>
+
+            <!-- 玻璃杯身 -->
+            <div class="glass-beaker w-24 sm:w-28 ${rightTiltClass} ${rightHighlight ? "ring-4 ring-amber-400" : ""}" style="height: ${rightHeightPx}px;">
+              <div class="glass-rim"></div>
+              <div class="glass-shine"></div>
+              <div class="water-fill" style="height: ${rightPct}%;">
+                <div class="water-wave"></div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                <span class="text-[11px] font-bold text-slate-500/70 tracking-widest rotate-[-12deg] border border-slate-400/40 px-1.5 py-0.5 rounded">
+                  無刻度
+                </span>
+              </div>
+            </div>
+
+            <!-- 杯底總容量標示 -->
+            <div class="mt-2.5 px-3.5 py-1 rounded-xl bg-slate-800 text-white font-black text-xs sm:text-sm shadow">
+              小杯容量：${rightCap} mL
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // 驗證學生填寫的答案（支援多格輸入與全形數字自動轉半形）
+    function checkCurrentAnswer() {
+      if (stepCompleted) return;
+
+      const chap = LESSON_CHAPTERS[currentChapterIdx];
+      const step = chap.steps[currentStepIdx];
+      const feedbackBox = document.getElementById("feedbackBox");
+      let allCorrect = true;
+
+      step.inputs.forEach((inpCfg) => {
+        const el = document.getElementById(inpCfg.id);
+        if (!el) return;
+
+        // 清理前後空白並將全形數字轉半形
+        let val = el.value
+          .trim()
+          .replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0));
+
+        const isMatch = inpCfg.accepted.includes(val);
+        if (!isMatch) {
+          allCorrect = false;
+          el.classList.remove("border-sky-400", "border-emerald-400", "border-rose-400", "animate-shake");
+          void el.offsetWidth; // 觸發重繪讓震動動畫可重複播放
+          el.classList.add("border-rose-500", "bg-rose-50", "animate-shake");
+        } else {
+          el.classList.remove("border-rose-500", "bg-rose-50");
+          el.classList.add("border-emerald-500", "bg-emerald-50");
+        }
+      });
+
+      feedbackBox.classList.remove("hidden");
+
+      if (!allCorrect) {
+        // 答錯：顯示算式引導提示，不直接給選擇題
+        feedbackBox.className = "mt-4 p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-800 text-sm sm:text-base font-bold leading-relaxed animate-pop";
+        feedbackBox.innerHTML = `🤔 差一點點喔！<span class="underline">算式小提示</span>：${step.hint}`;
+        speakText("差一點點喔！" + step.hint);
+        return;
+      }
+
+      // 全部答對！
+      stepCompleted = true;
+
+      // 鎖定輸入框防止誤改
+      step.inputs.forEach((inpCfg) => {
+        const el = document.getElementById(inpCfg.id);
+        if (el) el.disabled = true;
+      });
+
+      // 播放答對後的倒水動畫
+      renderStageState(chap, step.animAfter, true);
+
+      // 顯示鼓勵回饋
+      feedbackBox.className = "mt-4 p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-900 text-sm sm:text-base font-bold leading-relaxed animate-pop";
+      feedbackBox.innerHTML = `🌟 ${step.successMsg}`;
+      speakText(step.successMsg);
+
+      // 切換按鈕狀態
+      document.getElementById("btnSubmit").classList.add("hidden");
+      const btnNext = document.getElementById("btnNextStep");
+      btnNext.classList.remove("hidden");
+
+      // 判斷是否為整部影片最後一關
+      const isVeryLastStep =
+        currentChapterIdx === LESSON_CHAPTERS.length - 1 &&
+        currentStepIdx === chap.steps.length - 1;
+
+      if (isVeryLastStep) {
+        btnNext.textContent = "🔄 重新觀看完整拆解影片";
+        launchConfetti();
+        renderTimeline();
+      } else {
+        btnNext.textContent = "繼續下一步 ➜";
+        setTimeout(() => btnNext.focus(), 120);
+      }
+    }
+
+    // 前往下一步或下一章節
+    function goToNextStep() {
+      const chap = LESSON_CHAPTERS[currentChapterIdx];
+
+      // 若是整部教學的最後一步，點擊後重新從頭開始
+      if (currentChapterIdx === LESSON_CHAPTERS.length - 1 && currentStepIdx === chap.steps.length - 1) {
+        currentChapterIdx = 0;
+        currentStepIdx = 0;
+        loadCurrentStep(true);
+        return;
+      }
+
+      if (currentStepIdx + 1 < chap.steps.length) {
+        currentStepIdx++;
+      } else {
+        currentChapterIdx++;
+        currentStepIdx = 0;
+        if (currentChapterIdx > unlockedChapterIdx) {
+          unlockedChapterIdx = currentChapterIdx;
+        }
+      }
+
+      loadCurrentStep(true);
+    }
+
+    // 通關慶祝彩帶動畫
+    function launchConfetti() {
+      const container = document.getElementById("confettiContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `-15px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.8}s`;
+        piece.style.width = `${8 + Math.random() * 6}px`;
+        piece.style.height = `${8 + Math.random() * 6}px`;
+        container.appendChild(piece);
+      }
+    }
+  </script>
+</body>
+</html>
