@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數學除錯大冒險：拯救迷糊小偵探</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #FEF9E7 0%, #EBF5FB 50%, #F5EEF8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* 可愛彈跳與搖晃動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* 紅筆圈圈特效 */
+    .red-circle {
+      display: inline-block;
+      padding: 2px 10px;
+      border: 3px solid #EF4444;
+      border-radius: 999px;
+      background-color: #FEE2E2;
+      color: #B91C1C;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+      transform: rotate(-2deg);
+    }
+
+    /* 水杯水波動畫 */
+    .water-fill {
+      transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+      position: relative;
+    }
+    .water-fill::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+    }
+
+    /* 金幣立體感 */
+    .coin-badge {
+      box-shadow: 0 4px 0 #D97706, 0 6px 12px rgba(0,0,0,0.12);
+    }
+    .bill-badge {
+      box-shadow: 0 4px 0 #1D4ED8, 0 6px 12px rgba(0,0,0,0.12);
+    }
+    .bill-red-badge {
+      box-shadow: 0 4px 0 #BE123C, 0 6px 12px rgba(0,0,0,0.12);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <!-- 頂部導覽與進度條 -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-amber-300 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+        <span class="text-2xl sm:text-3xl group-hover:scale-110 transition-transform">🔍</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-amber-900 leading-tight">數學除錯大冒險</h1>
+          <p class="text-xs font-bold text-amber-600">拯救迷糊小偵探學院</p>
+        </div>
+      </button>
+
+      <!-- 星星計數器與回大廳按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition" title="切換音效">
+          🔊 音效開
+        </button>
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-inner">
+          <span class="text-lg">⭐</span>
+          <span class="font-black text-amber-800 text-sm sm:text-base"><span id="starCount">0</span> / 3 顆大星星</span>
+        </div>
+        <button onclick="goHome()" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs sm:text-sm transition">
+          🗺️ 地圖
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 溫柔提示 Toast 訊息框 (取代 alert) -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div id="toastInner" class="bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border-2 border-amber-400 flex items-center gap-3 animate-pop">
+      <span id="toastIcon" class="text-2xl">💡</span>
+      <p id="toastText" class="text-sm sm:text-base font-bold leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- 主遊戲舞台容器 -->
+  <main id="appContainer" class="max-w-4xl mx-auto px-4 pt-6">
+    <!-- 動態內容將由 JavaScript 渲染 -->
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 音效合成器 (Web Audio API，無需外部音檔)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          // 歡快三連音 Do-Mi-Sol
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.2, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.25);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.25);
+          });
+        } else if (type === 'wrong') {
+          // 溫和低音嘟嘟
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(175, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'water') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.2);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + times[idx]);
+            g.gain.setValueAtTime(0.22, now + times[idx]);
+            g.gain.exponentialRampToValueAtTime(0.01, now + times[idx] + 0.3);
+            o.start(now + times[idx]);
+            o.stop(now + times[idx] + 0.3);
+          });
+        }
+      } catch (e) {
+        // 忽略音訊權限錯誤
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
+      if (soundEnabled) playSound('click');
+    }
+
+    // 顯示底部提示框
+    let toastTimer = null;
+    function showToast(msg, icon = '💡', bgClass = 'bg-slate-900 border-amber-400') {
+      const box = document.getElementById('toastBox');
+      const inner = document.getElementById('toastInner');
+      const iconEl = document.getElementById('toastIcon');
+      const textEl = document.getElementById('toastText');
+
+      inner.className = `${bgClass} text-white px-5 py-4 rounded-2xl shadow-2xl border-2 flex items-center gap-3 animate-pop`;
+      iconEl.textContent = icon;
+      textEl.textContent = msg;
+      box.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4200);
+    }
+
+    // ==========================================
+    // 2. 遊戲全域狀態管理
+    // ==========================================
+    const gameState = {
+      screen: 'home', // 'home' | 'stage1' | 'stage2' | 'stage3' | 'certificate'
+      stars: [false, false, false], // 3 顆大星星
+      unlocked: [true, false, false], // 關卡解鎖狀態
+
+      // 第一關狀態
+      s1: {
+        step: 1, // 1: 找錯因, 2: 互動換錢機, 3: 實戰驗收
+        reasonSolved: false,
+        machineStep: 0, // 0: 初始, 1: 已合併6030, 2: 已換成603個十
+        quizIdx: 0,
+        quizAnswered: false,
+        quizSelected: null
+      },
+
+      // 第二關狀態
+      s2: {
+        step: 1, // 1: 找錯因, 2: 倒水實驗室, 3: 實戰驗收
+        reasonSolved: false,
+        pairKey: 'A', // 'A' | 'B' | 'C' | 'D'
+        leftWater: 0,
+        rightWater: 0,
+        demoRunning: false,
+        labAnswerSolved: false,
+        quizIdx: 0,
+        quizAnswered: false,
+        quizSelected: null
+      },
+
+      // 第三關狀態 (終極防呆試煉)
+      s3: {
+        qIdx: 0,
+        keywordFound: false,
+        answered: false,
+        selected: null
+      }
+    };
+
+    function updateHeader() {
+      const count = gameState.stars.filter(Boolean).length;
+      document.getElementById('starCount').textContent = count;
+    }
+
+    function goHome() {
+      playSound('click');
+      gameState.screen = 'home';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startStage(num) {
+      if (!gameState.unlocked[num - 1]) {
+        playSound('wrong');
+        showToast('請先完成前面的關卡，收集星星就能解鎖這關喔！', '🔒', 'bg-slate-800 border-slate-400');
+        return;
+      }
+      playSound('click');
+      gameState.screen = 'stage' + num;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // 3. 題庫資料定義
+    // ==========================================
+    const stage1Quizzes = [
+      {
+        q: '3 個千、15 個百和 40 個一合起來，可以換成幾個十？',
+        highlight: '幾個十',
+        options: ['(A) 49', '(B) 454', '(C) 490', '(D) 4540'],
+        correct: 1, // (B) 454
+        explain: '3 個千是 3000，15 個百是 1500，40 個一是 40，全部合起來是 3000 + 1500 + 40 = 4540。最後問「幾個十」，把 4540 蓋掉一個 0（除以 10），就是 454 個十！'
+      },
+      {
+        q: '4 個千、20 個百和 50 個十合起來，可以換成幾個百？',
+        highlight: '幾個百',
+        options: ['(A) 65', '(B) 650', '(C) 6500', '(D) 425'],
+        correct: 0, // (A) 65
+        explain: '4 個千是 4000，20 個百是 2000，50 個十是 500，全部合起來是 4000 + 2000 + 500 = 6500。小心！這題問的是「幾個百」，所以要蓋掉兩個 0（除以 100），答案是 65 個百！'
+      }
+    ];
+
+    const waterPairs = {
+      A: { label: '(A) 300 mL 和 200 mL', leftCap: 300, rightCap: 200, canMake100: true, hint: '這組超容易！只要裝滿左杯 300 mL，再倒進右杯 200 mL 倒滿，左杯就會剛好剩下 300 - 200 = 100 mL！' },
+      B: { label: '(B) 600 mL 和 300 mL', leftCap: 600, rightCap: 300, canMake100: false, hint: '因為 600 和 300 都是 300 的倍數，怎麼倒都只會出現 0、300 或 600 mL，永遠變不出 100 mL！' },
+      C: { label: '(C) 500 mL 和 300 mL', leftCap: 500, rightCap: 300, canMake100: true, hint: '可以倒出 100 mL！先裝滿右杯 300 倒進左杯 500，再裝滿右杯 300 把左杯 500 補滿（只能再倒進 200），右杯就會剩下 100 mL！' },
+      D: { label: '(D) 500 mL 和 200 mL', leftCap: 500, rightCap: 200, canMake100: true, hint: '也可以倒出 100 mL！把左杯 500 裝滿，連續倒滿兩次右杯 200（倒掉 400），左杯就會剩下 500 - 200 - 200 = 100 mL！' }
+    };
+
+    const stage2Quizzes = [
+      {
+        q: '只用兩個沒有刻度的容器倒水，哪一組【不能】倒出 100 mL 的水？',
+        options: ['(A) 400 mL 和 300 mL', '(B) 800 mL 和 400 mL', '(C) 700 mL 和 300 mL', '(D) 500 mL 和 400 mL'],
+        correct: 1, // (B)
+        explain: '題目問「不能」倒出 100 mL！選項 (B) 的 800 和 400 都是 400 的倍數，不管怎麼裝滿或互倒，水量永遠只會是 0、400 或 800 mL，絕對倒不出 100 mL！'
+      },
+      {
+        q: '下面哪一組容器【不能】倒出 200 mL 的水？',
+        options: ['(A) 500 mL 和 300 mL', '(B) 600 mL 和 400 mL', '(C) 900 mL 和 300 mL', '(D) 700 mL 和 500 mL'],
+        correct: 2, // (C)
+        explain: '選項 (C) 的 900 和 300 都是 300 的倍數，怎麼倒都只會出現 0、300、600 或 900 mL，永遠倒不出 200 mL！其他三組相減都能直接得到 200 mL。'
+      }
+    ];
+
+    const stage3Quizzes = [
+      {
+        title: '試煉第一關：單位大考驗',
+        prefix: '6 個千、12 個百和 80 個一合起來，可以換成',
+        keyword: '幾個十',
+        suffix: '？',
+        options: ['(A) 728', '(B) 7280', '(C) 800', '(D) 72'],
+        correct: 0, // 728
+        explain: '6000 + 1200 + 80 = 7280（個一），換成「幾個十」要除以 10（蓋掉一個 0），所以是 728 個十！'
+      },
+      {
+        title: '試煉第二關：火眼金睛看清楚',
+        prefix: '用兩個沒有刻度的容器倒水，哪一組',
+        keyword: '不能',
+        suffix: '倒出 100 mL 的水？',
+        options: ['(A) 400 mL 和 100 mL', '(B) 600 mL 和 500 mL', '(C) 900 mL 和 300 mL', '(D) 400 mL 和 300 mL'],
+        correct: 2, // (C)
+        explain: '900 和 300 都是 300 的倍數，水量永遠是 300 的倍數，所以「不能」倒出 100 mL！'
+      },
+      {
+        title: '試煉第三關：魔王終極合體題',
+        prefix: '7 個千、30 個百和 40 個十合起來，可以換成',
+        keyword: '幾個百',
+        suffix: '？',
+        options: ['(A) 10400', '(B) 1040', '(C) 104', '(D) 734'],
+        correct: 2, // 104
+        explain: '7 個千是 7000，30 個百是 3000，40 個十是 400，合起來是 10400。最後問「幾個百」，要蓋掉兩個 0（除以 100），答案是 104 個百！'
+      }
+    ];
+
+    // ==========================================
+    // 4. 畫面渲染邏輯
+    // ==========================================
+    function render() {
+      updateHeader();
+      const app = document.getElementById('appContainer');
+      if (gameState.screen === 'home') {
+        app.innerHTML = renderHome();
+      } else if (gameState.screen === 'stage1') {
+        app.innerHTML = renderStage1();
+      } else if (gameState.screen === 'stage2') {
+        app.innerHTML = renderStage2();
+      } else if (gameState.screen === 'stage3') {
+        app.innerHTML = renderStage3();
+      } else if (gameState.screen === 'certificate') {
+        app.innerHTML = renderCertificate();
+      }
+    }
+
+    // ------------------------------------------
+    // 首頁：偵探學院大廳
+    // ------------------------------------------
+    function renderHome() {
+      const stages = [
+        {
+          id: 1,
+          title: '第一關：金幣換錢所',
+          badge: '破解「單位陷阱」',
+          desc: '針對考卷第 13 題：為什麼算出了 6030 卻被打叉？一起用換錢機把謎底解開！',
+          icon: '🪙',
+          color: 'from-amber-400 to-orange-500',
+          bgCard: 'bg-amber-50 border-amber-300',
+          unlocked: gameState.unlocked[0],
+          cleared: gameState.stars[0]
+        },
+        {
+          id: 2,
+          title: '第二關：魔法倒水實驗室',
+          badge: '破解「看反關鍵字陷阱」',
+          desc: '針對考卷第 20 題：300 減 200 明明等於 100，為什麼選 (A) 錯了？進實驗室親手倒水驗證！',
+          icon: '🧪',
+          color: 'from-sky-400 to-blue-600',
+          bgCard: 'bg-sky-50 border-sky-300',
+          unlocked: gameState.unlocked[1],
+          cleared: gameState.stars[1]
+        },
+        {
+          id: 3,
+          title: '第三關：終極防呆試煉',
+          badge: '綜合實戰檢定',
+          desc: '學會先「圈出關鍵字」再算題，打敗粗心大魔王，領取數學防呆神探證書！',
+          icon: '🏆',
+          color: 'from-purple-500 to-indigo-600',
+          bgCard: 'bg-purple-50 border-purple-300',
+          unlocked: gameState.unlocked[2],
+          cleared: gameState.stars[2]
+        }
+      ];
+
+      return `
+        <div class="animate-pop">
+          <!-- 歡迎橫幅 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden mb-8">
+            <div class="inline-block bg-amber-100 text-amber-800 font-black text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3 border border-amber-300">
+              🕵️‍♂️ 小小偵探特訓班・錯題大變身
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3 tracking-tight">
+              🔍 數學除錯大冒險：<span class="text-amber-600 block sm:inline">打敗粗心大魔王！</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6 font-medium">
+              考卷上的紅叉叉不是失敗，而是藏寶圖的線索！其實你的計算能力很棒，只是不小心掉進了出題老師設下的「兩個小陷阱」。快來闖過三大關卡，把星星全部收集起來吧！
+            </p>
+            <button onclick="startStage(1)" class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition active:translate-y-0">
+              <span>🚀 開始冒險（進入第一關）</span>
+            </button>
+          </div>
+
+          <!-- 任務地圖卡片 -->
+          <h3 class="text-lg sm:text-xl font-black text-slate-700 mb-4 flex items-center gap-2 px-1">
+            <span>🗺️</span> 偵探任務地圖
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${stages.map(st => `
+              <div onclick="startStage(${st.id})" class="${st.bgCard} border-4 rounded-3xl p-5 shadow-md hover:shadow-xl transition cursor-pointer flex flex-col justify-between relative ${!st.unlocked ? 'opacity-75 grayscale-[35%]' : 'hover:-translate-y-1'}">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-4xl animate-float">${st.icon}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-black ${st.cleared ? 'bg-emerald-500 text-white' : (st.unlocked ? 'bg-white text-slate-700 border border-slate-300' : 'bg-slate-300 text-slate-600')}">
+                      ${st.cleared ? '⭐ 已獲得星星' : (st.unlocked ? '🔓 挑戰中' : '🔒 尚未解鎖')}
+                    </span>
+                  </div>
+                  <div class="inline-block text-xs font-black px-2.5 py-1 rounded-lg bg-white/80 text-slate-700 mb-2">
+                    ${st.badge}
+                  </div>
+                  <h4 class="text-xl font-black text-slate-800 mb-2">${st.title}</h4>
+                  <p class="text-sm text-slate-600 font-medium leading-relaxed mb-4">${st.desc}</p>
+                </div>
+                <button class="w-full py-3 rounded-2xl font-black text-white bg-gradient-to-r ${st.color} shadow">
+                  ${st.cleared ? '🔄 再玩一次' : (st.unlocked ? '👉 進入關卡' : '🔒 先完成前一關')}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          ${gameState.stars.every(Boolean) ? `
+            <div class="mt-8 text-center">
+              <button onclick="gameState.screen='certificate'; render();" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-lg hover:scale-105 transition">
+                🏆 查看我的「數學防呆神探結業證書」
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 第一關：金幣換錢所 (原題第 13 題)
+    // ------------------------------------------
+    function renderStage1() {
+      const s1 = gameState.s1;
+      return `
+        <div class="animate-pop space-y-6">
+          <!-- 關卡標題與步驟進度 -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-4 border-amber-300 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">🪙</span>
+              <div>
+                <span class="text-xs font-black bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">第一關・破解單位陷阱</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800">金幣換錢所</h2>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
+              <span class="px-3 py-1.5 rounded-xl ${s1.step >= 1 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}">1. 找錯因</span>
+              <span>➔</span>
+              <span class="px-3 py-1.5 rounded-xl ${s1.step >= 2 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}">2. 換錢機</span>
+              <span>➔</span>
+              <span class="px-3 py-1.5 rounded-xl ${s1.step >= 3 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'}">3. 實戰驗收</span>
+            </div>
+          </div>
+
+          <!-- 原題重現區 -->
+          <div class="bg-amber-50/90 rounded-3xl p-5 sm:p-6 border-4 border-amber-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-200/70 px-3 py-1 rounded-full">📜 考卷原題重現</span>
+              <span class="text-xs sm:text-sm font-black text-rose-600 bg-rose-100 border border-rose-300 px-3 py-1 rounded-full">❌ 你當時選了 (D) 6030</span>
+            </div>
+            <p class="text-lg sm:text-xl font-black text-slate-800 my-3 leading-relaxed">
+              13. 5 個千、10 個百和 30 個一合起來，可以換成<span class="${s1.reasonSolved ? 'red-circle' : ''}">幾個十</span>？
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-bold text-slate-700">
+              <div class="bg-white py-2 px-3 rounded-xl border-2 border-slate-200">(A) 63</div>
+              <div class="bg-white py-2 px-3 rounded-xl border-2 ${s1.machineStep === 2 ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-black' : 'border-slate-200'}">(B) 603 ${s1.machineStep === 2 ? '✅' : ''}</div>
+              <div class="bg-white py-2 px-3 rounded-xl border-2 border-slate-200">(C) 630</div>
+              <div class="bg-rose-50 py-2 px-3 rounded-xl border-2 border-rose-300 text-rose-700 line-through">(D) 6030</div>
+            </div>
+          </div>
+
+          <!-- 步驟 1：偵探破案 -->
+          ${s1.step === 1 ? `
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-indigo-200 animate-pop">
+              <h3 class="text-lg sm:text-xl font-black text-indigo-900 mb-2 flex items-center gap-2">
+                <span>🕵️‍♀️</span> 步驟 1｜偵探破案：為什麼會寫錯？
+              </h3>
+              <p class="text-slate-600 font-bold mb-4 text-sm sm:text-base">
+                其實你已經算對一半了！5 個千(5000) + 10 個百(1000) + 30 個一(30) 確實等於 6030。那為什麼選 (D) 6030 會被打叉呢？請選出真正的原因：
+              </p>
+              <div class="space-y-3">
+                <button onclick="checkS1Reason(1)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-black shrink-0">1</span>
+                  <span>加法算錯了，全部合起來其實不是 6030</span>
+                </button>
+                <button onclick="checkS1Reason(2)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-black shrink-0">2</span>
+                  <span>算對總數是 6030，但忘了題目最後問的是「幾個十」，不是「幾個一」！</span>
+                </button>
+                <button onclick="checkS1Reason(3)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-black shrink-0">3</span>
+                  <span>10 個百應該等於 100，而不是 1000</span>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 步驟 2：互動換錢機 -->
+          ${s1.step === 2 ? `
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-amber-400 animate-pop">
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <div>
+                  <p class="font-black text-emerald-900 text-sm sm:text-base">破案秘笈解鎖！</p>
+                  <p class="text-emerald-800 text-xs sm:text-sm font-bold">看到「換成幾個十」，先把最後的單位圈起來！我們用互動換錢機親手換換看：</p>
+                </div>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 flex items-center gap-2">
+                <span>🏧</span> 步驟 2｜魔法金幣換錢機
+              </h3>
+
+              <!-- 視覺化錢幣展示區 -->
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-6 border-2 border-slate-200 mb-5">
+                ${s1.machineStep === 0 ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-blue-200">
+                      <div class="text-xs font-black text-blue-600 mb-2">5 個千</div>
+                      <div class="flex flex-wrap justify-center gap-1.5 mb-2">
+                        ${Array(5).fill('<span class="bill-badge bg-blue-500 text-white text-xs font-black px-2 py-1 rounded">1000元</span>').join('')}
+                      </div>
+                      <div class="font-black text-slate-700">= 5000 元</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border-2 border-rose-200">
+                      <div class="text-xs font-black text-rose-600 mb-2">10 個百</div>
+                      <div class="flex flex-wrap justify-center gap-1 mb-2">
+                        ${Array(10).fill('<span class="bill-red-badge bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded">100</span>').join('')}
+                      </div>
+                      <div class="font-black text-slate-700">= 1000 元</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border-2 border-amber-200">
+                      <div class="text-xs font-black text-amber-600 mb-2">30 個一</div>
+                      <div class="flex flex-wrap justify-center gap-1 mb-2">
+                        ${Array(15).fill('<span class="w-4 h-4 rounded-full bg-amber-400 border border-amber-600 inline-block"></span>').join('')}
+                        <span class="text-xs font-black text-amber-700">...共30枚</span>
+                      </div>
+                      <div class="font-black text-slate-700">= 30 元</div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${s1.machineStep === 1 ? `
+                  <div class="text-center py-4 animate-pop">
+                    <p class="text-sm font-bold text-slate-500 mb-2">第一步完成！全部合起來的總金額是：</p>
+                    <div class="text-2xl sm:text-4xl font-black text-blue-700 bg-blue-50 inline-block px-6 py-3 rounded-2xl border-2 border-blue-300 mb-3">
+                      5000 + 1000 + 30 = <span class="text-rose-600 underline">6030</span> 元
+                    </div>
+                    <p class="text-sm font-bold text-slate-600">（這就是 6030 個 1 元，也是你原本算出來的數字！）</p>
+                  </div>
+                ` : ''}
+
+                ${s1.machineStep === 2 ? `
+                  <div class="text-center py-4 animate-pop">
+                    <p class="text-sm font-bold text-emerald-700 mb-2">第二步完成！每 10 元換成 1 枚十元硬幣（蓋掉一個 0）：</p>
+                    <div class="flex items-center justify-center gap-3 flex-wrap my-3">
+                      <span class="text-2xl sm:text-3xl font-black text-slate-400 line-through">603<span class="bg-rose-200 text-rose-700 px-1 rounded">0</span></span>
+                      <span class="text-2xl">➔</span>
+                      <div class="coin-badge bg-amber-400 text-amber-950 font-black text-2xl sm:text-3xl px-6 py-3 rounded-2xl border-2 border-amber-600 flex items-center gap-2">
+                        <span>🪙</span> <span>603 枚 10 元硬幣</span>
+                      </div>
+                    </div>
+                    <p class="text-base font-black text-emerald-800 mt-2">
+                      所以「6030 個一」可以換成 <span class="text-xl text-rose-600">603</span> 個十！正確答案是 <span class="text-xl text-emerald-700">(B) 603</span>！
+                    </p>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- 操作按鈕 -->
+              <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="runMoneyMachine(1)" class="px-5 py-3.5 rounded-2xl font-black text-white bg-blue-600 hover:bg-blue-700 shadow-md transition ${s1.machineStep >= 1 ? 'opacity-60' : 'animate-bounce'}">
+                  1️⃣ 第一步：全部合起來是多少？
+                </button>
+                <button onclick="runMoneyMachine(2)" class="px-5 py-3.5 rounded-2xl font-black text-white ${s1.machineStep >= 1 ? 'bg-amber-500 hover:bg-amber-600 shadow-md' : 'bg-slate-300 cursor-not-allowed'} transition">
+                  2️⃣ 第二步：全部換成 10 元硬幣（蓋掉一個 0）
+                </button>
+              </div>
+
+              ${s1.machineStep === 2 ? `
+                <div class="mt-6 text-center animate-pop">
+                  <button onclick="s1GoStep3()" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-lg px-8 py-3.5 rounded-2xl shadow-lg hover:scale-105 transition">
+                    🎯 我完全懂了！進入「實戰驗收關」➔
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- 步驟 3：實戰驗收關 -->
+          ${s1.step === 3 ? renderStage1Quiz() : ''}
+        </div>
+      `;
+    }
+
+    function checkS1Reason(choice) {
+      if (choice === 2) {
+        playSound('correct');
+        gameState.s1.reasonSolved = true;
+        gameState.s1.step = 2;
+        showToast('太棒了！你一眼就看穿了單位陷阱！', '🎉', 'bg-emerald-800 border-emerald-400');
+        render();
+      } else if (choice === 1) {
+        playSound('wrong');
+        showToast('再算算看喔！5000 + 1000 + 30 確實是 6030 沒錯，問題出在最後面問的單位！', '🤔', 'bg-amber-900 border-amber-400');
+      } else {
+        playSound('wrong');
+        showToast('10 張 100 元鈔票合起來是 1000 元沒錯喔！看看題目最後四個字問什麼？', '🤔', 'bg-amber-900 border-amber-400');
+      }
+    }
+
+    function runMoneyMachine(stepNum) {
+      if (stepNum === 1) {
+        playSound('click');
+        gameState.s1.machineStep = 1;
+        render();
+      } else if (stepNum === 2) {
+        if (gameState.s1.machineStep < 1) {
+          playSound('wrong');
+          showToast('請先按「第一步：全部合起來是多少？」喔！', '👆');
+          return;
+        }
+        playSound('correct');
+        gameState.s1.machineStep = 2;
+        render();
+      }
+    }
+
+    function s1GoStep3() {
+      playSound('click');
+      gameState.s1.step = 3;
+      gameState.s1.quizIdx = 0;
+      gameState.s1.quizAnswered = false;
+      gameState.s1.quizSelected = null;
+      render();
+    }
+
+    function renderStage1Quiz() {
+      const s1 = gameState.s1;
+      const qData = stage1Quizzes[s1.quizIdx];
+      return `
+        <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-emerald-400 animate-pop">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm px-3 py-1 rounded-full">
+              ⚔️ 步驟 3｜實戰驗收（第 ${s1.quizIdx + 1} / 2 題）
+            </span>
+            <span class="text-xs font-bold text-slate-500">提醒：先看清楚最後問「幾個幾」！</span>
+          </div>
+
+          <p class="text-lg sm:text-xl font-black text-slate-800 my-4 leading-relaxed">
+            ${qData.q.replace(qData.highlight, `<span class="red-circle">${qData.highlight}</span>`)}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            ${qData.options.map((opt, idx) => {
+              let btnStyle = 'bg-slate-50 border-slate-200 hover:border-amber-400 hover:bg-amber-50 text-slate-800';
+              if (s1.quizAnswered) {
+                if (idx === qData.correct) {
+                  btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-black';
+                } else if (idx === s1.quizSelected) {
+                  btnStyle = 'bg-rose-100 border-rose-500 text-rose-900';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 opacity-50';
+                }
+              }
+              return `
+                <button onclick="answerS1Quiz(${idx})" ${s1.quizAnswered ? 'disabled' : ''} class="p-4 rounded-2xl border-2 text-left font-bold text-base sm:text-lg transition ${btnStyle}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${s1.quizAnswered ? `
+            <div class="p-4 rounded-2xl ${s1.quizSelected === qData.correct ? 'bg-emerald-50 border-2 border-emerald-300' : 'bg-amber-50 border-2 border-amber-300'} mb-4 animate-pop">
+              <p class="font-black text-base mb-1 ${s1.quizSelected === qData.correct ? 'text-emerald-800' : 'text-amber-900'}">
+                ${s1.quizSelected === qData.correct ? '🎉 答對了！太神啦！' : '💡 差一點點！看看解析：'}
+              </p>
+              <p class="text-sm text-slate-700 font-bold leading-relaxed">${qData.explain}</p>
+            </div>
+            <div class="text-right">
+              ${s1.quizSelected !== qData.correct ? `
+                <button onclick="retryS1Quiz()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-6 py-3 rounded-2xl shadow">
+                  🔄 再試一次這題
+                </button>
+              ` : `
+                <button onclick="nextS1Quiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-2xl shadow">
+                  ${s1.quizIdx === 0 ? '👉 挑戰下一題' : '⭐ 領取第一顆大星星！'}
+                </button>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerS1Quiz(idx) {
+      const s1 = gameState.s1;
+      const qData = stage1Quizzes[s1.quizIdx];
+      s1.quizSelected = idx;
+      s1.quizAnswered = true;
+      if (idx === qData.correct) {
+        playSound('correct');
+      } else {
+        playSound('wrong');
+      }
+      render();
+    }
+
+    function retryS1Quiz() {
+      playSound('click');
+      gameState.s1.quizAnswered = false;
+      gameState.s1.quizSelected = null;
+      render();
+    }
+
+    function nextS1Quiz() {
+      if (gameState.s1.quizIdx === 0) {
+        playSound('click');
+        gameState.s1.quizIdx = 1;
+        gameState.s1.quizAnswered = false;
+        gameState.s1.quizSelected = null;
+        render();
+      } else {
+        playSound('fanfare');
+        gameState.stars[0] = true;
+        gameState.unlocked[1] = true;
+        showToast('恭喜獲得第 1 顆大星星！第二關「魔法倒水實驗室」已解鎖！', '⭐', 'bg-emerald-800 border-amber-400');
+        startStage(2);
+      }
+    }
+
+    // ------------------------------------------
+    // 第二關：魔法倒水實驗室 (原題第 20 題)
+    // ------------------------------------------
+    function renderStage2() {
+      const s2 = gameState.s2;
+      const currentPair = waterPairs[s2.pairKey];
+      const leftPct = Math.round((s2.leftWater / currentPair.leftCap) * 100);
+      const rightPct = Math.round((s2.rightWater / currentPair.rightCap) * 100);
+
+      return `
+        <div class="animate-pop space-y-6">
+          <!-- 關卡標題與進度 -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border-4 border-sky-300 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">🧪</span>
+              <div>
+                <span class="text-xs font-black bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">第二關・破解看反關鍵字陷阱</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800">魔法倒水實驗室</h2>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
+              <span class="px-3 py-1.5 rounded-xl ${s2.step >= 1 ? 'bg-sky-500 text-white' : 'bg-slate-200 text-slate-500'}">1. 找錯因</span>
+              <span>➔</span>
+              <span class="px-3 py-1.5 rounded-xl ${s2.step >= 2 ? 'bg-sky-500 text-white' : 'bg-slate-200 text-slate-500'}">2. 倒水實驗</span>
+              <span>➔</span>
+              <span class="px-3 py-1.5 rounded-xl ${s2.step >= 3 ? 'bg-sky-500 text-white' : 'bg-slate-200 text-slate-500'}">3. 實戰驗收</span>
+            </div>
+          </div>
+
+          <!-- 原題重現區 -->
+          <div class="bg-sky-50/90 rounded-3xl p-5 sm:p-6 border-4 border-sky-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-sky-700 bg-sky-200/70 px-3 py-1 rounded-full">📜 考卷原題重現</span>
+              <span class="text-xs sm:text-sm font-black text-rose-600 bg-rose-100 border border-rose-300 px-3 py-1 rounded-full">❌ 你當時選了 (A) 300 mL 和 200 mL</span>
+            </div>
+            <p class="text-lg sm:text-xl font-black text-slate-800 my-3 leading-relaxed">
+              20. 下面共有四組沒有刻度的容器，如果只用每組的兩個容器倒水，哪一組容器<span class="${s2.reasonSolved ? 'red-circle' : ''}">不能</span>倒出 100 mL 的水？
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-bold text-slate-700 text-sm sm:text-base">
+              <div class="bg-rose-50 py-2 px-3 rounded-xl border-2 border-rose-300 text-rose-700 line-through">(A) 300 mL 的容器和 200 mL 的容器</div>
+              <div class="bg-white py-2 px-3 rounded-xl border-2 ${s2.labAnswerSolved ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-black' : 'border-slate-200'}">(B) 600 mL 的容器和 300 mL 的容器 ${s2.labAnswerSolved ? '✅' : ''}</div>
+              <div class="bg-white py-2 px-3 rounded-xl border-2 border-slate-200">(C) 500 mL 的容器和 300 mL 的容器</div>
+              <div class="bg-white py-2 px-3 rounded-xl border-2 border-slate-200">(D) 500 mL 的容器和 200 mL 的容器</div>
+            </div>
+          </div>
+
+          <!-- 步驟 1：偵探破案 -->
+          ${s2.step === 1 ? `
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-indigo-200 animate-pop">
+              <h3 class="text-lg sm:text-xl font-black text-indigo-900 mb-2 flex items-center gap-2">
+                <span>🕵️‍♂️</span> 步驟 1｜偵探破案：為什麼選 (A) 反而錯了？
+              </h3>
+              <p class="text-slate-600 font-bold mb-4 text-sm sm:text-base">
+                你想說「300 mL 減 200 mL 剛好等於 100 mL」，這個想法超級合理！那為什麼老師還是打了一個大叉叉呢？
+              </p>
+              <div class="space-y-3">
+                <button onclick="checkS2Reason(1)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-black shrink-0">1</span>
+                  <span>300 減 200 其實不等於 100</span>
+                </button>
+                <button onclick="checkS2Reason(2)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-black shrink-0">2</span>
+                  <span>眼睛自動跳過了「不能」兩個字！題目問哪一組「不能」倒出 100 mL，而 (A) 恰恰是最容易「能」倒出來的！</span>
+                </button>
+                <button onclick="checkS2Reason(3)" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-black shrink-0">3</span>
+                  <span>沒有刻度的杯子根本不可能倒出任何水</span>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 步驟 2：魔法倒水模擬器 -->
+          ${s2.step === 2 ? `
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-sky-400 animate-pop">
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <div>
+                  <p class="font-black text-emerald-900 text-sm sm:text-base">破案秘笈解鎖！</p>
+                  <p class="text-emerald-800 text-xs sm:text-sm font-bold">題目出現「不能、不是、不可能」時，一定要用筆把這兩個字大大的圈起來！現在來實驗室玩玩看四組杯子吧：</p>
+                </div>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-3 flex items-center gap-2">
+                <span>💧</span> 步驟 2｜魔法倒水模擬器（切換四組容器親自測試）
+              </h3>
+
+              <!-- 四組容器切換標籤 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+                ${['A', 'B', 'C', 'D'].map(k => `
+                  <button onclick="selectWaterPair('${k}')" class="py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm border-2 transition ${s2.pairKey === k ? 'bg-sky-600 text-white border-sky-700 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-sky-50'}">
+                    ${waterPairs[k].label}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- 實驗室水杯視覺區 -->
+              <div class="bg-gradient-to-b from-slate-50 to-sky-50 rounded-3xl p-5 border-2 border-sky-200 mb-4">
+                <div class="flex items-end justify-center gap-8 sm:gap-16 h-56 pt-6 pb-2">
+                  <!-- 左杯 -->
+                  <div class="flex flex-col items-center">
+                    <div class="text-xs sm:text-sm font-black text-sky-800 mb-2 bg-white px-3 py-1 rounded-full shadow-sm border border-sky-200">
+                      左杯：${s2.leftWater} / ${currentPair.leftCap} mL
+                    </div>
+                    <div class="w-24 sm:w-28 border-x-4 border-b-4 border-slate-600 rounded-b-3xl bg-white/80 relative overflow-hidden flex items-end shadow-inner" style="height: ${Math.max(90, (currentPair.leftCap / 600) * 155)}px;">
+                      <div class="water-fill w-full" style="height: ${leftPct}%;"></div>
+                      <span class="absolute inset-0 flex items-center justify-center font-black text-slate-800 text-sm drop-shadow">
+                        ${s2.leftWater} mL
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 右杯 -->
+                  <div class="flex flex-col items-center">
+                    <div class="text-xs sm:text-sm font-black text-sky-800 mb-2 bg-white px-3 py-1 rounded-full shadow-sm border border-sky-200">
+                      右杯：${s2.rightWater} / ${currentPair.rightCap} mL
+                    </div>
+                    <div class="w-24 sm:w-28 border-x-4 border-b-4 border-slate-600 rounded-b-3xl bg-white/80 relative overflow-hidden flex items-end shadow-inner" style="height: ${Math.max(70, (currentPair.rightCap / 600) * 155)}px;">
+                      <div class="water-fill w-full" style="height: ${rightPct}%;"></div>
+                      <span class="absolute inset-0 flex items-center justify-center font-black text-slate-800 text-sm drop-shadow">
+                        ${s2.rightWater} mL
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 達成 100 mL 慶祝提示 -->
+                ${(s2.leftWater === 100 || s2.rightWater === 100) ? `
+                  <div class="mt-3 bg-emerald-500 text-white font-black text-center py-2.5 px-4 rounded-2xl animate-pop shadow">
+                    🎊 成功倒出 100 mL 的水啦！可見這一組「能」倒出 100 mL！
+                  </div>
+                ` : ''}
+
+                <!-- 提示文字區 -->
+                <div class="mt-3 bg-white/90 p-3.5 rounded-2xl border border-sky-200 text-xs sm:text-sm font-bold text-slate-700">
+                  🔎 <span class="text-sky-700 font-black">實驗筆記：</span>${currentPair.hint}
+                </div>
+              </div>
+
+              <!-- 倒水控制按鈕 -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+                <button onclick="waterAction('fillLeft')" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs sm:text-sm transition">🚰 裝滿左杯</button>
+                <button onclick="waterAction('fillRight')" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs sm:text-sm transition">🚰 裝滿右杯</button>
+                <button onclick="waterAction('leftToRight')" class="py-2.5 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs sm:text-sm transition">➡️ 左杯倒入右杯</button>
+                <button onclick="waterAction('rightToLeft')" class="py-2.5 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs sm:text-sm transition">⬅️ 右杯倒入左杯</button>
+                <button onclick="waterAction('emptyLeft')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm transition">🗑️ 倒光左杯</button>
+                <button onclick="waterAction('emptyRight')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm transition">🗑️ 倒光右杯</button>
+              </div>
+
+              <div class="text-center mb-6">
+                <button onclick="runWaterDemo()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-sm shadow transition">
+                  ✨ 看這組的自動示範
+                </button>
+              </div>
+
+              <!-- 實驗確認作答區 -->
+              <div class="border-t-2 border-dashed border-slate-200 pt-5">
+                <p class="font-black text-slate-800 text-base sm:text-lg mb-3 text-center">
+                  🧪 實驗做完了！請問哪一組容器「<span class="text-rose-600 underline">不能</span>」倒出 100 mL 的水？
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${['A', 'B', 'C', 'D'].map(k => `
+                    <button onclick="submitLabChoice('${k}')" class="py-3 px-3 rounded-2xl font-black text-sm border-2 transition ${s2.labAnswerSolved && k === 'B' ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'}">
+                      選 (${k})
+                    </button>
+                  `).join('')}
+                </div>
+                ${s2.labAnswerSolved ? `
+                  <div class="mt-5 text-center animate-pop">
+                    <button onclick="s2GoStep3()" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-lg px-8 py-3.5 rounded-2xl shadow-lg hover:scale-105 transition">
+                      🎯 太清楚了！進入「實戰驗收關」➔
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 步驟 3：實戰驗收關 -->
+          ${s2.step === 3 ? renderStage2Quiz() : ''}
+        </div>
+      `;
+    }
+
+    function checkS2Reason(choice) {
+      if (choice === 2) {
+        playSound('correct');
+        gameState.s2.reasonSolved = true;
+        gameState.s2.step = 2;
+        showToast('沒錯！以後看到「不能」一定要大大圈起來！', '🎉', 'bg-emerald-800 border-emerald-400');
+        render();
+      } else if (choice === 1) {
+        playSound('wrong');
+        showToast('300 減 200 確實等於 100 喔！再看看題目問的是「能」還是「不能」？', '🤔', 'bg-amber-900 border-amber-400');
+      } else {
+        playSound('wrong');
+        showToast('雖然沒有刻度，但我們知道杯子裝滿是多少 mL，互倒相減就能算出水量喔！', '🤔', 'bg-amber-900 border-amber-400');
+      }
+    }
+
+    function selectWaterPair(key) {
+      playSound('click');
+      gameState.s2.pairKey = key;
+      gameState.s2.leftWater = 0;
+      gameState.s2.rightWater = 0;
+      render();
+    }
+
+    function waterAction(act) {
+      const s2 = gameState.s2;
+      const pair = waterPairs[s2.pairKey];
+      playSound('water');
+
+      if (act === 'fillLeft') s2.leftWater = pair.leftCap;
+      if (act === 'fillRight') s2.rightWater = pair.rightCap;
+      if (act === 'emptyLeft') s2.leftWater = 0;
+      if (act === 'emptyRight') s2.rightWater = 0;
+      if (act === 'leftToRight') {
+        const space = pair.rightCap - s2.rightWater;
+        const move = Math.min(s2.leftWater, space);
+        s2.leftWater -= move;
+        s2.rightWater += move;
+      }
+      if (act === 'rightToLeft') {
+        const space = pair.leftCap - s2.leftWater;
+        const move = Math.min(s2.rightWater, space);
+        s2.rightWater -= move;
+        s2.leftWater += move;
+      }
+
+      if (s2.leftWater === 100 || s2.rightWater === 100) {
+        playSound('correct');
+      }
+      render();
+    }
+
+    function runWaterDemo() {
+      const s2 = gameState.s2;
+      const key = s2.pairKey;
+      s2.leftWater = 0;
+      s2.rightWater = 0;
+      render();
+
+      if (key === 'B') {
+        playSound('wrong');
+        showToast('600 和 300 都是 300 的倍數，怎麼倒都只有 0、300 或 600 mL，變不出 100 mL 喔！', '🚫', 'bg-rose-900 border-rose-400');
+        return;
+      }
+
+      let steps = [];
+      if (key === 'A') {
+        steps = ['fillLeft', 'leftToRight']; // 300 倒進 200 -> 左剩 100
+      } else if (key === 'C') {
+        steps = ['fillRight', 'rightToLeft', 'fillRight', 'rightToLeft']; // 300->500, 再300->500 -> 右剩 100
+      } else if (key === 'D') {
+        steps = ['fillLeft', 'leftToRight', 'emptyRight', 'leftToRight']; // 500 倒掉兩次 200 -> 左剩 100
+      }
+
+      steps.forEach((act, idx) => {
+        setTimeout(() => {
+          if (gameState.screen === 'stage2' && gameState.s2.pairKey === key) {
+            waterAction(act);
+          }
+        }, (idx + 1) * 650);
+      });
+    }
+
+    function submitLabChoice(k) {
+      if (k === 'B') {
+        playSound('correct');
+        gameState.s2.labAnswerSolved = true;
+        showToast('答對了！因為 600 和 300 都是 300 的倍數，絕對倒不出 100 mL！', '🎉', 'bg-emerald-800 border-emerald-400');
+        render();
+      } else {
+        playSound('wrong');
+        selectWaterPair(k);
+        showToast(`這組「能」倒出 100 mL 喔！點看看「✨ 看這組的自動示範」，題目問的是哪一組「不能」！`, '💡', 'bg-amber-900 border-amber-400');
+      }
+    }
+
+    function s2GoStep3() {
+      playSound('click');
+      gameState.s2.step = 3;
+      gameState.s2.quizIdx = 0;
+      gameState.s2.quizAnswered = false;
+      gameState.s2.quizSelected = null;
+      render();
+    }
+
+    function renderStage2Quiz() {
+      const s2 = gameState.s2;
+      const qData = stage2Quizzes[s2.quizIdx];
+      return `
+        <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-emerald-400 animate-pop">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm px-3 py-1 rounded-full">
+              ⚔️ 步驟 3｜實戰驗收（第 ${s2.quizIdx + 1} / 2 題）
+            </span>
+            <span class="text-xs font-bold text-slate-500">口訣：倍數一樣變不出小零頭！</span>
+          </div>
+
+          <p class="text-lg sm:text-xl font-black text-slate-800 my-4 leading-relaxed">
+            ${qData.q.replace('【不能】', '<span class="red-circle">不能</span>')}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            ${qData.options.map((opt, idx) => {
+              let btnStyle = 'bg-slate-50 border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-slate-800';
+              if (s2.quizAnswered) {
+                if (idx === qData.correct) {
+                  btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-black';
+                } else if (idx === s2.quizSelected) {
+                  btnStyle = 'bg-rose-100 border-rose-500 text-rose-900';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 opacity-50';
+                }
+              }
+              return `
+                <button onclick="answerS2Quiz(${idx})" ${s2.quizAnswered ? 'disabled' : ''} class="p-4 rounded-2xl border-2 text-left font-bold text-base transition ${btnStyle}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${s2.quizAnswered ? `
+            <div class="p-4 rounded-2xl ${s2.quizSelected === qData.correct ? 'bg-emerald-50 border-2 border-emerald-300' : 'bg-amber-50 border-2 border-amber-300'} mb-4 animate-pop">
+              <p class="font-black text-base mb-1 ${s2.quizSelected === qData.correct ? 'text-emerald-800' : 'text-amber-900'}">
+                ${s2.quizSelected === qData.correct ? '🎉 火眼金睛！完全正確！' : '💡 差一點點！看看解析：'}
+              </p>
+              <p class="text-sm text-slate-700 font-bold leading-relaxed">${qData.explain}</p>
+            </div>
+            <div class="text-right">
+              ${s2.quizSelected !== qData.correct ? `
+                <button onclick="retryS2Quiz()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-6 py-3 rounded-2xl shadow">
+                  🔄 再試一次這題
+                </button>
+              ` : `
+                <button onclick="nextS2Quiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-2xl shadow">
+                  ${s2.quizIdx === 0 ? '👉 挑戰下一題' : '⭐ 領取第二顆大星星！'}
+                </button>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerS2Quiz(idx) {
+      const s2 = gameState.s2;
+      const qData = stage2Quizzes[s2.quizIdx];
+      s2.quizSelected = idx;
+      s2.quizAnswered = true;
+      if (idx === qData.correct) {
+        playSound('correct');
+      } else {
+        playSound('wrong');
+      }
+      render();
+    }
+
+    function retryS2Quiz() {
+      playSound('click');
+      gameState.s2.quizAnswered = false;
+      gameState.s2.quizSelected = null;
+      render();
+    }
+
+    function nextS2Quiz() {
+      if (gameState.s2.quizIdx === 0) {
+        playSound('click');
+        gameState.s2.quizIdx = 1;
+        gameState.s2.quizAnswered = false;
+        gameState.s2.quizSelected = null;
+        render();
+      } else {
+        playSound('fanfare');
+        gameState.stars[1] = true;
+        gameState.unlocked[2] = true;
+        showToast('太厲害了！獲得第 2 顆大星星！最終魔王關已解鎖！', '⭐', 'bg-emerald-800 border-amber-400');
+        startStage(3);
+      }
+    }
+
+    // ------------------------------------------
+    // 第三關：終極防呆試煉 (魔王關 + 圈關鍵字前置確認)
+    // ------------------------------------------
+    function renderStage3() {
+      const s3 = gameState.s3;
+      const qData = stage3Quizzes[s3.qIdx];
+
+      return `
+        <div class="animate-pop space-y-6">
+          <!-- 關卡標題 -->
+          <div class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">👹</span>
+              <div>
+                <span class="text-xs font-black bg-white/20 px-2.5 py-0.5 rounded-full">第三關・打敗粗心大魔王</span>
+                <h2 class="text-xl sm:text-2xl font-black">終極防呆試煉（第 ${s3.qIdx + 1} / 3 題）</h2>
+              </div>
+            </div>
+            <div class="bg-white/15 px-4 py-2 rounded-2xl text-xs sm:text-sm font-black">
+              🛡️ 防呆任務：先圈關鍵字，再選答案！
+            </div>
+          </div>
+
+          <!-- 題目互動區 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-purple-300">
+            <div class="inline-block bg-purple-100 text-purple-800 font-black text-xs sm:text-sm px-3 py-1 rounded-full mb-4">
+              ${qData.title}
+            </div>
+
+            <!-- 前置動作提示 -->
+            ${!s3.keywordFound ? `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 mb-5 flex items-center gap-2.5 animate-pulse">
+                <span class="text-2xl">✍️</span>
+                <p class="text-sm sm:text-base font-black text-amber-900">
+                  第一步：請先用手指「點擊題目中的關鍵陷阱詞」把它圈起來，選項才會解鎖喔！
+                </p>
+              </div>
+            ` : `
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 mb-5 flex items-center gap-2">
+                <span class="text-xl">✅</span>
+                <p class="text-xs sm:text-sm font-black text-emerald-800">
+                  好習慣達成！你已經圈出「${qData.keyword}」了，現在請放心選出正確答案：
+                </p>
+              </div>
+            `}
+
+            <!-- 可點擊圈選的題幹 -->
+            <div class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 mb-6">
+              <span onclick="clickWrongWord()" class="cursor-pointer hover:bg-slate-200/60 rounded px-0.5 transition">${qData.prefix}</span>
+              <button onclick="circleKeyword()" class="${s3.keywordFound ? 'red-circle' : 'underline decoration-wavy decoration-amber-400 hover:bg-amber-100 px-1.5 py-0.5 rounded-lg cursor-pointer'} transition">
+                ${qData.keyword}
+              </button>
+              <span onclick="clickWrongWord()" class="cursor-pointer hover:bg-slate-200/60 rounded px-0.5 transition">${qData.suffix}</span>
+            </div>
+
+            <!-- 選項區（圈出關鍵字前鎖定） -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 relative">
+              ${qData.options.map((opt, idx) => {
+                if (!s3.keywordFound) {
+                  return `
+                    <button onclick="lockedOptionClick()" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-bold text-left flex items-center justify-between cursor-not-allowed">
+                      <span>${opt}</span>
+                      <span class="text-xs bg-slate-200 text-slate-500 px-2 py-1 rounded-lg">🔒 先圈關鍵字</span>
+                    </button>
+                  `;
+                }
+
+                let btnStyle = 'bg-purple-50/50 border-purple-200 hover:border-purple-500 hover:bg-purple-100 text-slate-800';
+                if (s3.answered) {
+                  if (idx === qData.correct) {
+                    btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-black';
+                  } else if (idx === s3.selected) {
+                    btnStyle = 'bg-rose-100 border-rose-500 text-rose-900';
+                  } else {
+                    btnStyle = 'bg-slate-50 border-slate-200 opacity-50';
+                  }
+                }
+                return `
+                  <button onclick="answerS3Quiz(${idx})" ${s3.answered ? 'disabled' : ''} class="p-4 rounded-2xl border-2 text-left font-bold text-base sm:text-lg transition ${btnStyle}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 作答反饋 -->
+            ${s3.answered ? `
+              <div class="mt-5 p-4 rounded-2xl ${s3.selected === qData.correct ? 'bg-emerald-50 border-2 border-emerald-300' : 'bg-amber-50 border-2 border-amber-300'} animate-pop">
+                <p class="font-black text-base mb-1 ${s3.selected === qData.correct ? 'text-emerald-800' : 'text-amber-900'}">
+                  ${s3.selected === qData.correct ? '💥 漂亮一擊！粗心大魔王被扣血了！' : '🛡️ 差一點點！別急，看看解析再試一次：'}
+                </p>
+                <p class="text-sm text-slate-700 font-bold leading-relaxed">${qData.explain}</p>
+              </div>
+              <div class="mt-4 text-right">
+                ${s3.selected !== qData.correct ? `
+                  <button onclick="retryS3Quiz()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-6 py-3 rounded-2xl shadow">
+                    🔄 再試一次這題
+                  </button>
+                ` : `
+                  <button onclick="nextS3Quiz()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black px-7 py-3.5 rounded-2xl shadow-lg">
+                    ${s3.qIdx < 2 ? '👉 繼續挑戰下一關' : '🏆 打敗魔王！領取結業證書'}
+                  </button>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function clickWrongWord() {
+      if (gameState.s3.keywordFound) return;
+      playSound('wrong');
+      showToast('不是這裡喔！找找看決定答案的「單位（幾個十/百）」或「不能」在哪裡？', '🔍');
+    }
+
+    function lockedOptionClick() {
+      playSound('wrong');
+      showToast('先在上方題目中點擊圈出「關鍵陷阱詞」，選項才會解鎖喔！', '✍️');
+    }
+
+    function circleKeyword() {
+      if (gameState.s3.keywordFound) return;
+      playSound('correct');
+      gameState.s3.keywordFound = true;
+      showToast('成功圈出關鍵字！選項已解鎖！', '⭕', 'bg-emerald-800 border-emerald-400');
+      render();
+    }
+
+    function answerS3Quiz(idx) {
+      const s3 = gameState.s3;
+      const qData = stage3Quizzes[s3.qIdx];
+      s3.selected = idx;
+      s3.answered = true;
+      if (idx === qData.correct) {
+        playSound('correct');
+      } else {
+        playSound('wrong');
+      }
+      render();
+    }
+
+    function retryS3Quiz() {
+      playSound('click');
+      gameState.s3.answered = false;
+      gameState.s3.selected = null;
+      render();
+    }
+
+    function nextS3Quiz() {
+      const s3 = gameState.s3;
+      if (s3.qIdx < 2) {
+        playSound('click');
+        s3.qIdx++;
+        s3.keywordFound = false;
+        s3.answered = false;
+        s3.selected = null;
+        render();
+      } else {
+        playSound('fanfare');
+        gameState.stars[2] = true;
+        gameState.screen = 'certificate';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ------------------------------------------
+    // 結業證書畫面
+    // ------------------------------------------
+    function renderCertificate() {
+      return `
+        <div class="animate-pop max-w-2xl mx-auto">
+          <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 text-center relative overflow-hidden">
+            <div class="text-5xl sm:text-6xl mb-3 animate-float">🏆</div>
+            <div class="inline-block bg-amber-100 text-amber-900 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2 border border-amber-300">
+              偵探學院最高榮譽認證
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-2">
+              數學防呆神探結業證書
+            </h2>
+            <p class="text-slate-600 font-bold text-sm sm:text-base mb-6">
+              恭喜你打敗粗心大魔王，成功收集全部 <span class="text-amber-600 font-black">3 顆大星星</span>！
+            </p>
+
+            <div class="flex justify-center gap-3 text-4xl sm:text-5xl mb-6">
+              <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- 兩大防呆口訣總結 -->
+            <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-300 text-left space-y-4 mb-8">
+              <h3 class="font-black text-amber-900 text-center text-base sm:text-lg">📜 隨身防呆兩大秘笈（考前必看！）</h3>
+              <div class="bg-white p-4 rounded-xl border border-amber-200 flex items-start gap-3">
+                <span class="text-2xl">🪙</span>
+                <div>
+                  <p class="font-black text-slate-800 text-sm sm:text-base">秘笈一：破解「單位陷阱」</p>
+                  <p class="text-xs sm:text-sm text-slate-600 font-bold mt-0.5">
+                    全部合起來算完之後，一定要看最後問的是「幾個十」（蓋掉 1 個 0）還是「幾個百」（蓋掉 2 個 0）！
+                  </p>
+                </div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-amber-200 flex items-start gap-3">
+                <span class="text-2xl">🧪</span>
+                <div>
+                  <p class="font-black text-slate-800 text-sm sm:text-base">秘笈二：破解「看反關鍵字陷阱」</p>
+                  <p class="text-xs sm:text-sm text-slate-600 font-bold mt-0.5">
+                    看到題目出現「<span class="text-rose-600 font-black">不能、不是、不可能</span>」時，馬上用紅筆把這兩個字大大的圈起來，才不會選成相反的答案！
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onclick="resetAllGame()" class="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black shadow-md transition">
+                🔄 全部重新玩一次
+              </button>
+              <button onclick="goHome()" class="px-6 py-3.5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black transition">
+                🗺️ 回到任務地圖
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetAllGame() {
+      playSound('click');
+      gameState.screen = 'home';
+      gameState.stars = [false, false, false];
+      gameState.unlocked = [true, false, false];
+      gameState.s1 = { step: 1, reasonSolved: false, machineStep: 0, quizIdx: 0, quizAnswered: false, quizSelected: null };
+      gameState.s2 = { step: 1, reasonSolved: false, pairKey: 'A', leftWater: 0, rightWater: 0, demoRunning: false, labAnswerSolved: false, quizIdx: 0, quizAnswered: false, quizSelected: null };
+      gameState.s3 = { qIdx: 0, keywordFound: false, answered: false, selected: null };
+      render();
+    }
+
+    // 啟動遊戲
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
