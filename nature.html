@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四上南一自然 期末考全新 100 題真題型互動卷（K輯）</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #1e5f74;
+    --primary-soft: #e0f2f7;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(30, 95, 116, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans GB", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 2px solid var(--primary);
+    padding: 10px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900;
+  }
+  .brand-title { font-weight: 900; font-size: 16.5px; color: var(--primary); }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn {
+    border: 1.5px solid transparent; border-radius: 10px; padding: 7px 13px;
+    font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px; transition: transform .1s, background .15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-bad { background: var(--bad); color: #fff; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px 96px; }
+  .paper-header {
+    background: var(--card); border: 2px solid var(--primary); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .paper-title-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1.5px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px;
+  }
+  .paper-title { margin: 0; font-size: clamp(19px, 3vw, 24px); font-weight: 900; color: var(--primary); }
+  .score-box {
+    border: 2px solid var(--bad); border-radius: 10px; padding: 4px 14px; text-align: center;
+    background: #fff5f5; min-width: 110px;
+  }
+  .score-box-label { font-size: 11.5px; color: var(--bad); font-weight: 800; }
+  .score-box-val { font-size: 22px; font-weight: 900; color: var(--bad); line-height: 1.1; }
+  .student-row {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 15px; font-weight: 700;
+  }
+  .student-row input {
+    border: none; border-bottom: 2px solid var(--primary); background: var(--primary-soft);
+    padding: 3px 8px; font-size: 15px; font-weight: 700; width: 110px; font-family: inherit;
+    border-radius: 4px 4px 0 0; color: var(--ink);
+  }
+  .student-row input.short { width: 58px; text-align: center; }
+  .progress-wrap { margin-top: 12px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--amber)); width: 0%; transition: width .25s; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    border: 1.5px solid #cbd5e1; background: #fff; color: var(--ink);
+    padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all .15s;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab.wrong-tab.active { background: var(--bad); border-color: var(--bad); }
+
+  .sec-banner {
+    background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 12px;
+    margin: 22px 0 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .sec-banner h2 { margin: 0; font-size: 17.5px; font-weight: 900; }
+  .sec-banner span { background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+
+  .q-card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 12px; scroll-margin-top: 90px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+  }
+  .q-card.state-ok { border-color: var(--ok); background: #f0fdf4; }
+  .q-card.state-bad { border-color: var(--bad); background: #fef2f2; }
+  .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .q-stem { font-size: 16.5px; font-weight: 700; flex: 1; color: #0f172a; }
+  .q-num {
+    display: inline-block; background: var(--primary-soft); color: var(--primary);
+    font-weight: 900; font-size: 13px; padding: 2px 8px; border-radius: 6px; margin-right: 6px;
+  }
+  .q-tag {
+    display: inline-block; background: #f1f5f9; color: #475569;
+    font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 6px;
+  }
+  .q-tag.trap { background: var(--amber-soft); color: #92400e; }
+
+  .tf-row { display: flex; gap: 12px; margin-top: 6px; }
+  .tf-btn {
+    padding: 8px 20px; border-radius: 10px; border: 2px solid #cbd5e1; background: #fff;
+    font-size: 17px; font-weight: 900; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tf-btn.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .tf-btn.correct { border-color: var(--ok); background: var(--ok); color: #fff; }
+  .tf-btn.wrong { border-color: var(--bad); background: var(--bad); color: #fff; }
+
+  .mc-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  @media (min-width: 680px) { .mc-grid { grid-template-columns: 1fr 1fr; } }
+  .mc-opt {
+    border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 10px 12px;
+    font-size: 15.5px; font-weight: 600; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; font-family: inherit; color: var(--ink);
+  }
+  .mc-opt.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+  .mc-opt.correct { border-color: var(--ok); background: var(--ok-soft); color: #14532d; font-weight: 800; }
+  .mc-opt.wrong { border-color: var(--bad); background: var(--bad-soft); color: #7f1d1d; }
+
+  .match-group {
+    background: var(--card); border: 1.5px solid var(--primary); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .match-bank {
+    background: var(--primary-soft); border: 1px solid #b8dce8; border-radius: 10px;
+    padding: 10px 14px; margin: 10px 0 12px; font-size: 14.5px; font-weight: 700; color: #134e5e;
+    display: flex; flex-wrap: wrap; gap: 10px 18px;
+  }
+  .match-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: #fff;
+    scroll-margin-top: 90px;
+  }
+  .match-row.state-ok { border-color: var(--ok); background: #f0fdf4; }
+  .match-row.state-bad { border-color: var(--bad); background: #fef2f2; }
+  .match-sel {
+    border: 1.5px solid var(--primary); border-radius: 8px; padding: 6px 10px;
+    font-size: 14.5px; font-weight: 700; min-width: 190px; font-family: inherit; background: #fff;
+  }
+
+  .fill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+  .fill-input {
+    border: 2px solid var(--primary); border-radius: 8px; padding: 7px 12px;
+    font-size: 16px; font-weight: 700; width: 220px; max-width: 100%; font-family: inherit;
+    background: #fff;
+  }
+  .hint-text { font-size: 13px; color: var(--amber); font-weight: 700; background: var(--amber-soft); padding: 2px 10px; border-radius: 999px; }
+
+  .svg-box {
+    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    padding: 10px; margin: 10px 0 12px; text-align: center;
+  }
+  .svg-box svg { width: 100%; max-width: 580px; height: auto; display: block; margin: 0 auto; }
+
+  .exp-box {
+    margin-top: 10px; padding: 9px 13px; border-radius: 8px; font-size: 14px;
+    border-left: 4px solid var(--ok); background: var(--ok-soft); color: #14532d;
+  }
+  .exp-box.bad { border-left-color: var(--bad); background: var(--bad-soft); color: #7f1d1d; }
+
+  .result-card {
+    background: linear-gradient(135deg, #e0f2f7 0%, #ffffff 55%, #fef3c7 100%);
+    border: 2px solid var(--primary); border-radius: var(--radius);
+    padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .result-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .result-score { font-size: 46px; font-weight: 900; color: var(--primary); line-height: 1; }
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+  .bar-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+  .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .3s; }
+
+  .bottom-dock {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(255,255,255,0.97); border-top: 2px solid var(--primary);
+    padding: 10px 16px; box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  }
+  .bottom-dock-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  .drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 100; display: none; justify-content: flex-end; }
+  .drawer-bg.open { display: flex; }
+  .drawer { width: min(410px, 94vw); height: 100%; background: #fff; padding: 18px; overflow-y: auto; }
+  .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 8px 0 14px; }
+  .nav-dot {
+    border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 5px 0;
+    text-align: center; font-size: 12px; font-weight: 800; cursor: pointer; background: #f8fafc;
+  }
+  .nav-dot.done { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .nav-dot.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .nav-dot.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 22px; max-width: 400px; width: 100%; text-align: center; }
+  .hidden { display: none !important; }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; font-size: 10.5pt; }
+    .topbar, .bottom-dock, .toolbar, .tabs, .no-print, .drawer-bg, .modal-bg, .hint-btn { display: none !important; }
+    .container { max-width: 100%; padding: 0; margin: 0; }
+    .paper-header, .q-card, .match-group { box-shadow: none !important; border: 1px solid #333 !important; break-inside: avoid; margin-bottom: 8px; padding: 9px 11px; }
+    .sec-banner { background: #eee !important; color: #000 !important; border: 1px solid #000; break-after: avoid; }
+    .sec-banner span { color: #000; }
+    body.print-blank .exp-box, body.print-blank .hint-text { display: none !important; }
+    body.print-blank .fill-input { border: none; border-bottom: 1.5px solid #000; border-radius: 0; }
+    body.print-blank .tf-btn.selected, body.print-blank .mc-opt.selected { background: #fff !important; color: #000 !important; border-color: #333 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">K輯</div>
+      <div>
+        <div class="brand-title">四上南一自然 期末考全新 100 題真題型互動卷（K輯）</div>
+        <div class="brand-sub">單元 3 光和能源 ‧ 單元 4 電路好好玩 ‧ 是非30＋選擇30＋配對20＋填空20</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-outline btn-sm" onclick="openDrawer()">🗺️ 題號總覽</button>
+      <button class="btn btn-outline btn-sm" id="btn-sound" onclick="toggleSound()">🔊 音效</button>
+      <button class="btn btn-outline btn-sm" onclick="printPaper(false)">🖨️ 空白卷</button>
+      <button class="btn btn-outline btn-sm" onclick="printPaper(true)">🖨️ 含詳解</button>
+      <button class="btn btn-outline btn-sm" onclick="openResetModal()">🔄 重置</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 考卷表頭 -->
+  <section class="paper-header">
+    <div class="paper-title-row">
+      <div>
+        <h1 class="paper-title">國民小學四年級自然科學 期末考真題型互動評量（K輯）</h1>
+        <div style="font-size:13px; color:var(--muted);">範圍：南一版四上 單元3（U3-1～U3-3）、單元4（U4-1～U4-3）｜全卷 100 題，每題 1 分，滿分 100 分</div>
+      </div>
+      <div class="score-box">
+        <div class="score-box-label">得分／滿分</div>
+        <div class="score-box-val" id="hdr-score">— / 100</div>
+      </div>
+    </div>
+    <div class="student-row">
+      <span>四年 <input type="text" id="stu-cls" class="short" placeholder="一" onchange="saveStu()"> 班</span>
+      <span>座號 <input type="text" id="stu-no" class="short" placeholder="01" onchange="saveStu()"> 號</span>
+      <span>姓名 <input type="text" id="stu-name" placeholder="請輸入姓名" onchange="saveStu()"></span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>作答進度：<span id="prog-text">0 / 100 題</span></span>
+        <span id="mode-label">目前模式：正式模擬考</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm" id="btn-mode-exam" onclick="setMode('exam')">🎯 正式模擬考模式</button>
+        <button class="btn btn-sm" id="btn-mode-practice" onclick="setMode('practice')">💡 即時練習模式</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-amber btn-sm" onclick="toggleAllHints()">🔍 <span id="hint-toggle-lbl">顯示</span>填空提示</button>
+        <button class="btn btn-ok btn-sm" onclick="openSubmitModal()">✅ 交卷並批改</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 成績單 -->
+  <section id="result-card" class="result-card hidden">
+    <div class="result-top">
+      <div>
+        <div style="font-weight:900; color:var(--primary); font-size:15px;">🎉 批改完成！總成績</div>
+        <div class="result-score" id="res-total">0 分</div>
+        <div id="res-comment" style="font-weight:800; color:#334155; margin-top:4px;"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-bad btn-sm" onclick="retryWrongOnly()">📕 只重做錯題 (<span id="res-wrong-cnt">0</span>)</button>
+        <button class="btn btn-primary btn-sm" onclick="setTab('wrong')">檢視錯題本</button>
+        <button class="btn btn-outline btn-sm" onclick="openResetModal()">重做全卷</button>
+      </div>
+    </div>
+    <div style="font-size:13.5px; font-weight:900; color:var(--primary); margin-bottom:4px;">📊 四大題型得分分布</div>
+    <div class="dash-grid" id="res-type-bars"></div>
+    <div style="font-size:13.5px; font-weight:900; color:var(--primary); margin:14px 0 4px;">🧭 六大小節掌握度</div>
+    <div class="dash-grid" id="res-unit-bars"></div>
+  </section>
+
+  <!-- 題型分頁 -->
+  <nav class="tabs" id="tabs-bar">
+    <button class="tab active" data-tab="all" onclick="setTab('all')">全部試題 (100)</button>
+    <button class="tab" data-tab="tf" onclick="setTab('tf')">一、是非題 (30)</button>
+    <button class="tab" data-tab="mc" onclick="setTab('mc')">二、選擇題 (30)</button>
+    <button class="tab" data-tab="match" onclick="setTab('match')">三、配對題 (20)</button>
+    <button class="tab" data-tab="fill" onclick="setTab('fill')">四、填空題 (20)</button>
+    <button class="tab wrong-tab" data-tab="wrong" onclick="setTab('wrong')">錯題本複習 (<span id="tab-wrong-cnt">0</span>)</button>
+  </nav>
+
+  <!-- 題目容器 -->
+  <div id="quiz-body"></div>
+</main>
+
+<!-- 底部固定列 -->
+<div class="bottom-dock">
+  <div class="bottom-dock-inner">
+    <div style="font-weight:800; font-size:14.5px; color:var(--primary);">已作答：<span id="dock-done">0</span> / 100 題</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline btn-sm" onclick="openDrawer()">🗺️ 1–100 題號</button>
+      <button class="btn btn-ok" onclick="openSubmitModal()">✅ 交卷並批改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 題號總覽抽屜 -->
+<div class="drawer-bg" id="drawer" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--primary);">🗺️ 題號總覽（1～100 題）</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeDrawer()">✕</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">灰：未作答　藍：已作答　綠：答對　紅：答錯</div>
+    <div id="drawer-content"></div>
+  </div>
+</div>
+
+<!-- 確認視窗 -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="modal-title" style="margin:0 0 8px; color:var(--primary);"></h3>
+    <p id="modal-desc" style="font-size:14px; color:var(--muted); margin:0 0 16px;"></p>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modal-ok">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 6 款高清向量 SVG 科學圖解 ====================
+const SVGS = {
+  cards_hole: () => `<svg viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="175" rx="10" fill="#f8fafc"/>
+    <text x="140" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#15803d">甲：三張打孔紙板對齊</text>
+    <rect x="20" y="70" width="28" height="18" rx="4" fill="#d97706"/>
+    <polygon points="48,73 56,67 56,91 48,85" fill="#f59e0b"/>
+    <line x1="56" y1="79" x2="245" y2="79" stroke="#facc15" stroke-width="6"/>
+    <rect x="95" y="38" width="8" height="82" fill="#64748b"/><rect x="94" y="72" width="10" height="14" fill="#f8fafc"/>
+    <rect x="145" y="38" width="8" height="82" fill="#64748b"/><rect x="144" y="72" width="10" height="14" fill="#f8fafc"/>
+    <rect x="195" y="38" width="8" height="82" fill="#64748b"/><rect x="194" y="72" width="10" height="14" fill="#f8fafc"/>
+    <rect x="242" y="34" width="12" height="90" fill="#1e293b"/>
+    <circle cx="242" cy="79" r="7" fill="#fef08a"/>
+    <text x="140" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">光線直線穿過，紙屏出現亮點</text>
+    <line x1="280" y1="15" x2="280" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="420" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">乙：中間紙板向右錯開</text>
+    <rect x="300" y="70" width="28" height="18" rx="4" fill="#d97706"/>
+    <polygon points="328,73 336,67 336,91 328,85" fill="#f59e0b"/>
+    <line x1="336" y1="79" x2="425" y2="79" stroke="#facc15" stroke-width="6"/>
+    <rect x="375" y="38" width="8" height="82" fill="#64748b"/><rect x="374" y="72" width="10" height="14" fill="#f8fafc"/>
+    <rect x="425" y="38" width="8" height="82" fill="#64748b"/><rect x="424" y="96" width="10" height="14" fill="#f8fafc"/>
+    <rect x="475" y="38" width="8" height="82" fill="#64748b"/><rect x="474" y="72" width="10" height="14" fill="#f8fafc"/>
+    <rect x="522" y="34" width="12" height="90" fill="#1e293b"/>
+    <text x="420" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">光線被擋住，紙屏沒有亮點</text>
+  </svg>`,
+
+  mirror_pool: () => `<svg viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="175" rx="10" fill="#f8fafc"/>
+    <text x="135" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#1e5f74">轉角凸面鏡（反射）</text>
+    <path d="M185,48 Q225,85 185,122" fill="none" stroke="#0284c7" stroke-width="6"/>
+    <line x1="60" y1="125" x2="202" y2="85" stroke="#ea580c" stroke-width="3" stroke-dasharray="5 3"/>
+    <line x1="202" y1="85" x2="80" y2="50" stroke="#ea580c" stroke-width="3"/>
+    <text x="135" y="150" text-anchor="middle" font-size="12" font-weight="700">視野變寬廣，看見彎道來車</text>
+    <line x1="280" y1="15" x2="280" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="420" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#1e5f74">游泳池折射示意圖</text>
+    <rect x="305" y="82" width="225" height="58" fill="#bae6fd" opacity="0.75"/>
+    <line x1="305" y1="82" x2="530" y2="82" stroke="#0284c7" stroke-width="3"/>
+    <rect x="445" y="130" width="40" height="10" fill="#334155"/>
+    <text x="465" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">實際池底瓷磚</text>
+    <rect x="445" y="102" width="40" height="10" fill="#94a3b8" stroke="#475569" stroke-dasharray="3 2"/>
+    <text x="405" y="100" text-anchor="end" font-size="11" font-weight="800" fill="#b91c1c">看起來較淺</text>
+    <polyline points="465,130 415,82 350,42" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+    <circle cx="342" cy="38" r="8" fill="#fde68a" stroke="#1e293b" stroke-width="2"/>
+  </svg>`,
+
+  bulb_anatomy: () => `<svg viewBox="0 0 460 185" xmlns="http://www.w3.org/2000/svg">
+    <rect width="460" height="185" rx="10" fill="#f8fafc"/>
+    <circle cx="220" cy="68" r="46" fill="#fef9c3" stroke="#334155" stroke-width="3"/>
+    <polyline points="205,105 205,70 215,58 225,70 235,58 235,105" fill="none" stroke="#ea580c" stroke-width="3.5"/>
+    <rect x="192" y="106" width="56" height="40" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+    <line x1="192" y1="118" x2="248" y2="118" stroke="#475569" stroke-width="2"/>
+    <line x1="192" y1="130" x2="248" y2="130" stroke="#475569" stroke-width="2"/>
+    <rect x="200" y="146" width="40" height="10" fill="#1e293b"/>
+    <circle cx="220" cy="162" r="8" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+    <line x1="266" y1="50" x2="310" y2="42" stroke="#1e5f74" stroke-width="2"/>
+    <text x="316" y="47" font-size="13.5" font-weight="900" fill="#1e5f74">甲：玻璃罩</text>
+    <line x1="195" y1="68" x2="145" y2="62" stroke="#ea580c" stroke-width="2"/>
+    <text x="65" y="67" font-size="13.5" font-weight="900" fill="#ea580c">乙：燈絲</text>
+    <line x1="248" y1="126" x2="310" y2="122" stroke="#334155" stroke-width="2"/>
+    <text x="316" y="127" font-size="13.5" font-weight="900" fill="#334155">丙：金屬螺紋</text>
+    <line x1="228" y1="162" x2="310" y2="162" stroke="#b91c1c" stroke-width="2"/>
+    <text x="316" y="167" font-size="13.5" font-weight="900" fill="#b91c1c">丁：底部連接點</text>
+  </svg>`,
+
+  batt_sp: () => `<svg viewBox="0 0 560 155" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="155" rx="10" fill="#f8fafc"/>
+    <rect x="16" y="14" width="256" height="126" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="144" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#1e5f74">甲：電池串聯（正接負）</text>
+    <rect x="46" y="62" width="84" height="30" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+    <rect x="130" y="70" width="7" height="14" fill="#b45309"/>
+    <text x="115" y="82" font-size="14" font-weight="900" fill="#b91c1c">+</text>
+    <rect x="142" y="62" width="84" height="30" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+    <rect x="226" y="70" width="7" height="14" fill="#b45309"/>
+    <text x="211" y="82" font-size="14" font-weight="900" fill="#b91c1c">+</text>
+    <text x="144" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">燈泡較亮，但電力用較快</text>
+
+    <rect x="288" y="14" width="256" height="126" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="416" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">乙：電池並聯（正接正、負接負）</text>
+    <rect x="374" y="48" width="86" height="24" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+    <rect x="460" y="54" width="7" height="12" fill="#b45309"/>
+    <rect x="374" y="84" width="86" height="24" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+    <rect x="460" y="90" width="7" height="12" fill="#b45309"/>
+    <polyline points="374,60 350,60 350,96 374,96" fill="none" stroke="#1e293b" stroke-width="3"/>
+    <polyline points="467,60 488,60 488,96 467,96" fill="none" stroke="#b91c1c" stroke-width="3"/>
+    <text x="416" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">亮度不變，但可以用比較久</text>
+  </svg>`,
+
+  bulb_sp_sw: () => `<svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="190" rx="10" fill="#f8fafc"/>
+    <rect x="16" y="12" width="254" height="166" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="143" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#1e5f74">燈泡串聯（一條路）</text>
+    <rect x="52" y="56" width="182" height="92" rx="10" fill="none" stroke="#334155" stroke-width="3"/>
+    <circle cx="108" cy="56" r="16" fill="#fef08a" stroke="#334155" stroke-width="2"/><text x="108" y="61" text-anchor="middle" font-size="11.5" font-weight="900">L1</text>
+    <circle cx="178" cy="56" r="16" fill="#fef08a" stroke="#334155" stroke-width="2"/><text x="178" y="61" text-anchor="middle" font-size="11.5" font-weight="900">L2</text>
+    <rect x="115" y="136" width="56" height="22" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+
+    <rect x="288" y="12" width="256" height="166" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="416" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">燈泡並聯（含開關 S1/S2）</text>
+    <rect x="330" y="52" width="176" height="104" rx="10" fill="none" stroke="#15803d" stroke-width="3"/>
+    <line x1="330" y1="98" x2="506" y2="98" stroke="#15803d" stroke-width="3"/>
+    <circle cx="418" cy="52" r="15" fill="#fef08a" stroke="#334155" stroke-width="2"/><text x="418" y="57" text-anchor="middle" font-size="11.5" font-weight="900">L1</text>
+    <circle cx="418" cy="98" r="15" fill="#fef08a" stroke="#334155" stroke-width="2"/><text x="418" y="103" text-anchor="middle" font-size="11.5" font-weight="900">L2</text>
+    <rect x="454" y="42" width="30" height="18" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="469" y="55" text-anchor="middle" font-size="11" font-weight="900">S2</text>
+    <rect x="342" y="146" width="30" height="18" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/><text x="357" y="159" text-anchor="middle" font-size="11" font-weight="900">S1</text>
+    <rect x="405" y="146" width="56" height="22" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+  </svg>`,
+
+  home_safety: () => `<svg viewBox="0 0 540 155" xmlns="http://www.w3.org/2000/svg">
+    <rect width="540" height="155" rx="10" fill="#fef2f2"/>
+    <rect x="28" y="34" width="142" height="90" rx="10" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/>
+    <text x="99" y="64" text-anchor="middle" font-size="22">💧✋</text>
+    <text x="99" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">濕手摸插座</text>
+    <text x="99" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">容易觸電危險</text>
+
+    <rect x="199" y="34" width="142" height="90" rx="10" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/>
+    <text x="270" y="64" text-anchor="middle" font-size="22">🔌🔥</text>
+    <text x="270" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">高功率插滿</text>
+    <text x="270" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">過載發燙跳電</text>
+
+    <rect x="370" y="34" width="142" height="90" rx="10" fill="#fff" stroke="#15803d" stroke-width="2.5"/>
+    <text x="441" y="64" text-anchor="middle" font-size="22">👍✅</text>
+    <text x="441" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="#15803d">手握插頭本體</text>
+    <text x="441" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">不拉扯電線安全拔</text>
+  </svg>`
+};
+
+// ==================== 全新 100 題題庫（K輯） ====================
+// 1～30 是非題 (U3: 15, U4: 15)
+const TF_QS = [
+  // U3-1 (1-5)
+  {id:1, u:"U3-1", q:"把手電筒對準三張孔洞排成一直線的紙板，光線會直線穿過三個孔，在後方的紙屏上形成亮點。", a:true, e:"光在均勻空氣中沿直線前進，孔洞對齊時光線能直直穿過。"},
+  {id:2, u:"U3-1", q:"在舞台上看到聚光燈穿過煙霧形成一道筆直的光束，這是因為光線會像波浪一樣轉彎前進。", a:false, trap:true, e:"舞台光束筆直前進，正是證明光會沿直線行進。"},
+  {id:3, u:"U3-1", q:"馬路轉角處安裝的凸面鏡，可以將光線反射並擴大視野，讓駕駛看見彎道另一側的來車。", a:true, e:"凸面安全鏡利用光的反射原理來拓寬視角。"},
+  {id:4, u:"U3-1", q:"在游泳池邊往下看，池底的瓷磚看起來比實際深度還淺，這是光的反射造成的錯覺。", a:false, trap:true, e:"池底看起來較淺是因為光線從水中斜射進空氣時發生「折射」。"},
+  {id:5, u:"U3-1", q:"清晨起霧時打開汽車車燈，可以看到清楚的筆直光柱，這代表光線會沿直線行進。", a:true, e:"光線照亮霧中微小水滴，顯示出光的直線路徑。"},
+  // U3-2 (6-10)
+  {id:6, u:"U3-2", q:"騎腳踏車時踩踏板帶動車輪發電花鼓讓車燈發亮，能量轉換是「動能→電能→光能」。", a:true, e:"踩踏的動能經花鼓轉為電能，再讓車燈發出光能。"},
+  {id:7, u:"U3-2", q:"電烤箱通電後，裡面的電熱管發紅發燙烤熟吐司，主要是把電能轉換成「熱能和光能」。", a:true, e:"電熱管既發熱（熱能）也發出紅光（光能）。"},
+  {id:8, u:"U3-2", q:"水力發電廠利用高處流下的水推動渦輪轉動，是把水的「動能」轉換成「電能」。", a:true, e:"流水動能推動渦輪與發電機產生電力。"},
+  {id:9, u:"U3-2", q:"汽車引擎燃燒汽油讓車子前進，是把汽油裡的「光能」轉換成動能。", a:false, trap:true, e:"汽油儲存的是「化學能」，燃燒後轉成熱能與動能。"},
+  {id:10, u:"U3-2", q:"我們拍手發出響亮的掌聲，是將雙手揮動的「動能」轉換成「聲能」。", a:true, e:"手掌碰撞振動空氣，將動能轉換成聲音的能量。"},
+  // U3-3 (11-15)
+  {id:11, u:"U3-3", q:"長期不使用的電視機或音響，直接拔掉插頭可以省下看不見的待機電力。", a:true, e:"待機紅燈雖然暗，仍會持續消耗電能。"},
+  {id:12, u:"U3-3", q:"夏天開冷氣時把溫度調到 18°C，同時不開電風扇，這樣最省電又健康。", a:false, trap:true, e:"建議冷氣設定 26～28°C 並搭配電風扇加速空氣循環。"},
+  {id:13, u:"U3-3", q:"選購電冰箱或冷氣時，貼有「1 級」能源效率分級的產品比「5 級」更省電。", a:true, e:"能效分級數字越小代表越省電，1 級效率最佳。"},
+  {id:14, u:"U3-3", q:"用 LED 燈泡取代傳統鎢絲燈泡，可以在發出相同亮度的情況下減少用電量。", a:true, e:"LED 發光效率高、產生的廢熱少，比傳統燈泡省電許多。"},
+  {id:15, u:"U3-3", q:"多搭乘捷運或公車、少自己一人開車，可以減少化石燃料消耗與二氧化碳排放。", a:true, e:"大眾運輸工具人均碳排放量遠低於私人汽車。"},
+  // U4-1 (16-20)
+  {id:16, u:"U4-1", q:"觀察常見的圓筒形乾電池，凸起有金屬帽的那一端叫做「負極」。", a:false, trap:true, e:"凸起的金屬帽是「正極（+）」，平坦金屬底才是「負極（−）」。"},
+  {id:17, u:"U4-1", q:"電線外皮使用塑膠材質包覆，主要是因為塑膠是良好的「絕緣體」，可以保護我們不觸電。", a:true, e:"內芯銅線負責導電，外皮塑膠負責絕緣保護。"},
+  {id:18, u:"U4-1", q:"把不鏽鋼湯匙接在簡易導電測試器中，小燈泡不會發亮。", a:false, trap:true, e:"不鏽鋼是金屬，屬於導電體，可以讓燈泡發亮。"},
+  {id:19, u:"U4-1", q:"乾毛巾、橡皮擦、塑膠尺和玻璃杯在乾燥情況下，都屬於不容易導電的絕緣體。", a:true, e:"這些常見非金屬材料在乾燥時都不導電。"},
+  {id:20, u:"U4-1", q:"如果電池直接用一條電線把正極和負極連在一起而不接任何電器，稱為「短路」，容易讓電池發燙。", a:true, e:"短路時電流過大沒有經過負載，會讓電池與電線迅速發燙。"},
+  // U4-2 (21-25)
+  {id:21, u:"U4-2", q:"將兩顆電池「串聯」（正極接負極）接在一顆燈泡上，燈泡會比單顆電池時更亮。", a:true, e:"電池串聯推力相加，燈泡亮度增加，但電池較快沒電。"},
+  {id:22, u:"U4-2", q:"將兩顆燈泡「串聯」接在電池上，只要拔掉其中一顆燈泡，另一顆燈泡依然會繼續發亮。", a:false, trap:true, e:"燈泡串聯只有一條通路，拔掉一顆形成斷路，全部會熄滅。"},
+  {id:23, u:"U4-2", q:"把兩顆電池「並聯」（正接正、負接負）使用，燈泡亮度跟單顆差不多，但可以亮比較久。", a:true, e:"電池並聯電壓不變、容量分攤，使用時間變長。"},
+  {id:24, u:"U4-2", q:"聖誕樹上的整串小彩燈如果採用「並聯」設計，壞掉一顆時其他彩燈還能正常發亮。", a:true, e:"並聯各條支路互不影響，維修也方便。"},
+  {id:25, u:"U4-2", q:"把小馬達接上電池轉動，如果將電池正負極對調，小馬達的轉動方向會反過來。", a:true, e:"電流方向改變會讓小馬達反轉，扇葉吹風方向也跟著改變。"},
+  // U4-3 (26-30)
+  {id:26, u:"U4-3", q:"家裡牆壁插座供應的 110V 交流電，跟我們玩玩具裝的 1.5V 乾電池是一樣安全的。", a:false, trap:true, e:"家用插座電壓高，不當觸碰會造成嚴重觸電甚至危及生命！"},
+  {id:27, u:"U4-3", q:"拔掉吹風機插頭時，應該握住插頭本體拔出，不要用力拉扯後面的電線。", a:true, e:"拉扯電線容易讓內部銅線斷裂或外皮破損引發短路。"},
+  {id:28, u:"U4-3", q:"用金屬叉子或鋁箔紙包著的食物可以直接放進微波爐裡加熱，既快速又安全。", a:false, trap:true, e:"微波爐不可放入金屬餐具，容易產生火花引發火災。"},
+  {id:29, u:"U4-3", q:"冬天使用電暖器時，為了讓房間趕快變暖，可以把電暖器緊貼著窗簾或棉被旁邊放。", a:false, trap:true, e:"高溫電暖器靠近易燃的窗簾棉被極易引發火災。"},
+  {id:30, u:"U4-3", q:"高樓屋頂裝設避雷針，可以把雷電安全引導到地面，保護建築物與人的安全。", a:true, e:"避雷針利用金屬導電將閃電電流導入大地。"}
+];
+
+// 31～60 選擇題 (U3: 15, U4: 15)
+const MC_QS = [
+  // U3-1 (31-35)
+  {id:31, u:"U3-1", q:"觀察下圖，乙組把中間紙板向右錯開後，後方紙屏沒有出現亮點，這證明了什麼？", opts:["光線會轉彎","光線沿直線前進","光線會被紙板吸收消失","手電筒沒電了"], a:1, svg:()=>SVGS.cards_hole(), e:"中間紙板孔洞沒對齊就擋住光線，證明光沿直線行進。"},
+  {id:32, u:"U3-1", q:"夕陽西下時（太陽在西方），操場上籃球架的影子會朝哪一個方向拉長？", opts:["東方","西方","南方","正上方"], a:0, e:"影子永遠在背對太陽的方向，太陽在西方，影子就朝東方。"},
+  {id:33, u:"U3-1", q:"在影劇院看皮影戲時，操偶師想讓布幕上的紙偶影子「變得更大」，應該怎麼移動紙偶？", opts:["往布幕貼近","往光源（燈）靠近","把紙偶塗黑","把燈關掉"], a:1, e:"物體越靠近光源，遮擋光線的角度越大，影子越大。"},
+  {id:34, u:"U3-1", q:"用透明紅色玻璃紙蓋在手電筒前面照向白牆，白牆上會出現什麼顏色的光斑？", opts:["藍色","綠色","紅色","黑色"], a:2, e:"紅色玻璃紙主要讓紅光穿透，所以白牆上看到紅光。"},
+  {id:35, u:"U3-1", q:"如圖，漁夫在岸邊看到水中的魚，如果想用魚叉插到魚，應該瞄準看到的魚的哪個位置？", opts:["正上方","正下方（較深處）","左邊一點","直接瞄準看到的位置"], a:1, svg:()=>SVGS.mirror_pool(), e:"光線折射讓魚看起來較淺，實際位置比看到的更深（下方）。"},
+  // U3-2 (36-40)
+  {id:36, u:"U3-2", q:"家裡的吹風機按下開關吹出熱風，主要是把電能轉換成哪兩種能量？", opts:["熱能和動能","光能和聲能","化學能和光能","風能和化學能"], a:0, e:"電熱絲產生熱能，馬達帶動風扇產生動能。"},
+  {id:37, u:"U3-2", q:"太陽能熱水器裝在屋頂上曬太陽就能燒熱水，這是利用哪種能量轉換？", opts:["光能→熱能","風能→電能","動能→熱能","化學能→光能"], a:0, e:"太陽能熱水器吸收太陽輻射的光能轉化為水箱的熱能。"},
+  {id:38, u:"U3-2", q:"電動滑板車在充電時，是把插座的電能轉換成什麼能量儲存在電池裡？", opts:["聲能","化學能","風能","光能"], a:1, e:"電池充電時將電能轉化為化學能儲存起來。"},
+  {id:39, u:"U3-2", q:"敲擊實驗室的音叉後，把音叉輕碰水面會濺起水花，聲音產生主要是什麼能量？", opts:["化學能","光能","振動的聲能","熱能"], a:2, e:"音叉振動發出聲能，能量也推動水花濺起。"},
+  {id:40, u:"U3-2", q:"下列哪一種電器或物品，主要是把「化學能」轉換成「電能」？", opts:["烤麵包機","電風扇","乾電池","太陽能計算機"], a:2, e:"乾電池透過內部化學反應產生電能。"},
+  // U3-3 (41-45)
+  {id:41, u:"U3-3", q:"關於冰箱的使用方式，下列哪一種做法最「不省電」？", opts:["食物放約八分滿","減少開關冰箱門的次數","熱湯直接放進冰箱冰","選擇 1 級能效冰箱"], a:2, e:"熱食直接冰會讓冰箱內部溫度飆升，壓縮機更耗電。"},
+  {id:42, u:"U3-3", q:"去買飲料或買菜時，哪一種習慣最能實踐「減碳環保」？", opts:["每次都要新的塑膠袋","自備環保杯與購物袋","拿一堆免洗餐具","把飲料倒掉"], a:1, e:"重複使用環保杯與購物袋可減少一次性垃圾與製造成本。"},
+  {id:43, u:"U3-3", q:"綠建築在設計教室時，通常會開大面積的窗戶，最主要的節能目的是什麼？", opts:["讓雨水飄進來","善用自然採光與通風，減少開燈與冷氣","讓牆壁變薄","增加電費"], a:1, e:"自然採光與通風可有效降低白天照明與空調用電。"},
+  {id:44, u:"U3-3", q:"為什麼多在學校和社區種植樹木能幫助減緩地球暖化？", opts:["樹木會排放更多二氧化碳","樹木能吸收二氧化碳進行光合作用（固碳）","樹木會發電","樹木不需要陽光"], a:1, e:"植物行光合作用能吸收並固定大氣中的二氧化碳。"},
+  {id:45, u:"U3-3", q:"下列哪一種通勤上學的方式，每人平均產生的碳排放量最少？", opts:["爸爸單獨開車接送","步行或騎腳踏車","搭計程車","騎燃油機車"], a:1, e:"步行與騎腳踏車不燃燒化石燃料，零碳排放。"},
+  // U4-1 (46-50)
+  {id:46, u:"U4-1", q:"觀察下圖的小燈泡解剖圖，通電後真正會發光發熱的是哪一個部位？", opts:["甲：玻璃罩","乙：燈絲","丙：金屬螺紋","丁：底部連接點"], a:1, svg:()=>SVGS.bulb_anatomy(), e:"電流通過細細的燈絲產生高熱進而發光。"},
+  {id:47, u:"U4-1", q:"承上題，連接電線讓燈泡發亮時，兩條電線必須分別接觸圖中的哪兩個部位？", opts:["甲和乙","甲和丙","丙和丁","全部只接丙"], a:2, e:"電流需從金屬螺紋（丙）進入、經過燈絲再從底部連接點（丁）流出（或相反）才能形成通路。"},
+  {id:48, u:"U4-1", q:"下列哪一個物品夾進簡易導電測試台時，可以讓小燈泡「發亮」？", opts:["木頭筷子","乾燥棉線","銅線","橡皮擦"], a:2, e:"銅線是金屬導電體，能形成通路。"},
+  {id:49, u:"U4-1", q:"雷射筆光束穿過澄清的糖水或果凍時，依然可以看到直直的光線，這代表什麼？", opts:["光會沿直線穿過透明物質","糖水會發電","果凍是不透明的","雷射光沒有能量"], a:0, e:"在均勻透明介質（果凍或澄清糖水）中光仍沿直線行進。"},
+  {id:50, u:"U4-1", q:"在電路中，如果開關打開讓電線沒有接通，這種狀態稱為什麼？", opts:["通路","斷路","短路","串聯"], a:1, e:"電路中斷、電流無法流過稱為斷路。"},
+  // U4-2 (51-55)
+  {id:51, u:"U4-2", q:"觀察下圖的兩種電池接法，如果想讓手電筒的電池「用得比較久」，應該選哪一種？", opts:["甲：電池串聯","乙：電池並聯","兩種一樣久","兩種都不會亮"], a:1, svg:()=>SVGS.batt_sp(), e:"電池並聯（乙）由兩顆電池分攤供電，亮度不變但使用時間較長。"},
+  {id:52, u:"U4-2", q:"承上圖，哪一種接法會讓小燈泡「明顯比較亮」？", opts:["甲：電池串聯","乙：電池並聯","一樣亮","都不亮"], a:0, e:"電池串聯（甲）正接負電壓相加，燈泡較亮。"},
+  {id:53, u:"U4-2", q:"如圖的燈泡並聯電路，哪一個開關打開（斷開）後，L1 和 L2「兩顆都會熄滅」？", opts:["只打開 S2","只打開 S1（主線路）","兩個都關上","S1 和 S2 都不能控制"], a:1, svg:()=>SVGS.bulb_sp_sw(), e:"S1 裝在總主線路上，一旦斷開全部支路都沒電。"},
+  {id:54, u:"U4-2", q:"承上圖，如果 S1 維持接通，只把支路上的開關「S2」打開（斷開），結果會怎樣？", opts:["L1 熄滅、L2 亮","L1 亮、L2 熄滅","L1 和 L2 都熄滅","L1 和 L2 都亮"], a:0, e:"S2 位於 L1 的支路上，只會控制 L1，L2 支路獨立照常發亮。"},
+  {id:55, u:"U4-2", q:"用電池接小馬達與紙風扇時，如果不小心把扇葉裝反了，但電池接法不變，會發生什麼事？", opts:["馬達會停止不動","吹風的方向會相反","電池會立刻爆炸","風扇會發光"], a:1, e:"扇葉傾斜方向相反，即使轉向一樣，推風方向也會反過來。"},
+  // U4-3 (56-60)
+  {id:56, u:"U4-3", q:"觀察下圖家庭安全用電示意，哪一種做法才是「正確安全」的？", opts:["濕手摸插座","高功率電器插滿延長線","手乾燥握住插頭本體拔出","用鐵絲插插座孔"], a:2, svg:()=>SVGS.home_safety(), e:"乾燥雙手握住絕緣的插頭本體拔出最安全。"},
+  {id:57, u:"U4-3", q:"如果家裡同時打開吹風機、烤箱和電磁爐導致「跳電」，通常是哪一個安全裝置在保護我們？", opts:["無熔絲開關（或保險絲）","遙控器","電視天線","冷氣濾網"], a:0, e:"電流過載時無熔絲開關會自動跳脫斷電，預防電線走火。"},
+  {id:58, u:"U4-3", q:"颱風天預測可能會停電，事先準備下列哪一組照明用品最安全又實用？", opts:["打火機和紙箱","手電筒和備用電池","鐵絲和插座","酒精和衛生紙"], a:1, e:"停電時應優先使用手電筒，避免明火引發火災。"},
+  {id:59, u:"U4-3", q:"戶外遇到大雷雨閃電時，下列哪一個躲避地點最「危險」？", opts:["關好窗戶的鋼筋水泥教室","躲在空曠草地上的高大大樹下","待在車門窗緊閉的汽車內","百貨公司室內"], a:1, e:"孤立的高大樹木容易吸引雷擊，千萬不要躲在樹下。"},
+  {id:60, u:"U4-3", q:"發現有人觸電倒地時，第一時間絕對「不能」怎麼做？", opts:["立刻大聲呼叫大人幫忙","在安全下先切斷總電源","直接伸手去拉觸電的人","撥打 119"], a:2, e:"直接徒手拉人會讓自己也跟著觸電！應先斷電或用乾燥絕緣物撥開。"}
+];
+
+// 61～80 配對題（4 組 × 5 題 ＝ 20 題）
+const MATCH_GROUPS = [
+  {
+    title: "第一組（第 61～65 題）：生活中的「光現象」配對",
+    bank: ["A. 光的直線前進", "B. 光的反射", "C. 光的折射", "D. 光的色散", "E. 遮擋或吸收"],
+    items: [
+      {id:61, u:"U3-1", q:"陽光穿過樹葉縫隙在地上形成小光點", a:"A", e:"陽光沿直線穿過細小縫隙形成亮點。"},
+      {id:62, u:"U3-1", q:"百貨公司夜晚玻璃櫥窗照出人的倒影", a:"B", e:"玻璃表面會反射光線形成倒影。"},
+      {id:63, u:"U3-1", q:"插在水杯裡的筷子看起來像折斷一樣", a:"C", e:"光線在水與空氣交界處發生折射偏折。"},
+      {id:64, u:"U3-1", q:"陽光穿過三稜鏡或水滴出現七彩光帶", a:"D", e:"白光經過折射分散成不同色光，稱為色散。"},
+      {id:65, u:"U3-1", q:"物體擋住光線後方產生黑黑的影子", a:"E", e:"不透明物體遮擋光線形成陰影。"}
+    ]
+  },
+  {
+    title: "第二組（第 66～70 題）：常見電器與物品的「主要能量轉換」配對",
+    bank: ["A. 電能 → 動能", "B. 電能 → 熱能與光能", "C. 光能 → 電能", "D. 化學能 → 電能", "E. 動能 → 電能"],
+    items: [
+      {id:66, u:"U3-2", q:"客廳插電運轉的電風扇", a:"A", e:"電能驅動馬達讓扇葉轉動（動能）。"},
+      {id:67, u:"U3-2", q:"烤麵包機裡發紅發燙的電熱管", a:"B", e:"電流通過電熱管發出熱與紅光。"},
+      {id:68, u:"U3-2", q:"白天靠太陽充電的太陽能路燈面板", a:"C", e:"太陽能板將光能直接轉換為電能。"},
+      {id:69, u:"U3-2", q:"手電筒裡正在供電的乾電池", a:"D", e:"電池內部化學反應釋放出電能。"},
+      {id:70, u:"U3-2", q:"腳踏車車輪上的發電花鼓（踩踏時）", a:"E", e:"踩踏轉動的動能被轉成電能點亮車燈。"}
+    ]
+  },
+  {
+    title: "第三組（第 71～75 題）：常見物品的「導電性與電路功能」配對",
+    bank: ["A. 導電體", "B. 絕緣體", "C. 電源", "D. 用電器", "E. 控制開關"],
+    items: [
+      {id:71, u:"U4-1", q:"未包膜的鐵釘、銅線、鋁箔紙、迴紋針", a:"A", e:"金屬材料容易讓電流通過，稱為導電體。"},
+      {id:72, u:"U4-1", q:"塑膠尺、木筷、橡皮擦、乾燥毛巾", a:"B", e:"不容易讓電流通過的材料稱為絕緣體。"},
+      {id:73, u:"U4-1", q:"負責提供電力的乾電池或充電電池", a:"C", e:"電池是電路中的能量來源（電源）。"},
+      {id:74, u:"U4-1", q:"把電能轉為光或動的小燈泡、小馬達", a:"D", e:"消耗電能來工作的裝置稱為用電器。"},
+      {id:75, u:"U4-1", q:"可以自由切換通路與斷路的裝置", a:"E", e:"開關用來控制電路是否通電。"}
+    ]
+  },
+  {
+    title: "第四組（第 76～80 題）：電路接法與「結果現象」配對",
+    bank: ["A. 燈泡串聯", "B. 燈泡並聯", "C. 電池串聯", "D. 電池並聯", "E. 短路"],
+    items: [
+      {id:76, u:"U4-2", q:"只有一條路，較暗且拔一顆全熄滅", a:"A", e:"燈泡串聯共用電壓，一處斷開全部熄滅。"},
+      {id:77, u:"U4-2", q:"多條支路，拔一顆另一顆仍正常亮", a:"B", e:"燈泡並聯各支路獨立運作。"},
+      {id:78, u:"U4-2", q:"正接負連接，亮度增加但電力用較快", a:"C", e:"電池串聯電壓相加，推力更強。"},
+      {id:79, u:"U4-2", q:"正接正、負接負，亮度不變但較耐用", a:"D", e:"電池並聯由兩顆共同分攤供電，時間較長。"},
+      {id:80, u:"U4-2", q:"電線直接連電池正負極，容易劇烈發燙", a:"E", e:"沒有經過電器的直接連通是危險的短路。"}
+    ]
+  }
+];
+
+// 81～100 填空題 (U3: 10, U4: 10)
+const FILL_QS = [
+  // U3 (81-90)
+  {id:81, u:"U3-1", q:"光在均勻的空氣或透明水中，是以 ________ 方式前進的。", ans:["直線","直線前進","直進"], hint:"2字，首字「直」", e:"光的直線前進是影子形成與打孔紙板實驗的原理。"},
+  {id:82, u:"U3-1", q:"光線照射到鏡子或光滑表面後彈回來，這種現象叫做光的 ________。", ans:["反射"], hint:"2字，首字「反」", e:"汽車後視鏡與玻璃櫥窗倒影都是光的反射。"},
+  {id:83, u:"U3-1", q:"光線從空氣斜斜射進水中時行進方向發生偏折，叫做光的 ________。", ans:["折射"], hint:"2字，首字「折」", e:"泳池變淺與水中筷子看起來斷裂都是折射。"},
+  {id:84, u:"U3-1", q:"太陽光在西方落下時，直立旗桿的影子會指向 ________ 方。", ans:["東","東方"], hint:"1字，與西相反", e:"影子永遠朝背對太陽的方向延伸。"},
+  {id:85, u:"U3-2", q:"風力發電廠是利用大自然流動的風（動能），透過風車轉換成 ________ 能。", ans:["電","電能"], hint:"1字，家中插電那種", e:"風力推動葉片與發電機產生電能。"},
+  {id:86, u:"U3-2", q:"烤麵包機通電後變熱烤熟吐司，主要是把電能轉換成 ________ 能。", ans:["熱","熱能"], hint:"1字，首字「熱」", e:"加熱電器主要利用電能轉換成熱能。"},
+  {id:87, u:"U3-2", q:"乾電池裡面儲存的是 ________ 能，接通電路後會轉變成電能。", ans:["化學","化學能"], hint:"2字，首字「化」", e:"電池透過內部化學反應產生電流。"},
+  {id:88, u:"U3-3", q:"夏天開冷氣時，建議把溫度設定在 ________ ～ 28°C 並搭配電風扇循環最省電。", ans:["26","26度","26°C"], hint:"數字 26", e:"26～28°C 是經濟部建議的節能舒適溫度。"},
+  {id:89, u:"U3-3", q:"購買冷氣或冰箱時，選擇能源效率分級第 ________ 級的家電最省電。", ans:["1","一","1級","一級"], hint:"數字 1", e:"能源效率分級 1 級最省電、5 級最耗電。"},
+  {id:90, u:"U3-3", q:"與傳統鎢絲燈泡相比，使用 ________ 燈泡更省電、壽命也更長。", ans:["LED","led","Led"], hint:"3個英文字母", e:"LED（發光二極體）省電效率高且廢熱少。"},
+  // U4 (91-100)
+  {id:91, u:"U4-1", q:"觀察圓筒形乾電池，凸起來有金屬帽的那一端叫做 ________。", ans:["正極","+極","+","正"], hint:"2字，首字「正」", e:"凸起端為正極（+），平坦底端為負極（−）。"},
+  {id:92, u:"U4-1", q:"容易讓電流通過、可以讓小燈泡發亮的物品（如銅線、鐵釘），稱為 ________。", ans:["導電體","導體"], hint:"2～3字，首字「導」", e:"金屬大多是良好的導電體。"},
+  {id:93, u:"U4-1", q:"電線外層包覆的塑膠皮不容易讓電流通過，稱為 ________。", ans:["絕緣體","不良導體"], hint:"3字，首字「絕」", e:"塑膠、橡皮擦、木筷都是常見的絕緣體。"},
+  {id:94, u:"U4-1", q:"電路完整接通、電流可以順暢流過讓燈泡發亮的狀態，叫做 ________。", ans:["通路"], hint:"2字，首字「通」", e:"形成封閉迴路就是通路。"},
+  {id:95, u:"U4-1", q:"如果電線沒接好、電流中斷無法流過，燈泡不亮的狀態叫做 ________。", ans:["斷路"], hint:"2字，首字「斷」", e:"開關打開時電路即處於斷路狀態。"},
+  {id:96, u:"U4-2", q:"把兩顆電池以「正極接負極」的方式連接，叫做電池 ________。", ans:["串聯","串連"], hint:"2字，首字「串」", e:"電池串聯會讓燈泡變亮，但電力用得較快。"},
+  {id:97, u:"U4-2", q:"把兩顆電池以「正極接正極、負極接負極」的方式連接，叫做電池 ________。", ans:["並聯","並連"], hint:"2字，首字「並」", e:"電池並聯亮度不變，但使用時間較長。"},
+  {id:98, u:"U4-2", q:"將小馬達接在電池上，把電池正負極反接後，馬達轉動方向會 ________。", ans:["相反","反過來","顛倒","反轉"], hint:"2字，首字「相」", e:"改變電流方向會使小馬達反轉。"},
+  {id:99, u:"U4-3", q:"拔掉插頭時為了不拉斷電線，雙手應該乾燥並握住 ________ 本體再拔出。", ans:["插頭"], hint:"2字，首字「插」", e:"握住絕緣插頭本體拔出最安全。"},
+  {id:100, u:"U4-3", q:"為了防止用電過載引發火災，家裡的配電箱通常會裝有保險絲或 ________ 開關。", ans:["無熔絲","無熔絲開關","漏電斷路器"], hint:"3字，首字「無」", e:"無熔絲開關在電流過大時會自動跳脫斷電。"}
+];
+
+// 統一索引方便管理
+const UNIT_NAMES = {
+  "U3-1": "3-1 光的行進方向",
+  "U3-2": "3-2 能量和能源轉換",
+  "U3-3": "3-3 節能減碳",
+  "U4-1": "4-1 讓燈泡亮的方式",
+  "U4-2": "4-2 電路的串聯和並聯",
+  "U4-3": "4-3 生活中的電"
+};
+
+const STORE_KEY = "nani_g4_sci_100_k_v1";
+let state = {
+  student: { cls:"", no:"", name:"" },
+  mode: "exam", // "exam" | "practice"
+  sound: true,
+  submitted: false,
+  showHints: false,
+  ans: {},       // { [id]: true/false/0-3/"A"/string }
+  checked: {},   // { [id]: true } (即時練習用)
+  retryIds: null // 若非 null，只顯示錯題
+};
+let activeTab = "all";
+
+function loadState() {
+  try {
+    const r = localStorage.getItem(STORE_KEY);
+    if (r) state = Object.assign(state, JSON.parse(r));
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function playSfx(type="click") {
+  if (!state.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if (type === "ok") { o.type="triangle"; o.frequency.setValueAtTime(523,now); o.frequency.setValueAtTime(659,now+0.07); o.frequency.setValueAtTime(784,now+0.14); g.gain.setValueAtTime(0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.25); o.start(now); o.stop(now+0.25); }
+    else if (type === "bad") { o.type="sawtooth"; o.frequency.setValueAtTime(220,now); o.frequency.linearRampToValueAtTime(160,now+0.18); g.gain.setValueAtTime(0.08,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.2); o.start(now); o.stop(now+0.2); }
+    else if (type === "submit") { o.type="triangle"; o.frequency.setValueAtTime(440,now); o.frequency.setValueAtTime(554,now+0.08); o.frequency.setValueAtTime(659,now+0.16); o.frequency.setValueAtTime(880,now+0.24); g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.45); o.start(now); o.stop(now+0.45); }
+    else { o.type="sine"; o.frequency.setValueAtTime(580,now); g.gain.setValueAtTime(0.04,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.05); o.start(now); o.stop(now+0.05); }
+  } catch (e) {}
+}
+function toggleSound() {
+  state.sound = !state.sound; saveState();
+  document.getElementById("btn-sound").textContent = state.sound ? "🔊 音效" : "🔇 靜音";
+}
+function saveStu() {
+  state.student = {
+    cls: document.getElementById("stu-cls").value,
+    no: document.getElementById("stu-no").value,
+    name: document.getElementById("stu-name").value
+  };
+  saveState();
+}
+
+// ==================== 批改邏輯 ====================
+function normText(s) {
+  return String(s || "").trim().replace(/\s+/g, "").toLowerCase();
+}
+function isCorrect(id) {
+  const v = state.ans[id];
+  if (id <= 30) {
+    const q = TF_QS.find(x => x.id === id);
+    return v === q.a;
+  } else if (id <= 60) {
+    const q = MC_QS.find(x => x.id === id);
+    return v === q.a;
+  } else if (id <= 80) {
+    for (const g of MATCH_GROUPS) {
+      const it = g.items.find(x => x.id === id);
+      if (it) return v === it.a;
+    }
+    return false;
+  } else {
+    const q = FILL_QS.find(x => x.id === id);
+    const nv = normText(v);
+    if (!nv) return false;
+    return q.ans.some(a => normText(a) === nv);
+  }
+}
+function isAnswered(id) {
+  const v = state.ans[id];
+  if (id <= 80) return v !== undefined && v !== null && v !== "";
+  return String(v || "").trim().length > 0;
+}
+function getWrongIds() {
+  const arr = [];
+  for (let i = 1; i <= 100; i++) {
+    if (!isCorrect(i)) arr.push(i);
+  }
+  return arr;
+}
+function getAnsweredCount() {
+  let c = 0;
+  for (let i = 1; i <= 100; i++) if (isAnswered(i)) c++;
+  return c;
+}
+
+// ==================== 渲染考卷 ====================
+function updateHeader() {
+  document.getElementById("stu-cls").value = state.student.cls || "";
+  document.getElementById("stu-no").value = state.student.no || "";
+  document.getElementById("stu-name").value = state.student.name || "";
+  document.getElementById("btn-sound").textContent = state.sound ? "🔊 音效" : "🔇 靜音";
+  document.getElementById("hint-toggle-lbl").textContent = state.showHints ? "隱藏" : "顯示";
+
+  const done = getAnsweredCount();
+  document.getElementById("prog-text").textContent = `${done} / 100 題`;
+  document.getElementById("dock-done").textContent = done;
+  document.getElementById("prog-fill").style.width = `${done}%`;
+
+  const isEx = state.mode === "exam";
+  document.getElementById("mode-label").textContent = isEx ? "目前模式：正式模擬考（交卷統一計分）" : "目前模式：即時練習（立即顯示詳解）";
+  document.getElementById("btn-mode-exam").className = "btn btn-sm " + (isEx ? "btn-primary" : "btn-outline");
+  document.getElementById("btn-mode-practice").className = "btn btn-sm " + (!isEx ? "btn-ok" : "btn-outline");
+
+  const wrongIds = state.submitted ? getWrongIds() : [];
+  document.getElementById("tab-wrong-cnt").textContent = wrongIds.length;
+  if (state.submitted) {
+    const score = 100 - wrongIds.length;
+    document.getElementById("hdr-score").textContent = `${score} / 100`;
+  } else {
+    document.getElementById("hdr-score").textContent = "— / 100";
+  }
+}
+
+function shouldShowId(id) {
+  if (activeTab === "wrong") return state.submitted && !isCorrect(id);
+  if (state.retryIds && !state.retryIds.includes(id)) return false;
+  if (activeTab === "all") return true;
+  if (activeTab === "tf") return id <= 30;
+  if (activeTab === "mc") return id >= 31 && id <= 60;
+  if (activeTab === "match") return id >= 61 && id <= 80;
+  if (activeTab === "fill") return id >= 81 && id <= 100;
+  return true;
+}
+
+function renderQuiz() {
+  updateHeader();
+  const isP = state.mode === "practice";
+  const CIRCLED = ["①","②","③","④"];
+  let h = "";
+
+  if (activeTab === "wrong" && !state.submitted) {
+    document.getElementById("quiz-body").innerHTML = `<div class="q-card" style="text-align:center; padding:32px;"><h3>📝 尚未交卷喔！</h3><p style="color:var(--muted);">請先完成作答並點擊「交卷並批改」，系統會自動整理所有錯題在這裡。</p></div>`;
+    return;
+  }
+
+  // 一、是非題
+  const tfList = TF_QS.filter(q => shouldShowId(q.id));
+  if (tfList.length) {
+    h += `<div class="sec-banner"><h2>一、是非題</h2><span>第 1～30 題，每題 1 分，共 30 分</span></div>`;
+    tfList.forEach(q => {
+      const v = state.ans[q.id];
+      const show = state.submitted || (isP && state.checked[q.id]);
+      const ok = v === q.a;
+      h += `<div class="q-card ${show?(ok?'state-ok':'state-bad'):''}" id="q-${q.id}">
+        <div class="q-head">
+          <div class="q-stem"><span class="q-num">${q.id}</span>${q.q}<span class="q-tag">${q.u}</span>${q.trap?`<span class="q-tag trap">⚠️ 陷阱</span>`:""}</div>
+        </div>
+        <div class="tf-row">
+          <button class="tf-btn ${v===true?'selected':''} ${show&&q.a===true?'correct':''} ${show&&v===true&&!ok?'wrong':''}" ${state.submitted?'disabled':''} onclick="setAns(${q.id}, true)">○ 正確</button>
+          <button class="tf-btn ${v===false?'selected':''} ${show&&q.a===false?'correct':''} ${show&&v===false&&!ok?'wrong':''}" ${state.submitted?'disabled':''} onclick="setAns(${q.id}, false)">× 錯誤</button>
+        </div>
+        ${show?`<div class="exp-box ${ok?'':'bad'}"><strong>${ok?'✅ 答對！(+1分)':'❌ 答錯！(0分)'}｜正解：${q.a?'○':'×'}</strong>　${q.e}</div>`:""}
+      </div>`;
+    });
+  }
+
+  // 二、選擇題
+  const mcList = MC_QS.filter(q => shouldShowId(q.id));
+  if (mcList.length) {
+    h += `<div class="sec-banner"><h2>二、選擇題</h2><span>第 31～60 題，每題 1 分，共 30 分</span></div>`;
+    mcList.forEach(q => {
+      const v = state.ans[q.id];
+      const show = state.submitted || (isP && state.checked[q.id]);
+      const ok = v === q.a;
+      h += `<div class="q-card ${show?(ok?'state-ok':'state-bad'):''}" id="q-${q.id}">
+        <div class="q-head">
+          <div class="q-stem"><span class="q-num">${q.id}</span>${q.q}<span class="q-tag">${q.u}</span></div>
+        </div>
+        ${q.svg?`<div class="svg-box">${q.svg()}</div>`:""}
+        <div class="mc-grid">${q.opts.map((o,oi)=>`<button class="mc-opt ${v===oi?'selected':''} ${show&&q.a===oi?'correct':''} ${show&&v===oi&&!ok?'wrong':''}" ${state.submitted?'disabled':''} onclick="setAns(${q.id}, ${oi})"><span>${CIRCLED[oi]}</span><span>${o}</span></button>`).join("")}</div>
+        ${show?`<div class="exp-box ${ok?'':'bad'}"><strong>${ok?'✅ 答對！(+1分)':'❌ 答錯！(0分)'}｜正解：${CIRCLED[q.a]}</strong>　${q.e}</div>`:""}
+      </div>`;
+    });
+  }
+
+  // 三、配對題
+  const hasMatch = MATCH_GROUPS.some(g => g.items.some(it => shouldShowId(it.id)));
+  if (hasMatch) {
+    h += `<div class="sec-banner"><h2>三、配對題（請選擇對應代號 A～E）</h2><span>第 61～80 題，每題 1 分，共 20 分</span></div>`;
+    MATCH_GROUPS.forEach(g => {
+      const items = g.items.filter(it => shouldShowId(it.id));
+      if (!items.length) return;
+      h += `<div class="match-group">
+        <div style="font-weight:900; color:var(--primary); font-size:16px;">${g.title}</div>
+        <div class="match-bank">${g.bank.map(b=>`<span>${b}</span>`).join("")}</div>
+        ${items.map(it => {
+          const v = state.ans[it.id] || "";
+          const show = state.submitted || (isP && state.checked[it.id]);
+          const ok = v === it.a;
+          return `<div class="match-row ${show?(ok?'state-ok':'state-bad'):''}" id="q-${it.id}">
+            <div style="flex:1; min-width:220px;"><span class="q-num">${it.id}</span><strong>${it.q}</strong><span class="q-tag">${it.u}</span></div>
+            <select class="match-sel" ${state.submitted?'disabled':''} onchange="setAns(${it.id}, this.value)">
+              <option value="">請選擇代號 (A～E)</option>
+              ${g.bank.map(b=>`<option value="${b[0]}" ${v===b[0]?'selected':''}>${b}</option>`).join("")}
+            </select>
+            ${show?`<div style="width:100%;" class="exp-box ${ok?'':'bad'}"><strong>${ok?'✅ 答對！':'❌ 答錯！'} 正解：${it.a}</strong>　${it.e}</div>`:""}
+          </div>`;
+        }).join("")}
+      </div>`;
+    });
+  }
+
+  // 四、填空題
+  const fillList = FILL_QS.filter(q => shouldShowId(q.id));
+  if (fillList.length) {
+    h += `<div class="sec-banner"><h2>四、填空題（自動辨識同義詞）</h2><span>第 81～100 題，每題 1 分，共 20 分</span></div>`;
+    fillList.forEach(q => {
+      const v = state.ans[q.id] || "";
+      const show = state.submitted || (isP && state.checked[q.id]);
+      const ok = isCorrect(q.id);
+      h += `<div class="q-card ${show?(ok?'state-ok':'state-bad'):''}" id="q-${q.id}">
+        <div class="q-head">
+          <div class="q-stem"><span class="q-num">${q.id}</span>${q.q}<span class="q-tag">${q.u}</span></div>
+          ${isP&&!state.submitted?`<button class="btn btn-outline btn-sm" onclick="checkFill(${q.id})">檢查答案</button>`:""}
+        </div>
+        <div class="fill-row">
+          <input type="text" class="fill-input" placeholder="請輸入答案" value="${String(v).replace(/"/g,'&quot;')}" ${state.submitted?'disabled':''} oninput="setFillText(${q.id}, this.value)">
+          ${state.showHints?`<span class="hint-text">💡 提示：${q.hint}</span>`:""}
+        </div>
+        ${show?`<div class="exp-box ${ok?'':'bad'}"><strong>${ok?'✅ 答對！(+1分)':'❌ 答錯！(0分)'}｜參考答案：${q.ans[0]}</strong>　${q.e}</div>`:""}
+      </div>`;
+    });
+  }
+
+  if (!h) {
+    h = `<div class="q-card" style="text-align:center; padding:32px;"><h3>🎉 太棒了！這個分頁目前沒有錯題！</h3></div>`;
+  }
+  document.getElementById("quiz-body").innerHTML = h;
+}
+
+// ==================== 互動操作 ====================
+function setAns(id, val) {
+  state.ans[id] = val;
+  if (state.mode === "practice" && val !== "") {
+    state.checked[id] = true;
+    playSfx(isCorrect(id) ? "ok" : "bad");
+  } else {
+    playSfx("click");
+  }
+  saveState();
+  renderQuiz();
+}
+function setFillText(id, val) {
+  state.ans[id] = val;
+  saveState();
+  updateHeader();
+}
+function checkFill(id) {
+  state.checked[id] = true;
+  playSfx(isCorrect(id) ? "ok" : "bad");
+  saveState();
+  renderQuiz();
+}
+function setMode(m) {
+  state.mode = m;
+  saveState();
+  renderQuiz();
+}
+function toggleAllHints() {
+  state.showHints = !state.showHints;
+  saveState();
+  renderQuiz();
+}
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === t);
+  });
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ==================== 交卷與成績單 ====================
+function openSubmitModal() {
+  const done = getAnsweredCount();
+  document.getElementById("modal-title").textContent = "確定要交卷並批改嗎？";
+  document.getElementById("modal-desc").textContent = done < 100
+    ? `你還有 ${100 - done} 題未作答，未作答的題目會以 0 分計算，確定現在交卷嗎？`
+    : "100 題已全部作答完畢！點擊確定立刻批改並顯示成績單。";
+  document.getElementById("modal-ok").onclick = submitExam;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+function submitExam() {
+  closeModal();
+  state.submitted = true;
+  state.retryIds = null;
+  saveState();
+  playSfx("submit");
+  renderResult();
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderResult() {
+  const card = document.getElementById("result-card");
+  if (!state.submitted) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+
+  const wrongIds = getWrongIds();
+  const score = 100 - wrongIds.length;
+  document.getElementById("res-total").textContent = `${score} 分`;
+  document.getElementById("res-wrong-cnt").textContent = wrongIds.length;
+  document.getElementById("res-comment").textContent =
+    score >= 95 ? "🏆 超級自然小博士！幾乎滿分！" :
+    score >= 85 ? "🎉 表現非常優秀！再把錯題看懂就完美了！" :
+    score >= 70 ? "👍 基礎很不錯！建議多複習錯題本！" :
+    "💪 加油！按「只重做錯題」再挑戰一次會更進步！";
+
+  // 四大題型統計
+  const types = [
+    { name:"一、是非題", s:1, e:30 },
+    { name:"二、選擇題", s:31, e:60 },
+    { name:"三、配對題", s:61, e:80 },
+    { name:"四、填空題", s:81, e:100 }
+  ];
+  document.getElementById("res-type-bars").innerHTML = types.map(t => {
+    let ok = 0, max = t.e - t.s + 1;
+    for (let i = t.s; i <= t.e; i++) if (isCorrect(i)) ok++;
+    const pct = Math.round((ok / max) * 100);
+    return `<div class="bar-card"><div class="bar-top"><span>${t.name}</span><span>${ok} / ${max}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+
+  // 六大小節統計
+  const allItems = [
+    ...TF_QS, ...MC_QS,
+    ...MATCH_GROUPS.flatMap(g => g.items),
+    ...FILL_QS
+  ];
+  const uStats = {};
+  Object.keys(UNIT_NAMES).forEach(k => uStats[k] = { ok:0, total:0 });
+  allItems.forEach(it => {
+    uStats[it.u].total++;
+    if (isCorrect(it.id)) uStats[it.u].ok++;
+  });
+  document.getElementById("res-unit-bars").innerHTML = Object.keys(UNIT_NAMES).map(k => {
+    const st = uStats[k];
+    const pct = st.total ? Math.round((st.ok / st.total) * 100) : 0;
+    const color = pct >= 80 ? "#15803d" : (pct >= 60 ? "#d97706" : "#b91c1c");
+    return `<div class="bar-card"><div class="bar-top"><span>${UNIT_NAMES[k]}</span><span>${pct}% (${st.ok}/${st.total})</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div></div>`;
+  }).join("");
+}
+
+function retryWrongOnly() {
+  const wrongIds = getWrongIds();
+  if (!wrongIds.length) return;
+  wrongIds.forEach(id => {
+    delete state.ans[id];
+    delete state.checked[id];
+  });
+  state.submitted = false;
+  state.retryIds = wrongIds;
+  state.mode = "practice";
+  activeTab = "all";
+  saveState();
+  document.getElementById("result-card").classList.add("hidden");
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === "all"));
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ==================== 重置與列印 ====================
+function openResetModal() {
+  document.getElementById("modal-title").textContent = "確定重置整份考卷嗎？";
+  document.getElementById("modal-desc").textContent = "將清空 100 題所有作答紀錄與成績，但保留學生姓名與班級。";
+  document.getElementById("modal-ok").onclick = () => {
+    state.ans = {};
+    state.checked = {};
+    state.submitted = false;
+    state.retryIds = null;
+    saveState();
+    closeModal();
+    document.getElementById("result-card").classList.add("hidden");
+    renderQuiz();
+  };
+  document.getElementById("modal").classList.add("open");
+}
+
+function printPaper(withAns) {
+  document.body.classList.remove("print-blank", "print-with-ans");
+  document.body.classList.add(withAns ? "print-with-ans" : "print-blank");
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => document.body.classList.remove("print-blank", "print-with-ans"), 400);
+  }, 100);
+}
+
+// ==================== 題號總覽抽屜 ====================
+function openDrawer() {
+  const secs = [
+    { t:"一、是非題 (1–30)", s:1, e:30 },
+    { t:"二、選擇題 (31–60)", s:31, e:60 },
+    { t:"三、配對題 (61–80)", s:61, e:80 },
+    { t:"四、填空題 (81–100)", s:81, e:100 }
+  ];
+  document.getElementById("drawer-content").innerHTML = secs.map(sec => {
+    let dots = "";
+    for (let i = sec.s; i <= sec.e; i++) {
+      let cls = "";
+      if (state.submitted || (state.mode === "practice" && state.checked[i])) {
+        cls = isCorrect(i) ? "ok" : "bad";
+      } else if (isAnswered(i)) {
+        cls = "done";
+      }
+      dots += `<div class="nav-dot ${cls}" onclick="jumpToQ(${i})">${i}</div>`;
+    }
+    return `<div style="font-size:13px;font-weight:900;color:var(--primary);">${sec.t}</div><div class="nav-grid">${dots}</div>`;
+  }).join("");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+function jumpToQ(id) {
+  closeDrawer();
+  activeTab = "all";
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === "all"));
+  renderQuiz();
+  setTimeout(() => {
+    const el = document.getElementById(`q-${id}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 50);
+}
+
+window.onload = () => {
+  loadState();
+  renderResult();
+  renderQuiz();
+};
+</script>
+</body>
+</html>
