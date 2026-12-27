@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四年級自然科．錯題觀念大改造動畫教室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入圓潤易讀的繁體中文字體 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-soft: #F2F8FF;
+      --ink: #1E293B;
+      --amber: #F59E0B;
+      --teal: #0D9488;
+      --emerald: #10B981;
+      --coral: #EF4444;
+      --indigo: #4F46E5;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: var(--bg-soft);
+      color: var(--ink);
+      background-image:
+        radial-gradient(#dbeafe 1.5px, transparent 1.5px),
+        radial-gradient(#e0e7ff 1.5px, #F2F8FF 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      overflow-x: hidden;
+    }
+
+    /* 可愛立體按鈕效果 */
+    .btn-pop {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+    }
+
+    /* 卡片柔和陰影 */
+    .card-cute {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 4px 10px -2px rgba(79, 70, 229, 0.05);
+      border: 2px solid #e2e8f0;
+    }
+
+    /* 電流粒子流動動畫 */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+    .current-flow {
+      stroke-dasharray: 8 10;
+      animation: flowDash 0.9s linear infinite;
+    }
+    .current-flow-slow {
+      stroke-dasharray: 8 10;
+      animation: flowDash 1.5s linear infinite;
+    }
+    .current-stopped {
+      stroke-dasharray: 8 10;
+      animation: none;
+      opacity: 0.25;
+    }
+
+    /* 光線流動動畫 */
+    @keyframes rayFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .ray-anim {
+      stroke-dasharray: 10 8;
+      animation: rayFlow 0.7s linear infinite;
+    }
+
+    /* 燈泡發光呼吸動畫 */
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .bulb-halo {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: bulbGlow 1.6s ease-in-out infinite;
+    }
+
+    /* 警示閃爍 */
+    @keyframes warnPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .warn-blink {
+      animation: warnPulse 0.75s ease-in-out infinite;
+    }
+
+    /* 電池滑出淡出 */
+    .battery-node {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+    }
+    .battery-removed {
+      opacity: 0.15;
+      transform: translateY(-28px) scale(0.92);
+    }
+    .battery-removed-x {
+      opacity: 0.15;
+      transform: translateX(28px) scale(0.92);
+    }
+
+    /* 紅圈手繪動畫 */
+    @keyframes drawCircle {
+      from { stroke-dashoffset: 320; }
+      to { stroke-dashoffset: 0; }
+    }
+    .red-circle-draw {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 0;
+      animation: drawCircle 0.65s ease-out forwards;
+    }
+
+    /* 彈跳鼓勵動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 搖晃警示 */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .shake-it {
+      animation: shakeX 0.45s ease;
+    }
+
+    /* LED 落下彈跳 */
+    @keyframes ledDrop {
+      0% { transform: translateY(-55px); }
+      45% { transform: translateY(0px) scaleY(0.86) scaleX(1.12); }
+      65% { transform: translateY(-22px) scaleY(1.04) scaleX(0.96); }
+      85% { transform: translateY(0px) scaleY(0.94) scaleX(1.05); }
+      100% { transform: translateY(0px) scale(1); }
+    }
+    .led-bounce {
+      animation: ledDrop 0.9s ease-out forwards;
+      transform-origin: center bottom;
+      transform-box: fill-box;
+    }
+
+    /* CO2 煙霧泡泡上浮 */
+    @keyframes floatUp {
+      0% { transform: translateY(0px) scale(0.9); opacity: 0.85; }
+      50% { transform: translateY(-10px) scale(1.05); opacity: 0.95; }
+      100% { transform: translateY(-20px) scale(0.9); opacity: 0.5; }
+    }
+    .smoke-float {
+      animation: floatUp 2.6s ease-in-out infinite;
+    }
+
+    /* 翻牌卡片效果 */
+    .flip-card {
+      perspective: 900px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 彩紙動畫 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* 關卡切換淡入 */
+    .stage-panel {
+      display: none;
+    }
+    .stage-panel.active {
+      display: block;
+      animation: popIn 0.3s ease-out;
+    }
+
+    /* 隱藏水平捲軸但保留觸控滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部標題與導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-xl shadow-md">
+            💡
+          </div>
+          <div>
+            <h1 class="text-base sm:text-xl font-black text-slate-800 leading-tight">
+              四年級自然科．<span class="text-indigo-600">錯題觀念大改造動畫教室</span>
+            </h1>
+            <p class="text-xs text-slate-500 font-medium hidden sm:block">看動畫、動手玩、記口訣，輕鬆把迷思變成滿分觀念！</p>
+          </div>
+        </div>
+
+        <!-- 音效開關與進度徽章 -->
+        <div class="flex items-center gap-2">
+          <span id="progressBadge" class="text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full border border-indigo-200">
+            進度：0 / 7
+          </span>
+          <button id="soundToggleBtn" onclick="toggleSound()" class="btn-pop flex items-center gap-1.5 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <span id="soundIcon">🔊</span>
+            <span id="soundText">音效開</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 進度導覽列（橫向可滑動） -->
+      <nav id="stageNav" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="關卡導覽">
+        <!-- 由 JS 動態產生 7 個關卡按鈕 -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- ==================== 關卡 1：電池串聯 vs. 並聯 ==================== -->
+    <section id="stage-1" class="stage-panel active space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <!-- 關卡標頭與控制列 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full mb-2">
+              關卡 1 / 6 ． 電路單元
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              電池串聯 vs. 並聯：拿掉一顆電池會不會亮？
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(1)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 text-sm">
+              ▶️ 播放示範動畫
+            </button>
+            <button onclick="speakStage(1)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 text-sm">
+              🗣️ 唸給小朋友聽
+            </button>
+          </div>
+        </div>
+
+        <!-- 迷思提醒與正確口訣 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">⚠️</span>
+            <div>
+              <h3 class="font-black text-red-700 text-sm sm:text-base">原本容易錯在哪（迷思提醒）</h3>
+              <p class="text-xs sm:text-sm text-red-900 mt-0.5 leading-relaxed">
+                看到有很多顆電池，就以為「拿掉一顆還有別顆」，忘記檢查電路是<strong>只有一條路（串聯）</strong>還是<strong>有多條路（並聯）</strong>！
+              </p>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">✨</span>
+            <div>
+              <h3 class="font-black text-emerald-700 text-sm sm:text-base">正確觀念口訣</h3>
+              <p class="text-xs sm:text-sm text-emerald-900 mt-0.5 leading-relaxed">
+                <strong>電池串聯</strong>（只有一條路）→ 拿掉一顆變<strong>斷路</strong> → 不會亮（打 ✕）<br/>
+                <strong>電池並聯</strong>（分兩路以上）→ 還有別條<strong>通路</strong> → 還是會亮（打 ✓）
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式切換分頁：電池串並聯 vs 燈泡串並聯延伸 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+            <button id="tabBatteryBtn" onclick="switchCircuitTab('battery')" class="px-4 py-2 rounded-xl text-sm font-black bg-indigo-600 text-white shadow-sm transition">
+              🔋 電池串聯 vs. 並聯（考卷 4 圖）
+            </button>
+            <button id="tabBulbBtn" onclick="switchCircuitTab('bulb')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-indigo-600 transition">
+              💡 燈泡串聯 vs. 並聯（延伸練習）
+            </button>
+          </div>
+          <div id="batteryGlobalActions" class="flex flex-wrap gap-2">
+            <button onclick="testAllBatteries()" class="btn-pop bg-rose-500 hover:bg-rose-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              🧪 全部一起測試
+            </button>
+            <button onclick="traceFingerAll()" class="btn-pop bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              👆 手指畫路徑動畫
+            </button>
+            <button onclick="resetAllBatteries()" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              ↺ 全部復原
+            </button>
+          </div>
+        </div>
+
+        <!-- 電池串並聯 4 圖網格 -->
+        <div id="batteryCircuitGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 圖 ①：電池串聯 -->
+          <div id="card-c1" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-black text-slate-800 text-base">圖 ① 電池串聯（兩側頭尾相接）</span>
+              <span id="badge-c1" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">通路中</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-auto">
+                <!-- 電線底層 -->
+                <path id="c1-wire" d="M 60 55 L 260 55 L 260 165 L 60 165 Z" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round" />
+                <!-- 電流粒子層 -->
+                <path id="c1-flow" class="current-flow" d="M 60 55 L 142 55 M 178 55 L 260 55 L 260 165 L 60 165 L 60 55" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" />
+                <!-- 燈泡（上方） -->
+                <g transform="translate(160,55)">
+                  <circle id="c1-halo" class="bulb-halo" cx="0" cy="-14" r="24" fill="#FDE68A" opacity="0.85" />
+                  <circle id="c1-bulb" cx="0" cy="-14" r="16" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5" />
+                  <path d="M -5 -6 L -3 -15 L 0 -11 L 3 -15 L 5 -6" fill="none" stroke="#B45309" stroke-width="2" />
+                  <rect x="-8" y="-1" width="16" height="12" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2" />
+                </g>
+                <!-- 左電池（可抽掉） -->
+                <g id="c1-bat1" class="battery-node" transform="translate(60,110)">
+                  <rect x="-7" y="-29" width="14" height="6" rx="2" fill="#475569" />
+                  <rect x="-15" y="-23" width="30" height="46" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="-15" y="-23" width="30" height="18" rx="4" fill="#F59E0B" />
+                  <text x="0" y="-10" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">＋</text>
+                  <text x="0" y="17" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">－</text>
+                </g>
+                <!-- 右電池（負極朝上、正極朝下） -->
+                <g transform="translate(260,110)">
+                  <rect x="-15" y="-23" width="30" height="46" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="-15" y="5" width="30" height="18" rx="4" fill="#F59E0B" />
+                  <rect x="-7" y="23" width="14" height="6" rx="2" fill="#475569" />
+                  <text x="0" y="-7" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">－</text>
+                  <text x="0" y="19" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">＋</text>
+                </g>
+                <!-- 斷路警示 -->
+                <g id="c1-warn" class="warn-blink hidden">
+                  <rect x="24" y="88" width="72" height="44" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="2.5" />
+                  <text x="60" y="106" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">斷路！</text>
+                  <text x="60" y="124" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="900">✕</text>
+                </g>
+                <!-- 手指路徑追蹤圓點 -->
+                <circle id="c1-finger" cx="60" cy="87" r="9" fill="#4F46E5" stroke="#fff" stroke-width="2.5" class="hidden" />
+              </svg>
+            </div>
+            <p id="msg-c1" class="text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center">
+              目前兩顆電池接成「單一圓圈」，燈泡正常發光。
+            </p>
+            <div class="flex gap-2 mt-2">
+              <button onclick="toggleBattery('c1', true)" class="btn-pop flex-1 bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">
+                抽掉一顆電池
+              </button>
+              <button onclick="toggleBattery('c1', false)" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                復原
+              </button>
+            </div>
+          </div>
+
+          <!-- 圖 ②：電池並聯（三顆垂直） -->
+          <div id="card-c2" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-black text-slate-800 text-base">圖 ② 電池並聯（三顆垂直平行）</span>
+              <span id="badge-c2" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">通路中</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-auto">
+                <!-- 主上下導線與右側燈泡迴路 -->
+                <path d="M 55 45 L 265 45 L 265 165 L 55 165" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round" />
+                <!-- 三條電池支線 -->
+                <line id="c2-br1" x1="55" y1="45" x2="55" y2="165" stroke="#334155" stroke-width="4.5" />
+                <line x1="115" y1="45" x2="115" y2="165" stroke="#334155" stroke-width="4.5" />
+                <line x1="175" y1="45" x2="175" y2="165" stroke="#334155" stroke-width="4.5" />
+                <!-- 電流粒子 -->
+                <path id="c2-flow1" class="current-flow" d="M 55 82 L 55 45 L 265 45" fill="none" stroke="#F59E0B" stroke-width="4" />
+                <path class="current-flow" d="M 115 82 L 115 45 L 265 45 L 265 165 L 115 165 L 115 128" fill="none" stroke="#10B981" stroke-width="4" />
+                <path class="current-flow" d="M 175 82 L 175 45 L 265 45 L 265 165 L 175 165 L 175 128" fill="none" stroke="#10B981" stroke-width="4" />
+                <!-- 三顆垂直電池（正極全在上） -->
+                <g id="c2-bat1" class="battery-node" transform="translate(55,105)">
+                  <rect x="-7" y="-29" width="14" height="6" rx="2" fill="#475569" />
+                  <rect x="-14" y="-23" width="28" height="46" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="-14" y="-23" width="28" height="18" rx="4" fill="#F59E0B" />
+                  <text x="0" y="-10" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">＋</text>
+                  <text x="0" y="17" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">－</text>
+                </g>
+                <g transform="translate(115,105)">
+                  <rect x="-7" y="-29" width="14" height="6" rx="2" fill="#475569" />
+                  <rect x="-14" y="-23" width="28" height="46" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="-14" y="-23" width="28" height="18" rx="4" fill="#F59E0B" />
+                  <text x="0" y="-10" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">＋</text>
+                  <text x="0" y="17" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">－</text>
+                </g>
+                <g transform="translate(175,105)">
+                  <rect x="-7" y="-29" width="14" height="6" rx="2" fill="#475569" />
+                  <rect x="-14" y="-23" width="28" height="46" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="-14" y="-23" width="28" height="18" rx="4" fill="#F59E0B" />
+                  <text x="0" y="-10" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">＋</text>
+                  <text x="0" y="17" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">－</text>
+                </g>
+                <!-- 右側燈泡 -->
+                <g transform="translate(265,105)">
+                  <circle id="c2-halo" class="bulb-halo" cx="0" cy="-14" r="24" fill="#FDE68A" opacity="0.85" />
+                  <circle id="c2-bulb" cx="0" cy="-14" r="16" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5" />
+                  <path d="M -5 -6 L -3 -15 L 0 -11 L 3 -15 L 5 -6" fill="none" stroke="#B45309" stroke-width="2" />
+                  <rect x="-8" y="-1" width="16" height="12" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2" />
+                </g>
+                <!-- 支路停用標籤 -->
+                <g id="c2-info" class="hidden">
+                  <rect x="20" y="88" width="70" height="36" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="2" />
+                  <text x="55" y="111" text-anchor="middle" fill="#475569" font-size="11" font-weight="900">此路休息</text>
+                </g>
+                <!-- 手指路徑追蹤圓點 -->
+                <circle id="c2-finger" cx="175" cy="82" r="9" fill="#4F46E5" stroke="#fff" stroke-width="2.5" class="hidden" />
+              </svg>
+            </div>
+            <p id="msg-c2" class="text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center">
+              三顆電池正極全接上方、負極全接下方，共有三條路！
+            </p>
+            <div class="flex gap-2 mt-2">
+              <button onclick="toggleBattery('c2', true)" class="btn-pop flex-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">
+                抽掉一顆電池
+              </button>
+              <button onclick="toggleBattery('c2', false)" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                復原
+              </button>
+            </div>
+          </div>
+
+          <!-- 圖 ③：電池並聯（兩顆水平上下） -->
+          <div id="card-c3" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-black text-slate-800 text-base">圖 ③ 電池並聯（兩顆水平平行）</span>
+              <span id="badge-c3" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">通路中</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-auto">
+                <!-- 左右主線與下方燈泡 -->
+                <path d="M 65 45 L 65 162 L 255 162 L 255 45" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round" />
+                <line id="c3-br1" x1="65" y1="45" x2="255" y2="45" stroke="#334155" stroke-width="4.5" />
+                <line x1="65" y1="100" x2="255" y2="100" stroke="#334155" stroke-width="4.5" />
+                <!-- 電流粒子 -->
+                <path id="c3-flow1" class="current-flow" d="M 190 45 L 255 45 L 255 162" fill="none" stroke="#F59E0B" stroke-width="4" />
+                <path class="current-flow" d="M 190 100 L 255 100 L 255 162 L 65 162 L 65 100 L 130 100" fill="none" stroke="#10B981" stroke-width="4" />
+                <!-- 上方電池（右正左負） -->
+                <g id="c3-bat1" class="battery-node" transform="translate(160,45)">
+                  <rect x="-32" y="-14" width="64" height="28" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="10" y="-14" width="22" height="28" rx="4" fill="#F59E0B" />
+                  <rect x="32" y="-7" width="6" height="14" rx="2" fill="#475569" />
+                  <text x="-15" y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">－</text>
+                  <text x="21" y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">＋</text>
+                </g>
+                <!-- 下方電池（右正左負） -->
+                <g transform="translate(160,100)">
+                  <rect x="-32" y="-14" width="64" height="28" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="10" y="-14" width="22" height="28" rx="4" fill="#F59E0B" />
+                  <rect x="32" y="-7" width="6" height="14" rx="2" fill="#475569" />
+                  <text x="-15" y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">－</text>
+                  <text x="21" y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">＋</text>
+                </g>
+                <!-- 下方燈泡 -->
+                <g transform="translate(160,162)">
+                  <circle id="c3-halo" class="bulb-halo" cx="0" cy="-14" r="24" fill="#FDE68A" opacity="0.85" />
+                  <circle id="c3-bulb" cx="0" cy="-14" r="16" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5" />
+                  <path d="M -5 -6 L -3 -15 L 0 -11 L 3 -15 L 5 -6" fill="none" stroke="#B45309" stroke-width="2" />
+                  <rect x="-8" y="-1" width="16" height="12" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2" />
+                </g>
+                <!-- 支路停用標籤 -->
+                <g id="c3-info" class="hidden">
+                  <rect x="122" y="27" width="76" height="36" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="2" />
+                  <text x="160" y="50" text-anchor="middle" fill="#475569" font-size="12" font-weight="900">此路休息</text>
+                </g>
+                <!-- 手指路徑追蹤圓點 -->
+                <circle id="c3-finger" cx="195" cy="100" r="9" fill="#4F46E5" stroke="#fff" stroke-width="2.5" class="hidden" />
+              </svg>
+            </div>
+            <p id="msg-c3" class="text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center">
+              右邊都是正極、左邊都是負極，兩條路都能獨立通電！
+            </p>
+            <div class="flex gap-2 mt-2">
+              <button onclick="toggleBattery('c3', true)" class="btn-pop flex-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">
+                抽掉一顆電池
+              </button>
+              <button onclick="toggleBattery('c3', false)" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                復原
+              </button>
+            </div>
+          </div>
+
+          <!-- 圖 ④：電池串聯（三顆排成一列） -->
+          <div id="card-c4" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-black text-slate-800 text-base">圖 ④ 電池串聯（三顆排成一列）</span>
+              <span id="badge-c4" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">通路中</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-auto">
+                <path d="M 40 55 L 280 55 L 280 148 L 40 148 Z" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round" />
+                <path id="c4-flow" class="current-flow" d="M 250 148 L 280 148 L 280 55 L 40 55 L 40 148 L 70 148" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" />
+                <!-- 上方燈泡 -->
+                <g transform="translate(160,55)">
+                  <circle id="c4-halo" class="bulb-halo" cx="0" cy="-14" r="26" fill="#FDE68A" opacity="0.95" />
+                  <circle id="c4-bulb" cx="0" cy="-14" r="16" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5" />
+                  <path d="M -5 -6 L -3 -15 L 0 -11 L 3 -15 L 5 -6" fill="none" stroke="#B45309" stroke-width="2" />
+                  <rect x="-8" y="-1" width="16" height="12" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2" />
+                </g>
+                <!-- 三顆水平串聯電池 -->
+                <g transform="translate(92,148)">
+                  <rect x="-27" y="-13" width="54" height="26" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="8" y="-13" width="19" height="26" rx="3" fill="#F59E0B" />
+                  <rect x="27" y="-6" width="5" height="12" rx="1" fill="#475569" />
+                  <text x="-11" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">－</text>
+                  <text x="17" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">＋</text>
+                </g>
+                <g id="c4-bat1" class="battery-node" transform="translate(160,148)">
+                  <rect x="-27" y="-13" width="54" height="26" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="8" y="-13" width="19" height="26" rx="3" fill="#F59E0B" />
+                  <rect x="27" y="-6" width="5" height="12" rx="1" fill="#475569" />
+                  <text x="-11" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">－</text>
+                  <text x="17" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">＋</text>
+                </g>
+                <g transform="translate(228,148)">
+                  <rect x="-27" y="-13" width="54" height="26" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+                  <rect x="8" y="-13" width="19" height="26" rx="3" fill="#F59E0B" />
+                  <rect x="27" y="-6" width="5" height="12" rx="1" fill="#475569" />
+                  <text x="-11" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">－</text>
+                  <text x="17" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">＋</text>
+                </g>
+                <!-- 斷路警示 -->
+                <g id="c4-warn" class="warn-blink hidden">
+                  <rect x="125" y="126" width="70" height="44" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="2.5" />
+                  <text x="160" y="144" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">斷路！</text>
+                  <text x="160" y="162" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="900">✕</text>
+                </g>
+                <!-- 手指路徑追蹤圓點 -->
+                <circle id="c4-finger" cx="255" cy="148" r="9" fill="#4F46E5" stroke="#fff" stroke-width="2.5" class="hidden" />
+              </svg>
+            </div>
+            <p id="msg-c4" class="text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center">
+              三顆電池排排站串成一排，雖然最亮，但只有一條路！
+            </p>
+            <div class="flex gap-2 mt-2">
+              <button onclick="toggleBattery('c4', true)" class="btn-pop flex-1 bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">
+                抽掉一顆電池
+              </button>
+              <button onclick="toggleBattery('c4', false)" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                復原
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 延伸練習分頁：燈泡串聯 vs. 並聯 -->
+        <div id="bulbCircuitGrid" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 燈泡串聯 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+              <h3 class="font-black text-slate-800 mb-2">燈泡串聯（亮度較暗，壞一顆全滅）</h3>
+              <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <svg viewBox="0 0 300 180" class="w-full h-auto">
+                  <path d="M 50 55 L 250 55 L 250 140 L 50 140 Z" fill="none" stroke="#334155" stroke-width="5" />
+                  <path id="bs-flow" class="current-flow-slow" d="M 190 140 L 250 140 L 250 55 L 50 55 L 50 140 L 110 140" fill="none" stroke="#F59E0B" stroke-width="4" />
+                  <!-- 電池 -->
+                  <g transform="translate(150,140)">
+                    <rect x="-32" y="-13" width="64" height="26" rx="5" fill="#1E293B" />
+                    <rect x="10" y="-13" width="22" height="26" rx="4" fill="#F59E0B" />
+                    <text x="-14" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">－</text>
+                    <text x="21" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">＋</text>
+                  </g>
+                  <!-- 左燈泡 -->
+                  <g transform="translate(105,55)">
+                    <circle id="bs-h1" cx="0" cy="-14" r="20" fill="#FDE68A" opacity="0.55" />
+                    <circle id="bs-b1" cx="0" cy="-14" r="14" fill="#FEF08A" stroke="#CA8A04" stroke-width="2" />
+                    <rect x="-7" y="-2" width="14" height="10" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                    <text id="bs-x1" x="0" y="-9" text-anchor="middle" fill="#DC2626" font-size="18" font-weight="900" class="hidden">✕</text>
+                  </g>
+                  <!-- 右燈泡 -->
+                  <g transform="translate(195,55)">
+                    <circle id="bs-h2" cx="0" cy="-14" r="20" fill="#FDE68A" opacity="0.55" />
+                    <circle id="bs-b2" cx="0" cy="-14" r="14" fill="#FEF08A" stroke="#CA8A04" stroke-width="2" />
+                    <rect x="-7" y="-2" width="14" height="10" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                  </g>
+                </svg>
+              </div>
+              <p id="bs-msg" class="text-xs sm:text-sm font-bold text-slate-600 mt-2">兩個燈泡排同一條路，電力要分著用，所以比較暗。</p>
+              <div class="flex gap-2 mt-2">
+                <button onclick="breakBulb('series', true)" class="btn-pop flex-1 bg-rose-500 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">弄壞左邊燈泡</button>
+                <button onclick="breakBulb('series', false)" class="btn-pop bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">修好</button>
+              </div>
+            </div>
+
+            <!-- 燈泡並聯 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+              <h3 class="font-black text-slate-800 mb-2">燈泡並聯（亮度較亮，壞一顆另一顆照亮）</h3>
+              <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <svg viewBox="0 0 300 180" class="w-full h-auto">
+                  <path d="M 55 45 L 245 45 L 245 145 L 55 145 Z" fill="none" stroke="#334155" stroke-width="5" />
+                  <line x1="55" y1="95" x2="245" y2="95" stroke="#334155" stroke-width="4.5" />
+                  <path id="bp-flow1" class="current-flow" d="M 245 145 L 245 45 L 55 45 L 55 145" fill="none" stroke="#F59E0B" stroke-width="4" />
+                  <path class="current-flow" d="M 245 145 L 245 95 L 55 95 L 55 145" fill="none" stroke="#10B981" stroke-width="4" />
+                  <!-- 電池 -->
+                  <g transform="translate(150,145)">
+                    <rect x="-32" y="-13" width="64" height="26" rx="5" fill="#1E293B" />
+                    <rect x="10" y="-13" width="22" height="26" rx="4" fill="#F59E0B" />
+                    <text x="-14" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">－</text>
+                    <text x="21" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">＋</text>
+                  </g>
+                  <!-- 上燈泡 -->
+                  <g transform="translate(150,45)">
+                    <circle id="bp-h1" class="bulb-halo" cx="0" cy="-14" r="24" fill="#FDE68A" opacity="0.9" />
+                    <circle id="bp-b1" cx="0" cy="-14" r="14" fill="#FEF08A" stroke="#CA8A04" stroke-width="2" />
+                    <rect x="-7" y="-2" width="14" height="10" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                    <text id="bp-x1" x="0" y="-9" text-anchor="middle" fill="#DC2626" font-size="18" font-weight="900" class="hidden">✕</text>
+                  </g>
+                  <!-- 下燈泡 -->
+                  <g transform="translate(150,95)">
+                    <circle class="bulb-halo" cx="0" cy="-14" r="24" fill="#FDE68A" opacity="0.9" />
+                    <circle cx="0" cy="-14" r="14" fill="#FEF08A" stroke="#CA8A04" stroke-width="2" />
+                    <rect x="-7" y="-2" width="14" height="10" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                  </g>
+                </svg>
+              </div>
+              <p id="bp-msg" class="text-xs sm:text-sm font-bold text-slate-600 mt-2">兩個燈泡各有獨立路線，教室日光燈就是用並聯！</p>
+              <div class="flex gap-2 mt-2">
+                <button onclick="breakBulb('parallel', true)" class="btn-pop flex-1 bg-emerald-500 text-white text-xs sm:text-sm font-bold py-2 rounded-xl">弄壞上面燈泡</button>
+                <button onclick="breakBulb('parallel', false)" class="btn-pop bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">修好</button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 text-center font-bold text-indigo-900 text-sm sm:text-base">
+            💡 亮度比較總結：<strong>電池串聯</strong>愈多愈亮；<strong>燈泡並聯</strong>比串聯亮！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡 2：光的反射 — 路邊反光板 ==================== -->
+    <section id="stage-2" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-2">
+              關卡 2 / 6 ． 光的單元
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              光的反射：路邊反光板為什麼會亮亮的？
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(2)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm">▶️ 播放示範動畫</button>
+            <button onclick="speakStage(2)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">🗣️ 唸給小朋友聽</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">⚠️</span>
+            <div>
+              <h3 class="font-black text-red-700 text-sm sm:text-base">原本容易錯在哪（迷思提醒）</h3>
+              <p class="text-xs sm:text-sm text-red-900 mt-0.5">誤以為反光板自己會發光（像路燈一樣），所以以為它不是「光的反射」。</p>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">✨</span>
+            <div>
+              <h3 class="font-black text-emerald-700 text-sm sm:text-base">正確觀念口訣</h3>
+              <p class="text-xs sm:text-sm text-emerald-900 mt-0.5">反光板<strong>沒有電池、不會自己發光</strong>，它是把車燈的光「<strong>彈</strong>」回駕駛眼睛（<strong>光的反射</strong>）！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 夜間道路 SVG 動畫 -->
+        <div class="rounded-2xl overflow-hidden border-2 border-slate-300 shadow-inner">
+          <svg viewBox="0 0 700 280" class="w-full h-auto block">
+            <!-- 夜空與道路 -->
+            <rect width="700" height="280" fill="#0F172A" />
+            <circle cx="90" cy="52" r="22" fill="#FEF08A" opacity="0.9" />
+            <circle cx="99" cy="46" r="19" fill="#0F172A" />
+            <circle cx="240" cy="45" r="2.5" fill="#fff" opacity="0.8" />
+            <circle cx="380" cy="38" r="2" fill="#fff" opacity="0.7" />
+            <circle cx="510" cy="60" r="2.5" fill="#fff" opacity="0.85" />
+            <rect y="205" width="700" height="75" fill="#334155" />
+            <line x1="0" y1="242" x2="700" y2="242" stroke="#F8FAFC" stroke-width="5" stroke-dasharray="30 22" />
+
+            <!-- 光束與反射箭頭 -->
+            <g id="s2-rays">
+              <polygon points="215,172 565,120 565,168" fill="#FDE047" opacity="0.18" />
+              <!-- 入射光 -->
+              <line class="ray-anim" x1="215" y1="170" x2="562" y2="144" stroke="#FACC15" stroke-width="4.5" />
+              <polygon points="560,144 548,137 549,152" fill="#FACC15" />
+              <text x="380" y="138" text-anchor="middle" fill="#FEF08A" font-size="14" font-weight="900">車燈光直線照過去 →</text>
+              <!-- 反射光 -->
+              <line class="ray-anim" x1="562" y1="144" x2="178" y2="132" stroke="#38BDF8" stroke-width="4.5" />
+              <polygon points="175,132 188,125 188,140" fill="#38BDF8" />
+              <text x="380" y="112" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="900">← 光被「彈」回駕駛眼睛（反射！）</text>
+            </g>
+
+            <!-- 可愛汽車 -->
+            <g transform="translate(55,112)">
+              <rect x="0" y="42" width="160" height="48" rx="14" fill="#3B82F6" />
+              <path d="M 32 42 L 56 6 L 116 6 L 136 42 Z" fill="#60A5FA" />
+              <path d="M 62 12 L 110 12 L 126 40 L 58 40 Z" fill="#E0F2FE" />
+              <!-- 駕駛眼睛 -->
+              <circle cx="105" cy="28" r="7" fill="#FDBA74" />
+              <circle cx="108" cy="27" r="2" fill="#0F172A" />
+              <!-- 車頭燈 -->
+              <ellipse id="s2-headlight" cx="158" cy="60" rx="8" ry="11" fill="#FEF08A" />
+              <!-- 輪胎 -->
+              <circle cx="40" cy="92" r="18" fill="#1E293B" stroke="#94A3B8" stroke-width="4" />
+              <circle cx="122" cy="92" r="18" fill="#1E293B" stroke="#94A3B8" stroke-width="4" />
+            </g>
+
+            <!-- 路邊反光板 -->
+            <g id="s2-reflector-group" transform="translate(565,115)">
+              <rect x="-6" y="42" width="12" height="54" fill="#64748B" />
+              <circle id="s2-ref-glow" class="bulb-halo" cx="0" cy="28" r="32" fill="#FB923C" opacity="0.7" />
+              <rect x="-14" y="0" width="28" height="54" rx="6" fill="#F97316" stroke="#FEF08A" stroke-width="3" />
+              <circle cx="0" cy="18" r="7" fill="#FEF08A" />
+              <circle cx="0" cy="36" r="7" fill="#FEF08A" />
+            </g>
+
+            <!-- 無電池標籤 -->
+            <g id="s2-nobat-tag" class="hidden" transform="translate(455,48)">
+              <rect width="215" height="44" rx="12" fill="#FEE2E2" stroke="#EF4444" stroke-width="2.5" />
+              <text x="107" y="28" text-anchor="middle" fill="#DC2626" font-size="14" font-weight="900">🔌 沒有插電、沒有裝電池！</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 互動按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3 mt-4">
+          <button id="s2-light-btn" onclick="toggleHeadlight()" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-5 py-2.5 rounded-xl text-sm">
+            💡 關掉車頭燈
+          </button>
+          <button id="s2-ref-btn" onclick="toggleReflector()" class="btn-pop bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+            🚧 拿掉反光板
+          </button>
+          <button onclick="checkReflectorBattery()" class="btn-pop bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+            🔍 檢查有沒有裝電池
+          </button>
+        </div>
+        <p id="s2-status" class="text-center font-black text-indigo-700 mt-3 text-sm sm:text-base">
+          光的反射原理！車燈照到反光板後反射回駕駛眼睛，所以看起來亮亮的。
+        </p>
+
+        <!-- 生活小辨識翻牌卡 -->
+        <div class="mt-6">
+          <h3 class="font-black text-slate-800 text-base mb-3">🃏 生活小辨識（點卡片翻面看答案！）</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="flip-card h-28 cursor-pointer" onclick="flipCard(this)">
+              <div class="flip-inner">
+                <div class="flip-front bg-orange-50 border-2 border-orange-200 flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-3xl mb-1">🚧</span>
+                  <span class="font-black text-sm text-slate-800">路邊反光板</span>
+                </div>
+                <div class="flip-back bg-emerald-500 text-white flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-2xl font-black">✓ 正確</span>
+                  <span class="text-xs font-bold mt-1">是光的反射！</span>
+                </div>
+              </div>
+            </div>
+            <div class="flip-card h-28 cursor-pointer" onclick="flipCard(this)">
+              <div class="flip-inner">
+                <div class="flip-front bg-yellow-50 border-2 border-yellow-200 flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-3xl mb-1">🦺</span>
+                  <span class="font-black text-sm text-slate-800">衣服反光條</span>
+                </div>
+                <div class="flip-back bg-emerald-500 text-white flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-2xl font-black">✓ 正確</span>
+                  <span class="text-xs font-bold mt-1">是光的反射！</span>
+                </div>
+              </div>
+            </div>
+            <div class="flip-card h-28 cursor-pointer" onclick="flipCard(this)">
+              <div class="flip-inner">
+                <div class="flip-front bg-sky-50 border-2 border-sky-200 flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-3xl mb-1">🪞</span>
+                  <span class="font-black text-sm text-slate-800">鏡子／玻璃帷幕</span>
+                </div>
+                <div class="flip-back bg-emerald-500 text-white flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-2xl font-black">✓ 正確</span>
+                  <span class="text-xs font-bold mt-1">是光的反射！</span>
+                </div>
+              </div>
+            </div>
+            <div class="flip-card h-28 cursor-pointer" onclick="flipCard(this)">
+              <div class="flip-inner">
+                <div class="flip-front bg-purple-50 border-2 border-purple-200 flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-3xl mb-1">🔍</span>
+                  <span class="font-black text-sm text-slate-800">用放大鏡看字</span>
+                </div>
+                <div class="flip-back bg-rose-500 text-white flex flex-col items-center justify-center p-3 text-center">
+                  <span class="text-2xl font-black">✕ 不是</span>
+                  <span class="text-xs font-bold mt-1">這是光的折射喔！</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡 3：青銅鏡 ==================== -->
+    <section id="stage-3" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-teal-100 text-teal-800 px-3 py-1 rounded-full mb-2">
+              關卡 3 / 6 ． 光的單元
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              青銅鏡：為什麼能當鏡子照出人臉？
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(3)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm">▶️ 播放示範動畫</button>
+            <button onclick="speakStage(3)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">🗣️ 唸給小朋友聽</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">⚠️</span>
+            <div>
+              <h3 class="font-black text-red-700 text-sm sm:text-base">原本容易錯在哪（迷思提醒）</h3>
+              <p class="text-xs sm:text-sm text-red-900 mt-0.5">被題目故事中「背面雕有精美紋飾、各種形狀」給吸引，誤以為花紋能當鏡子。</p>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex gap-3 items-start">
+            <span class="text-2xl shrink-0">✨</span>
+            <div>
+              <h3 class="font-black text-emerald-700 text-sm sm:text-base">正確觀念口訣</h3>
+              <p class="text-xs sm:text-sm text-emerald-900 mt-0.5">只有<strong>表面磨得平滑</strong>，光線才會整齊反射、形成清楚的倒影！（背面花紋只是裝飾）</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 切換按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3 mb-4">
+          <button id="s3-front-btn" onclick="setMirrorSide('front')" class="btn-pop bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-sm sm:text-base">
+            ✨ 翻到正面（平滑金屬面）
+          </button>
+          <button id="s3-back-btn" onclick="setMirrorSide('back')" class="btn-pop bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base">
+            🐉 翻到背面（雕刻精美花紋）
+          </button>
+        </div>
+
+        <!-- 青銅鏡反射 SVG 動畫 -->
+        <div class="bg-gradient-to-b from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl overflow-hidden">
+          <svg viewBox="0 0 680 260" class="w-full h-auto block">
+            <!-- 太陽 -->
+            <g transform="translate(80,60)">
+              <circle r="28" fill="#FBBF24" />
+              <circle r="20" fill="#FEF08A" />
+              <text x="0" y="48" text-anchor="middle" fill="#B45309" font-size="13" font-weight="900">太陽光</text>
+            </g>
+
+            <!-- 正面平滑反射 -->
+            <g id="s3-front-scene">
+              <!-- 青銅鏡正面（平滑） -->
+              <ellipse cx="420" cy="135" rx="75" ry="95" fill="#D97706" stroke="#92400E" stroke-width="8" />
+              <ellipse cx="420" cy="135" rx="64" ry="84" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" />
+              <!-- 微笑倒影 -->
+              <g transform="translate(420,135)">
+                <circle cx="0" cy="-10" r="28" fill="#FDBA74" opacity="0.85" />
+                <circle cx="-10" cy="-16" r="3.5" fill="#1E293B" />
+                <circle cx="10" cy="-16" r="3.5" fill="#1E293B" />
+                <path d="M -11 -2 Q 0 10 11 -2" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+              </g>
+              <!-- 平行入射光 -->
+              <line class="ray-anim" x1="115" y1="65" x2="365" y2="105" stroke="#F59E0B" stroke-width="4" />
+              <line class="ray-anim" x1="115" y1="90" x2="365" y2="130" stroke="#F59E0B" stroke-width="4" />
+              <line class="ray-anim" x1="115" y1="115" x2="365" y2="155" stroke="#F59E0B" stroke-width="4" />
+              <!-- 整齊反射光 -->
+              <line class="ray-anim" x1="365" y1="105" x2="210" y2="195" stroke="#10B981" stroke-width="4" />
+              <line class="ray-anim" x1="365" y1="130" x2="210" y2="215" stroke="#10B981" stroke-width="4" />
+              <line class="ray-anim" x1="365" y1="155" x2="210" y2="235" stroke="#10B981" stroke-width="4" />
+              <!-- 標籤 -->
+              <rect x="515" y="95" width="145" height="72" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="2.5" />
+              <text x="587" y="122" text-anchor="middle" fill="#047857" font-size="14" font-weight="900">① 表面磨得平滑</text>
+              <text x="587" y="148" text-anchor="middle" fill="#047857" font-size="16" font-weight="900">✓ 正確答案！</text>
+            </g>
+
+            <!-- 背面凹凸花紋散射 -->
+            <g id="s3-back-scene" class="hidden">
+              <!-- 青銅鏡背面（花紋） -->
+              <ellipse cx="420" cy="135" rx="75" ry="95" fill="#78350F" stroke="#451A03" stroke-width="8" />
+              <ellipse cx="420" cy="135" rx="58" ry="76" fill="#92400E" stroke="#B45309" stroke-width="4" stroke-dasharray="10 6" />
+              <circle cx="420" cy="135" r="24" fill="#B45309" stroke="#F59E0B" stroke-width="3" />
+              <text x="420" y="141" text-anchor="middle" fill="#FEF3C7" font-size="13" font-weight="900">龍紋</text>
+              <!-- 平行入射光 -->
+              <line class="ray-anim" x1="115" y1="65" x2="365" y2="105" stroke="#F59E0B" stroke-width="4" />
+              <line class="ray-anim" x1="115" y1="90" x2="365" y2="130" stroke="#F59E0B" stroke-width="4" />
+              <line class="ray-anim" x1="115" y1="115" x2="365" y2="155" stroke="#F59E0B" stroke-width="4" />
+              <!-- 散亂反射光 -->
+              <line class="ray-anim" x1="365" y1="105" x2="290" y2="25" stroke="#EF4444" stroke-width="4" />
+              <line class="ray-anim" x1="365" y1="130" x2="225" y2="230" stroke="#EF4444" stroke-width="4" />
+              <line class="ray-anim" x1="365" y1="155" x2="335" y2="245" stroke="#EF4444" stroke-width="4" />
+              <!-- 標籤 -->
+              <rect x="508" y="88" width="158" height="86" rx="12" fill="#FEE2E2" stroke="#EF4444" stroke-width="2.5" />
+              <text x="587" y="114" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">②③ 背面紋飾凹凸</text>
+              <text x="587" y="136" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="700">只是裝飾，光會亂射</text>
+              <text x="587" y="160" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="900">✕ 不能當鏡子</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 鋁箔紙平滑 vs 皺皺 滑桿 -->
+        <div class="mt-5 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-black text-slate-800 text-sm sm:text-base">🧪 鋁箔紙比較滑桿：拖曳看看影像有多清楚！</h3>
+            <span id="foilLabel" class="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">平滑的鋁箔紙（清楚！）</span>
+          </div>
+          <input id="foilSlider" type="range" min="0" max="100" value="0" oninput="updateFoil(this.value)" class="w-full accent-indigo-600 h-3 rounded-lg cursor-pointer" />
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 mt-1">
+            <span>平滑（容易照出影像）</span>
+            <span>皺皺的（影像模糊不清）</span>
+          </div>
+          <div class="mt-3 flex items-center justify-center bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 rounded-xl py-4 border border-slate-300">
+            <div id="foilFace" class="text-5xl transition-all duration-150" style="filter: blur(0px); transform: scale(1);">
+              😊
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡 4：拆字記清楚！「節能」vs.「減碳」 ==================== -->
+    <section id="stage-4" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-2">
+              關卡 4 / 6 ． 能源與環保
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              拆字記清楚！「節能」vs.「減碳」
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(4)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm">▶️ 播放示範動畫</button>
+            <button onclick="speakStage(4)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">🗣️ 唸給小朋友聽</button>
+          </div>
+        </div>
+
+        <!-- 視覺化大拆字卡 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-amber-400 flex items-center justify-center text-3xl shrink-0 shadow">⚡</div>
+            <div>
+              <div class="text-2xl font-black text-amber-800">節 <span class="text-amber-600 underline decoration-4">能</span></div>
+              <p class="text-sm font-bold text-amber-900 mt-1">＝ 節約<strong class="text-amber-700">能</strong>源（省電、少開冷氣）</p>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500 flex items-center justify-center text-3xl shrink-0 shadow text-white">🌳</div>
+            <div>
+              <div class="text-2xl font-black text-emerald-800">減 <span class="text-emerald-600 underline decoration-4">碳</span></div>
+              <p class="text-sm font-bold text-emerald-900 mt-1">＝ 減少二氧化<strong class="text-emerald-700">碳</strong>（CO₂）排放量</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動生活儀表板 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+          <div>
+            <h3 class="font-black text-slate-800 text-sm sm:text-base mb-3">👆 點擊環保行為，看看儀表板變化：</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button onclick="applyEcoAction('light')" class="btn-pop bg-white hover:bg-amber-50 border-2 border-amber-300 rounded-xl p-3 text-left font-bold text-sm">
+                💡 隨手關燈
+                <span class="block text-xs text-amber-700 font-normal mt-0.5">節能：降低用電量</span>
+              </button>
+              <button onclick="applyEcoAction('ac')" class="btn-pop bg-white hover:bg-amber-50 border-2 border-amber-300 rounded-xl p-3 text-left font-bold text-sm">
+                ❄️ 冷氣調到 26°C
+                <span class="block text-xs text-amber-700 font-normal mt-0.5">節能：省下更多電力</span>
+              </button>
+              <button onclick="applyEcoAction('bike')" class="btn-pop bg-white hover:bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 text-left font-bold text-sm">
+                🚲 騎腳踏車／走路
+                <span class="block text-xs text-emerald-700 font-normal mt-0.5">減碳：CO₂ 變少</span>
+              </button>
+              <button onclick="applyEcoAction('lesscar')" class="btn-pop bg-white hover:bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 text-left font-bold text-sm">
+                🚌 少開車搭公車
+                <span class="block text-xs text-emerald-700 font-normal mt-0.5">減碳：排放量下降</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-center gap-4 bg-white rounded-xl p-4 border border-slate-200">
+            <div>
+              <div class="flex justify-between text-xs sm:text-sm font-black mb-1">
+                <span>⚡ 用電量錶（節能）</span>
+                <span id="powerMeterText" class="text-amber-600">80%</span>
+              </div>
+              <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="powerMeterBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-500 transition-all duration-500" style="width: 80%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs sm:text-sm font-black mb-1">
+                <span>☁️ CO₂ 煙霧排放（減碳）</span>
+                <span id="co2MeterText" class="text-slate-600">80%</span>
+              </div>
+              <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="co2MeterBar" class="h-full bg-gradient-to-r from-emerald-400 to-slate-500 transition-all duration-500" style="width: 80%"></div>
+              </div>
+              <div id="co2Bubbles" class="flex items-center gap-2 mt-2 text-xl h-8">
+                <span class="smoke-float">💨</span>
+                <span class="smoke-float" style="animation-delay:0.4s">💨</span>
+                <span class="smoke-float" style="animation-delay:0.8s">💨</span>
+                <span class="text-sm font-bold text-emerald-600 ml-auto">🌳 地球正在變涼快！</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 迷你分類小遊戲 -->
+        <div class="mt-5">
+          <h3 class="font-black text-slate-800 text-base mb-2">🎮 迷你分類小遊戲：先點一張卡片，再點它屬於哪一個籃子！</h3>
+          <div id="ecoCardsPool" class="flex flex-wrap gap-2.5 mb-3">
+            <button data-cat="carbon" onclick="selectEcoCard(this)" class="eco-card btn-pop bg-indigo-50 border-2 border-indigo-300 text-indigo-900 font-bold px-4 py-2 rounded-xl text-sm">
+              減少二氧化碳排放量
+            </button>
+            <button data-cat="energy" onclick="selectEcoCard(this)" class="eco-card btn-pop bg-indigo-50 border-2 border-indigo-300 text-indigo-900 font-bold px-4 py-2 rounded-xl text-sm">
+              節約能源
+            </button>
+            <button data-cat="energy" onclick="selectEcoCard(this)" class="eco-card btn-pop bg-indigo-50 border-2 border-indigo-300 text-indigo-900 font-bold px-4 py-2 rounded-xl text-sm">
+              隨手關上不用的電器
+            </button>
+            <button data-cat="carbon" onclick="selectEcoCard(this)" class="eco-card btn-pop bg-indigo-50 border-2 border-indigo-300 text-indigo-900 font-bold px-4 py-2 rounded-xl text-sm">
+              多騎腳踏車或走路替代開車
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div onclick="dropEcoCard('energy')" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 min-h-[96px]">
+              <div class="font-black text-amber-800 text-sm mb-2">⚡ 「節能」籃子（點這裡放入）</div>
+              <div id="basket-energy" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div onclick="dropEcoCard('carbon')" class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 border-2 border-dashed border-emerald-400 rounded-2xl p-3.5 min-h-[96px]">
+              <div class="font-black text-emerald-800 text-sm mb-2">🌳 「減碳」籃子（點這裡放入）</div>
+              <div id="basket-carbon" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          <p id="ecoGameMsg" class="text-sm font-bold text-indigo-700 mt-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡 5：LED 發光二極體小達人 ==================== -->
+    <section id="stage-5" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full mb-2">
+              關卡 5 / 6 ． LED 單元
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              認識 LED 發光二極體小達人
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(5)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm">▶️ 播放示範動畫</button>
+            <button onclick="speakStage(5)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">🗣️ 唸給小朋友聽</button>
+          </div>
+        </div>
+
+        <!-- 四大優點卡片（含劃掉迷思） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-4">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center">
+            <div class="text-3xl mb-1">🤏</div>
+            <h3 class="font-black text-sky-900">1. 體積小</h3>
+            <p class="text-xs text-sky-800 mt-1">迷你身材，紅綠燈和聖誕燈都有它！</p>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+            <div class="text-3xl mb-1">🔋</div>
+            <h3 class="font-black text-emerald-900">2. 用電省</h3>
+            <p class="text-xs text-emerald-800 mt-1">電錶轉超慢，幫地球節能省電！</p>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-center">
+            <div class="text-3xl mb-1">♾️</div>
+            <h3 class="font-black text-indigo-900">3. 壽命長</h3>
+            <p class="text-xs text-rose-600 font-bold line-through mt-1">用過一次就要丟掉！</p>
+            <p class="text-xs text-indigo-800 font-bold mt-0.5">✓ 可以用很久很久！</p>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center cursor-pointer" onclick="triggerLedDrop()">
+            <div id="ledDropIcon" class="text-3xl mb-1 inline-block">🛡️</div>
+            <h3 class="font-black text-amber-900">4. 不易破碎</h3>
+            <p class="text-xs text-rose-600 font-bold line-through mt-1">容易破碎！</p>
+            <p class="text-xs text-amber-800 font-bold mt-0.5">（點我測試耐摔彈跳！）</p>
+          </div>
+        </div>
+
+        <!-- 互動：LED 長腳短腳接接看實驗 -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-black text-slate-800 text-base">🔌 LED 長腳短腳接接看實驗</h3>
+            <div class="flex gap-2">
+              <button onclick="setLedConnect('right')" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                ✓ 正常接法（長腳接＋）
+              </button>
+              <button onclick="setLedConnect('wrong')" class="btn-pop bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                ✕ 接反了（長腳接－）
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <svg viewBox="0 0 600 185" class="w-full h-auto block">
+              <!-- 電線 -->
+              <path id="led-wire-l" d="M 180 120 L 180 155 L 420 155 L 420 110" fill="none" stroke="#334155" stroke-width="5" />
+              <path id="led-flow" class="current-flow" d="M 420 110 L 420 155 L 180 155 L 180 120" fill="none" stroke="#F59E0B" stroke-width="4" />
+              <!-- 電池 -->
+              <g id="led-battery" transform="translate(300,155)">
+                <rect x="-42" y="-16" width="84" height="32" rx="6" fill="#1E293B" />
+                <rect id="led-bat-pos" x="14" y="-16" width="28" height="32" rx="5" fill="#F59E0B" />
+                <text id="led-bat-txt-r" x="28" y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">＋</text>
+                <text id="led-bat-txt-l" x="-22" y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">－</text>
+              </g>
+              <!-- LED 燈珠 -->
+              <g transform="translate(300,68)">
+                <circle id="led-glow" class="bulb-halo" cx="0" cy="-12" r="46" fill="#A78BFA" opacity="0.5" />
+                <path id="led-dome" d="M -24 12 L -24 -12 A 24 24 0 0 1 24 -12 L 24 12 Z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="3" />
+                <rect x="-28" y="12" width="56" height="8" rx="3" fill="#7C3AED" />
+                <!-- 長腳（左邊接短腳或右邊接長腳，固定視覺清晰標示） -->
+                <line x1="-12" y1="20" x2="-12" y2="54" stroke="#64748B" stroke-width="5" />
+                <text x="-48" y="42" fill="#475569" font-size="13" font-weight="900">短腳(－)</text>
+                <line x1="12" y1="20" x2="12" y2="70" stroke="#64748B" stroke-width="5" />
+                <text x="24" y="42" fill="#D97706" font-size="13" font-weight="900">長腳(＋)</text>
+              </g>
+              <!-- 連接導線 -->
+              <path d="M 288 120 L 180 120" fill="none" stroke="#334155" stroke-width="4.5" />
+              <path d="M 312 110 L 420 110" fill="none" stroke="#334155" stroke-width="4.5" />
+            </svg>
+          </div>
+          <p id="led-status" class="text-center font-black text-emerald-700 mt-3 text-sm sm:text-base">
+            ✨ 接對了！長腳接正極（＋）、短腳接負極（－），LED 發出亮麗彩光！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡 6：用電安全量表 ＆ 審題偵探紅圈 ==================== -->
+    <section id="stage-6" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-100 text-rose-800 px-3 py-1 rounded-full mb-2">
+              關卡 6 / 6 ． 安全與審題
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              用電安全量表 ＆ 審題偵探紅圈
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playStageDemo(6)" class="btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm">▶️ 播放示範動畫</button>
+            <button onclick="speakStage(6)" class="tts-btn btn-pop bg-teal-500 hover:bg-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">🗣️ 唸給小朋友聽</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
+          <!-- 左半部：危險電壓量表 -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+            <h3 class="font-black text-slate-800 text-base mb-3">🌡️ 危險電壓溫度計（點按鈕查看）</h3>
+            <div class="space-y-2.5">
+              <button onclick="setVoltageLevel('safe')" class="w-full btn-pop bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 rounded-xl p-3 text-left flex items-center justify-between">
+                <span class="font-black text-emerald-900 text-sm">🟢 乾電池串聯實驗（約 3V）</span>
+                <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-emerald-700">安全區</span>
+              </button>
+              <button onclick="setVoltageLevel('danger')" class="w-full btn-pop bg-orange-100 hover:bg-orange-200 border-2 border-orange-400 rounded-xl p-3 text-left flex items-center justify-between">
+                <span class="font-black text-orange-900 text-sm">🟠 家裡插座 / 冷氣未拔插頭（110V~220V）</span>
+                <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-orange-700">危險區</span>
+              </button>
+              <button onclick="setVoltageLevel('extreme')" class="w-full btn-pop bg-rose-100 hover:bg-rose-200 border-2 border-rose-500 rounded-xl p-3 text-left flex items-center justify-between">
+                <span class="font-black text-rose-900 text-sm">🔴 路旁電線桿斷落的電線（高壓電！）</span>
+                <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-rose-700">極度危險</span>
+              </button>
+            </div>
+
+            <div class="mt-4 bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden mb-2 border border-slate-200">
+                <div id="voltBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 22%"></div>
+              </div>
+              <p id="voltDesc" class="text-xs sm:text-sm font-bold text-emerald-800">
+                36V 以下為安全範圍。兩顆乾電池約 3V，不會有生命危險（✓），但仍須遵守實驗規範喔！
+              </p>
+            </div>
+          </div>
+
+          <!-- 右半部：審題偵探放大鏡 -->
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-black text-indigo-900 text-base">🔍 審題偵探放大鏡</h3>
+              <button onclick="catchTraps()" class="btn-pop bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-1.5 rounded-xl text-xs sm:text-sm">
+                放大鏡抓陷阱！
+              </button>
+            </div>
+            <p class="text-xs text-indigo-800 font-bold mb-3">考卷上看到否定詞，一定要先用紅筆圈起來再選答案！</p>
+            <div id="trapList" class="space-y-3 text-sm sm:text-base font-bold text-slate-800">
+              <div class="bg-white rounded-xl p-3 border border-indigo-100">
+                1. 以下哪一項 <span class="trap-word inline-block px-1.5 relative">不是</span> 發光二極體的優點？
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-100">
+                2. 下列有關發光二極體的敘述，哪一項 <span class="trap-word inline-block px-1.5 relative">錯誤</span> ？
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-100">
+                3. 下列哪一種情形 <span class="trap-word inline-block px-1.5 relative">不會</span> 發生觸電意外？
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-100">
+                4. 下列哪一種觸電程度 <span class="trap-word inline-block px-1.5 relative">不會</span> 有生命危險？
+              </div>
+            </div>
+            <p id="trapMsg" class="text-xs sm:text-sm font-black text-rose-600 mt-3 hidden">
+              ⭕ 太棒了！先圈「不是、錯誤、不會」，就不容易掉進題目陷阱囉！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 最終關卡：觀念大改造闖關測驗 ==================== -->
+    <section id="stage-7" class="stage-panel space-y-5">
+      <div class="card-cute p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-1.5">
+              最終關卡 ． 總複習
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+              🏆 觀念大改造闖關測驗（共 6 題）
+            </h2>
+          </div>
+          <span id="quizScoreTag" class="text-sm font-black bg-indigo-100 text-indigo-800 px-4 py-1.5 rounded-full">
+            目前得分：0 / 6
+          </span>
+        </div>
+
+        <div id="quizContainer" class="space-y-4">
+          <!-- 由 JS 動態產生題目 -->
+        </div>
+
+        <!-- 測驗結算區 -->
+        <div id="quizResult" class="hidden mt-6 text-center bg-gradient-to-br from-amber-50 to-emerald-50 border-2 border-amber-300 rounded-2xl p-6 pop-in">
+          <div id="resultBadge" class="text-6xl mb-2">🎓</div>
+          <h3 id="resultTitle" class="text-2xl font-black text-slate-800"></h3>
+          <p id="resultDesc" class="text-sm sm:text-base font-bold text-slate-600 mt-1"></p>
+          <button onclick="resetQuiz()" class="btn-pop mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
+            🔄 重新挑戰測驗
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部上一關 / 下一關導覽 -->
+    <div class="flex items-center justify-between gap-3 mt-6 pb-8">
+      <button id="prevStageBtn" onclick="goStage(currentStage - 1)" class="btn-pop bg-white hover:bg-slate-100 text-slate-800 font-black px-5 py-3 rounded-2xl border-2 border-slate-200 text-sm sm:text-base disabled:opacity-40">
+        ← 上一關
+      </button>
+      <button id="markDoneBtn" onclick="markStageDone(currentStage)" class="btn-pop bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-black px-4 py-3 rounded-2xl border-2 border-emerald-300 text-xs sm:text-sm">
+        ✓ 我學會這關了！
+      </button>
+      <button id="nextStageBtn" onclick="goStage(currentStage + 1)" class="btn-pop bg-indigo-600 hover:bg-indigo-700 text-white font-black px-5 py-3 rounded-2xl text-sm sm:text-base disabled:opacity-40">
+        下一關 →
+      </button>
+    </div>
+  </main>
+
+  <script>
+    // ==================== 全域狀態與音效/語音 ====================
+    const STAGES = [
+      { id: 1, title: '1. 電池串並聯' },
+      { id: 2, title: '2. 路邊反光板' },
+      { id: 3, title: '3. 青銅鏡' },
+      { id: 4, title: '4. 節能與減碳' },
+      { id: 5, title: '5. LED 達人' },
+      { id: 6, title: '6. 用電安全' },
+      { id: 7, title: '🏆 總複習測驗' }
+    ];
+
+    const STAGE_SPEECH = {
+      1: '電池串聯像排排站，只有一條路，拿掉一顆就會變斷路，燈泡不會亮。電池並聯有兩條以上的路，拿掉一顆，還有別條通路，燈泡還是會亮！',
+      2: '路邊反光板沒有插電也沒有裝電池，它不會自己發光。晚上車燈照過去，光被反光板彈回駕駛的眼睛，這就是光的反射！',
+      3: '青銅鏡能當鏡子，是因為它的正面表面磨得非常平滑，光線會整齊反射出微笑的臉。背面的花紋只是裝飾，光線照到會亂射，不能當鏡子喔！',
+      4: '把節能減碳拆開來記！節能就是節約能源，例如隨手關燈、冷氣調二十六度；減碳就是減少二氧化碳排放量，例如多騎腳踏車或走路。',
+      5: '發光二極體就是LED，它的四大優點是體積小、用電省、壽命長、而且不容易破碎！記得長腳要接電池正極，短腳接負極，才會發亮喔！',
+      6: '三十六伏特以下是安全電壓，做乾電池實驗不會有生命危險。但家裡插座和電線桿斷落的電線都超過安全電壓，絕對不能亂碰！考試看到不是、錯誤、不會，一定要先圈起來！'
+    };
+
+    let currentStage = 1;
+    let completedStages = new Set();
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Web Audio API 清脆音效
+    function playTone(type = 'ok') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = soundEnabled ? '音效開' : '音效關';
+    }
+
+    // Web Speech API 朗讀
+    function speakStage(id) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = STAGE_SPEECH[id] || '';
+      if (!text) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 隱藏語音按鈕（若瀏覽器不支援）
+    if (!('speechSynthesis' in window)) {
+      document.querySelectorAll('.tts-btn').forEach(b => b.style.display = 'none');
+    }
+
+    // 彩紙慶祝動畫
+    function launchConfetti() {
+      const colors = ['#F59E0B', '#10B981', '#4F46E5', '#EF4444', '#EC4899', '#38BDF8'];
+      for (let i = 0; i < 36; i++) {
+        const div = document.createElement('div');
+        div.className = 'confetti-piece';
+        div.style.left = Math.random() * 100 + 'vw';
+        div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        div.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        div.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 3100);
+      }
+    }
+
+    // ==================== 導覽列渲染與切換 ====================
+    function renderNav() {
+      const nav = document.getElementById('stageNav');
+      nav.innerHTML = STAGES.map(s => {
+        const isActive = s.id === currentStage;
+        const isDone = completedStages.has(s.id);
+        return `
+          <button onclick="goStage(${s.id})"
+            class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition
+            ${isActive ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm' : isDone ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300'}">
+            ${isDone ? '<span class="text-emerald-500 font-black">✓</span>' : ''}
+            <span>${s.title}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('progressBadge').textContent = `進度：${completedStages.size} / 7`;
+      document.getElementById('prevStageBtn').disabled = currentStage === 1;
+      document.getElementById('nextStageBtn').disabled = currentStage === 7;
+    }
+
+    function goStage(num) {
+      if (num < 1 || num > 7) return;
+      currentStage = num;
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`stage-${num}`).classList.add('active');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markStageDone(num) {
+      completedStages.add(num);
+      playTone('ok');
+      renderNav();
+    }
+
+    // ==================== 關卡 1：電池串並聯邏輯 ====================
+    function switchCircuitTab(tab) {
+      const bGrid = document.getElementById('batteryCircuitGrid');
+      const lGrid = document.getElementById('bulbCircuitGrid');
+      const bBtn = document.getElementById('tabBatteryBtn');
+      const lBtn = document.getElementById('tabBulbBtn');
+      const actions = document.getElementById('batteryGlobalActions');
+      if (tab === 'battery') {
+        bGrid.classList.remove('hidden');
+        lGrid.classList.add('hidden');
+        actions.classList.remove('hidden');
+        bBtn.className = 'px-4 py-2 rounded-xl text-sm font-black bg-indigo-600 text-white shadow-sm transition';
+        lBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-indigo-600 transition';
+      } else {
+        bGrid.classList.add('hidden');
+        lGrid.classList.remove('hidden');
+        actions.classList.add('hidden');
+        lBtn.className = 'px-4 py-2 rounded-xl text-sm font-black bg-indigo-600 text-white shadow-sm transition';
+        bBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-indigo-600 transition';
+      }
+    }
+
+    function toggleBattery(id, remove) {
+      const bat = document.getElementById(`${id}-bat1`);
+      const bulb = document.getElementById(`${id}-bulb`);
+      const halo = document.getElementById(`${id}-halo`);
+      const badge = document.getElementById(`badge-${id}`);
+      const msg = document.getElementById(`msg-${id}`);
+
+      if (id === 'c1' || id === 'c4') {
+        const flow = document.getElementById(`${id}-flow`);
+        const warn = document.getElementById(`${id}-warn`);
+        if (remove) {
+          bat.classList.add(id === 'c1' ? 'battery-removed-x' : 'battery-removed');
+          flow.classList.add('current-stopped');
+          warn.classList.remove('hidden');
+          bulb.setAttribute('fill', '#CBD5E1');
+          bulb.setAttribute('stroke', '#64748B');
+          halo.style.opacity = '0';
+          badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+          badge.textContent = '斷路 ✕';
+          msg.textContent = '只有一條路 → 拿掉一顆變斷路 → 不會亮（打 ✕）';
+          msg.className = 'text-xs sm:text-sm font-black text-rose-600 mt-2.5 min-h-[2.5rem] flex items-center';
+          playTone('warn');
+        } else {
+          bat.classList.remove('battery-removed-x', 'battery-removed');
+          flow.classList.remove('current-stopped');
+          warn.classList.add('hidden');
+          bulb.setAttribute('fill', '#FEF08A');
+          bulb.setAttribute('stroke', '#CA8A04');
+          halo.style.opacity = '0.9';
+          badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          badge.textContent = '通路中';
+          msg.textContent = '電池放回去了，恢復成通路，燈泡亮起來！';
+          msg.className = 'text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center';
+          playTone('ok');
+        }
+      } else {
+        const flow1 = document.getElementById(`${id}-flow1`);
+        const info = document.getElementById(`${id}-info`);
+        if (remove) {
+          bat.classList.add('battery-removed');
+          flow1.classList.add('current-stopped');
+          info.classList.remove('hidden');
+          badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+          badge.textContent = '還是會亮 ✓';
+          msg.textContent = '有多條路 → 還有別條通路 → 還是會亮（打 ✓）';
+          msg.className = 'text-xs sm:text-sm font-black text-emerald-700 mt-2.5 min-h-[2.5rem] flex items-center';
+          playTone('ok');
+        } else {
+          bat.classList.remove('battery-removed');
+          flow1.classList.remove('current-stopped');
+          info.classList.add('hidden');
+          badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          badge.textContent = '通路中';
+          msg.textContent = '全部電池都在工作，電力持續流動中！';
+          msg.className = 'text-xs sm:text-sm font-bold text-slate-600 mt-2.5 min-h-[2.5rem] flex items-center';
+          playTone('ok');
+        }
+      }
+    }
+
+    function testAllBatteries() {
+      ['c1', 'c2', 'c3', 'c4'].forEach(id => toggleBattery(id, true));
+    }
+    function resetAllBatteries() {
+      ['c1', 'c2', 'c3', 'c4'].forEach(id => toggleBattery(id, false));
+    }
+
+    // 手指畫路徑動畫
+    function traceFingerAll() {
+      ['c1', 'c2', 'c3', 'c4'].forEach(id => {
+        const f = document.getElementById(`${id}-finger`);
+        f.classList.remove('hidden');
+        f.classList.remove('shake-it');
+        const removed = document.getElementById(`${id}-bat1`).classList.contains('battery-removed') ||
+                        document.getElementById(`${id}-bat1`).classList.contains('battery-removed-x');
+        if ((id === 'c1' || id === 'c4') && removed) {
+          f.classList.add('shake-it');
+        }
+        setTimeout(() => f.classList.add('hidden'), 1400);
+      });
+      playTone('ok');
+    }
+
+    // 延伸：燈泡串並聯
+    function breakBulb(mode, isBreak) {
+      if (mode === 'series') {
+        const flow = document.getElementById('bs-flow');
+        const b1 = document.getElementById('bs-b1');
+        const b2 = document.getElementById('bs-b2');
+        const h1 = document.getElementById('bs-h1');
+        const h2 = document.getElementById('bs-h2');
+        const x1 = document.getElementById('bs-x1');
+        const msg = document.getElementById('bs-msg');
+        if (isBreak) {
+          flow.classList.add('current-stopped');
+          b1.setAttribute('fill', '#CBD5E1');
+          b2.setAttribute('fill', '#CBD5E1');
+          h1.style.opacity = '0'; h2.style.opacity = '0';
+          x1.classList.remove('hidden');
+          msg.textContent = '串聯只有一條路，壞掉一顆，兩顆就一起熄滅！';
+          msg.className = 'text-xs sm:text-sm font-black text-rose-600 mt-2';
+          playTone('warn');
+        } else {
+          flow.classList.remove('current-stopped');
+          b1.setAttribute('fill', '#FEF08A');
+          b2.setAttribute('fill', '#FEF08A');
+          h1.style.opacity = '0.55'; h2.style.opacity = '0.55';
+          x1.classList.add('hidden');
+          msg.textContent = '兩個燈泡排同一條路，電力要分著用，所以比較暗。';
+          msg.className = 'text-xs sm:text-sm font-bold text-slate-600 mt-2';
+          playTone('ok');
+        }
+      } else {
+        const flow1 = document.getElementById('bp-flow1');
+        const b1 = document.getElementById('bp-b1');
+        const h1 = document.getElementById('bp-h1');
+        const x1 = document.getElementById('bp-x1');
+        const msg = document.getElementById('bp-msg');
+        if (isBreak) {
+          flow1.classList.add('current-stopped');
+          b1.setAttribute('fill', '#CBD5E1');
+          h1.style.opacity = '0';
+          x1.classList.remove('hidden');
+          msg.textContent = '上面壞掉了，但下面那顆有自己的路，依然亮晶晶！';
+          msg.className = 'text-xs sm:text-sm font-black text-emerald-700 mt-2';
+          playTone('ok');
+        } else {
+          flow1.classList.remove('current-stopped');
+          b1.setAttribute('fill', '#FEF08A');
+          h1.style.opacity = '0.9';
+          x1.classList.add('hidden');
+          msg.textContent = '兩個燈泡各有獨立路線，教室日光燈就是用並聯！';
+          msg.className = 'text-xs sm:text-sm font-bold text-slate-600 mt-2';
+          playTone('ok');
+        }
+      }
+    }
+
+    // ==================== 關卡 2：光的反射 — 反光板 ====================
+    let s2LightOn = true;
+    let s2RefOn = true;
+    function updateS2Scene() {
+      const rays = document.getElementById('s2-rays');
+      const hl = document.getElementById('s2-headlight');
+      const refGroup = document.getElementById('s2-reflector-group');
+      const refGlow = document.getElementById('s2-ref-glow');
+      const status = document.getElementById('s2-status');
+      hl.setAttribute('fill', s2LightOn ? '#FEF08A' : '#475569');
+      refGroup.style.opacity = s2RefOn ? '1' : '0.12';
+      if (s2LightOn && s2RefOn) {
+        rays.style.opacity = '1';
+        refGlow.style.opacity = '0.8';
+        status.textContent = '光的反射原理！車燈照到反光板後反射回駕駛眼睛，所以看起來亮亮的。';
+        status.className = 'text-center font-black text-indigo-700 mt-3 text-sm sm:text-base';
+      } else if (!s2LightOn) {
+        rays.style.opacity = '0';
+        refGlow.style.opacity = '0';
+        status.textContent = '車燈關掉了，反光板立刻變暗！證明它沒有自己發光，不是光源。';
+        status.className = 'text-center font-black text-slate-600 mt-3 text-sm sm:text-base';
+      } else {
+        rays.style.opacity = '0';
+        status.textContent = '拿掉反光板了，沒有東西把車燈光反射回來。';
+        status.className = 'text-center font-black text-rose-600 mt-3 text-sm sm:text-base';
+      }
+    }
+    function toggleHeadlight() {
+      s2LightOn = !s2LightOn;
+      document.getElementById('s2-light-btn').textContent = s2LightOn ? '💡 關掉車頭燈' : '💡 打開車頭燈';
+      playTone('ok');
+      updateS2Scene();
+    }
+    function toggleReflector() {
+      s2RefOn = !s2RefOn;
+      document.getElementById('s2-ref-btn').textContent = s2RefOn ? '🚧 拿掉反光板' : '🚧 裝上反光板';
+      playTone('ok');
+      updateS2Scene();
+    }
+    function checkReflectorBattery() {
+      const tag = document.getElementById('s2-nobat-tag');
+      tag.classList.remove('hidden');
+      playTone('warn');
+      setTimeout(() => tag.classList.add('hidden'), 2800);
+    }
+    function flipCard(el) {
+      el.classList.toggle('flipped');
+      playTone('ok');
+    }
+
+    // ==================== 關卡 3：青銅鏡 ====================
+    function setMirrorSide(side) {
+      const front = document.getElementById('s3-front-scene');
+      const back = document.getElementById('s3-back-scene');
+      const fBtn = document.getElementById('s3-front-btn');
+      const bBtn = document.getElementById('s3-back-btn');
+      if (side === 'front') {
+        front.classList.remove('hidden');
+        back.classList.add('hidden');
+        fBtn.className = 'btn-pop bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-sm sm:text-base';
+        bBtn.className = 'btn-pop bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base';
+        playTone('ok');
+      } else {
+        front.classList.add('hidden');
+        back.classList.remove('hidden');
+        bBtn.className = 'btn-pop bg-rose-500 text-white font-black px-5 py-2.5 rounded-xl text-sm sm:text-base';
+        fBtn.className = 'btn-pop bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base';
+        playTone('warn');
+      }
+    }
+    function updateFoil(val) {
+      const blur = (val / 100) * 6;
+      const face = document.getElementById('foilFace');
+      const label = document.getElementById('foilLabel');
+      face.style.filter = `blur(${blur.toFixed(1)}px)`;
+      if (val < 35) {
+        label.textContent = '平滑的鋁箔紙（影像清楚！）';
+        label.className = 'text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        label.textContent = '皺皺的鋁箔紙（光亂射，變模糊！）';
+        label.className = 'text-xs font-black px-3 py-1 rounded-full bg-rose-100 text-rose-700';
+      }
+    }
+
+    // ==================== 關卡 4：節能減碳 ====================
+    let powerVal = 80;
+    let co2Val = 80;
+    function applyEcoAction(type) {
+      if (type === 'light' || type === 'ac') {
+        powerVal = Math.max(15, powerVal - 15);
+        document.getElementById('powerMeterBar').style.width = powerVal + '%';
+        document.getElementById('powerMeterText').textContent = powerVal + '%';
+      } else {
+        co2Val = Math.max(15, co2Val - 15);
+        document.getElementById('co2MeterBar').style.width = co2Val + '%';
+        document.getElementById('co2MeterText').textContent = co2Val + '%';
+      }
+      playTone('ok');
+    }
+
+    let selectedEcoBtn = null;
+    function selectEcoCard(btn) {
+      document.querySelectorAll('.eco-card').forEach(b => b.classList.remove('ring-4', 'ring-amber-400'));
+      selectedEcoBtn = btn;
+      btn.classList.add('ring-4', 'ring-amber-400');
+      playTone('ok');
+    }
+    function dropEcoCard(target) {
+      const msg = document.getElementById('ecoGameMsg');
+      if (!selectedEcoBtn) {
+        msg.textContent = '請先點選上面的一張卡片喔！';
+        return;
+      }
+      if (selectedEcoBtn.dataset.cat === target) {
+        const clone = selectedEcoBtn.cloneNode(true);
+        clone.className = 'pop-in bg-white border border-slate-200 px-3 py-1 rounded-lg text-xs font-black text-slate-800 shadow-sm';
+        clone.onclick = null;
+        document.getElementById(`basket-${target}`).appendChild(clone);
+        selectedEcoBtn.remove();
+        selectedEcoBtn = null;
+        msg.textContent = '🎉 答對了！分得非常正確！';
+        msg.className = 'text-sm font-black text-emerald-700 mt-2';
+        playTone('ok');
+      } else {
+        selectedEcoBtn.classList.add('shake-it');
+        setTimeout(() => selectedEcoBtn && selectedEcoBtn.classList.remove('shake-it'), 450);
+        msg.textContent = '再想一想喔！「能」是節約能源，「碳」是二氧化碳！';
+        msg.className = 'text-sm font-black text-rose-600 mt-2';
+        playTone('warn');
+      }
+    }
+
+    // ==================== 關卡 5：LED 達人 ====================
+    function triggerLedDrop() {
+      const icon = document.getElementById('ledDropIcon');
+      icon.classList.remove('led-bounce');
+      void icon.offsetWidth;
+      icon.classList.add('led-bounce');
+      playTone('ok');
+    }
+    function setLedConnect(mode) {
+      const glow = document.getElementById('led-glow');
+      const dome = document.getElementById('led-dome');
+      const flow = document.getElementById('led-flow');
+      const status = document.getElementById('led-status');
+      const posTxtR = document.getElementById('led-bat-txt-r');
+      const posTxtL = document.getElementById('led-bat-txt-l');
+      const posRect = document.getElementById('led-bat-pos');
+
+      if (mode === 'right') {
+        glow.style.opacity = '0.6';
+        dome.setAttribute('fill', '#C4B5FD');
+        flow.classList.remove('current-stopped');
+        posRect.setAttribute('x', '14');
+        posTxtR.textContent = '＋';
+        posTxtL.textContent = '－';
+        status.textContent = '✨ 接對了！長腳接正極（＋）、短腳接負極（－），LED 發出亮麗彩光！';
+        status.className = 'text-center font-black text-emerald-700 mt-3 text-sm sm:text-base';
+        playTone('ok');
+      } else {
+        glow.style.opacity = '0';
+        dome.setAttribute('fill', '#E2E8F0');
+        flow.classList.add('current-stopped');
+        posRect.setAttribute('x', '-42');
+        posTxtR.textContent = '－';
+        posTxtL.textContent = '＋';
+        status.textContent = '😅 LED 只讓電流走單行道喔！長腳接正極、短腳接負極才會亮。';
+        status.className = 'text-center font-black text-rose-600 mt-3 text-sm sm:text-base';
+        playTone('warn');
+      }
+    }
+
+    // ==================== 關卡 6：用電安全 ＆ 審題偵探 ====================
+    function setVoltageLevel(level) {
+      const bar = document.getElementById('voltBar');
+      const desc = document.getElementById('voltDesc');
+      if (level === 'safe') {
+        bar.style.width = '22%';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-500';
+        desc.textContent = '36V 以下為安全範圍。兩顆乾電池約 3V，不會有生命危險（✓），但仍須遵守實驗規範喔！';
+        desc.className = 'text-xs sm:text-sm font-bold text-emerald-800';
+        playTone('ok');
+      } else if (level === 'danger') {
+        bar.style.width = '68%';
+        bar.className = 'h-full bg-orange-500 transition-all duration-500';
+        desc.textContent = '110V～220V 超過安全電壓！修理冷氣沒拔插頭、碰裸露電線都有觸電危險（✕）。';
+        desc.className = 'text-xs sm:text-sm font-bold text-orange-800';
+        playTone('warn');
+      } else {
+        bar.style.width = '100%';
+        bar.className = 'h-full bg-rose-600 warn-blink transition-all duration-500';
+        desc.textContent = '⚠️ 極度危險！馬路旁電線桿斷落的電線電壓極高，外表看不出是否通電，絕對不能用手撿起（✕）！';
+        desc.className = 'text-xs sm:text-sm font-black text-rose-700';
+        playTone('warn');
+      }
+    }
+
+    function catchTraps() {
+      document.querySelectorAll('.trap-word').forEach(el => {
+        el.style.color = '#DC2626';
+        el.style.fontWeight = '900';
+        el.style.border = '3px solid #EF4444';
+        el.style.borderRadius = '9999px';
+        el.style.backgroundColor = '#FEE2E2';
+        el.classList.add('pop-in');
+      });
+      document.getElementById('trapMsg').classList.remove('hidden');
+      playTone('ok');
+    }
+
+    // ==================== 自動示範動畫 ====================
+    function playStageDemo(stageId) {
+      if (stageId === 1) {
+        resetAllBatteries();
+        setTimeout(() => testAllBatteries(), 500);
+        setTimeout(() => traceFingerAll(), 1300);
+      } else if (stageId === 2) {
+        s2LightOn = false; updateS2Scene();
+        setTimeout(() => { s2LightOn = true; updateS2Scene(); }, 900);
+        setTimeout(() => checkReflectorBattery(), 1600);
+      } else if (stageId === 3) {
+        setMirrorSide('back');
+        setTimeout(() => setMirrorSide('front'), 1300);
+      } else if (stageId === 4) {
+        applyEcoAction('light');
+        setTimeout(() => applyEcoAction('bike'), 650);
+      } else if (stageId === 5) {
+        triggerLedDrop();
+        setLedConnect('wrong');
+        setTimeout(() => setLedConnect('right'), 1200);
+      } else if (stageId === 6) {
+        setVoltageLevel('extreme');
+        setTimeout(() => catchTraps(), 800);
+      }
+    }
+
+    // ==================== 最終關卡：6 題闖關測驗 ====================
+    const QUIZ_DATA = [
+      {
+        q: '電池「並聯」（例如兩顆電池正接正、負接負）時，拿掉其中一顆電池，燈泡還會發光嗎？',
+        opts: ['不會發光（斷路）', '還是會發光（仍有別條通路）'],
+        ans: 1,
+        stage: 1,
+        tip: '電池並聯有多條路，拿掉一顆還有另一顆可以通電喔！'
+      },
+      {
+        q: '道路兩旁裝設反光板，主要是應用光的哪一種特性？',
+        opts: ['光的反射', '反光板自己裝電池發光'],
+        ans: 0,
+        stage: 2,
+        tip: '反光板沒有電池，是把車燈的光反射回駕駛眼睛。'
+      },
+      {
+        q: '古代青銅鏡是具備哪一個條件，才能當作鏡子照出人臉？',
+        opts: ['表面磨得平滑', '背面雕有精美花紋'],
+        ans: 0,
+        stage: 3,
+        tip: '只有表面平滑，光線才會整齊反射形成清楚影像。'
+      },
+      {
+        q: '「節能減碳」中的「減碳」是指什麼意思？',
+        opts: ['節約能源', '減少二氧化碳排放量'],
+        ans: 1,
+        stage: 4,
+        tip: '「節能」是節約能源；「減碳」是減少二氧化碳排放量！'
+      },
+      {
+        q: '以下哪一項「不是」發光二極體（LED）的優點？',
+        opts: ['體積小、用電省、壽命長', '容易破碎且用一次就要丟'],
+        ans: 1,
+        stage: 5,
+        tip: 'LED 非常耐用不易破碎，而且可以用很久很久喔！'
+      },
+      {
+        q: '下列哪一種觸電情形「不會」有生命危險？',
+        opts: ['做兩顆乾電池串聯實驗摸到通路', '用手撿起路旁斷落的電線'],
+        ans: 0,
+        stage: 6,
+        tip: '乾電池電壓遠低於 36V 安全電壓，路旁斷落電線則有高壓電非常危險！'
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = QUIZ_DATA.map((item, idx) => `
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4" id="qbox-${idx}">
+          <div class="font-black text-slate-800 text-sm sm:text-base mb-3">
+            <span class="inline-block bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full mr-1.5">Q${idx + 1}</span>
+            ${item.q}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${item.opts.map((opt, oIdx) => `
+              <button onclick="answerQuiz(${idx}, ${oIdx})"
+                class="qbtn-${idx} btn-pop bg-white hover:bg-indigo-50 border-2 border-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-left text-sm">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="qfb-${idx}" class="mt-2.5 text-xs sm:text-sm font-bold hidden"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== undefined) return;
+      const item = QUIZ_DATA[qIdx];
+      const isRight = oIdx === item.ans;
+      quizAnswers[qIdx] = isRight;
+
+      document.querySelectorAll(`.qbtn-${qIdx}`).forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.ans) {
+          btn.className = 'btn-pop bg-emerald-500 text-white border-2 border-emerald-600 font-black py-2.5 px-4 rounded-xl text-left text-sm';
+        } else if (idx === oIdx && !isRight) {
+          btn.className = 'btn-pop bg-rose-500 text-white border-2 border-rose-600 font-black py-2.5 px-4 rounded-xl text-left text-sm';
+        }
+      });
+
+      const fb = document.getElementById(`qfb-${qIdx}`);
+      fb.classList.remove('hidden');
+      if (isRight) {
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-black text-emerald-700 pop-in';
+        fb.textContent = `🎉 答對了！${item.tip}`;
+        playTone('ok');
+      } else {
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-black text-rose-600 flex flex-wrap items-center gap-2';
+        fb.innerHTML = `<span>💡 差一點點！${item.tip}</span>
+          <button onclick="goStage(${item.stage})" class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg text-xs underline">回關卡 ${item.stage} 複習</button>`;
+        playTone('warn');
+      }
+
+      const score = Object.values(quizAnswers).filter(Boolean).length;
+      document.getElementById('quizScoreTag').textContent = `目前得分：${score} / 6`;
+
+      if (Object.keys(quizAnswers).length === QUIZ_DATA.length) {
+        completedStages.add(7);
+        renderNav();
+        const res = document.getElementById('quizResult');
+        res.classList.remove('hidden');
+        if (score === 6) {
+          document.getElementById('resultBadge').textContent = '🏆🎓';
+          document.getElementById('resultTitle').textContent = '恭喜獲得「四年級自然小博士」獎章！';
+          document.getElementById('resultDesc').textContent = '滿分 6 / 6！你已經把所有錯題觀念都大改造成功囉！';
+          launchConfetti();
+        } else {
+          document.getElementById('resultBadge').textContent = '⭐';
+          document.getElementById('resultTitle').textContent = `完成了！得分 ${score} / 6 分`;
+          document.getElementById('resultDesc').textContent = '點上方「回關卡複習」再看一次動畫，下次一定可以拿滿分！';
+        }
+      }
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      document.getElementById('quizScoreTag').textContent = '目前得分：0 / 6';
+      document.getElementById('quizResult').classList.add('hidden');
+      renderQuiz();
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNav();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
