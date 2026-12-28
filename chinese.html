@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>康軒四上國語期末考 100 題互動模擬卷與錯題特訓遊戲</title>
+<style>
+  /* =============================
+     全域變數與基礎樣式
+     ============================= */
+  :root {
+    --bg: #f6f8fc;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #f59e0b;
+    --accent-soft: #fffbeb;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  /* =============================
+     頂部固定導覽列
+     ============================= */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+  }
+  .topbar-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--primary-dark);
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    border: 1px solid #dbeafe;
+  }
+  .pill.amber { background: var(--accent-soft); color: #b45309; border-color: #fde68a; }
+  .pill.green { background: var(--success-soft); color: #15803d; border-color: #bbf7d0; }
+  .progress-wrap {
+    max-width: 1060px;
+    margin: 8px auto 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #16a34a);
+    transition: width 0.25s ease;
+  }
+
+  .container {
+    max-width: 1060px;
+    margin: 20px auto 64px;
+    padding: 0 16px;
+  }
+
+  /* =============================
+     按鈕樣式
+     ============================= */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: all 0.16s ease;
+  }
+  .btn {
+    padding: 9px 16px;
+    font-size: 0.92rem;
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(37,99,235,0.22);
+  }
+  .btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+  .btn-outline {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    box-shadow: none;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-success { background: var(--success); color: #fff; box-shadow: 0 3px 10px rgba(22,163,74,0.24); }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 3px 10px rgba(124,58,237,0.24); }
+  .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+  .btn-amber { background: var(--accent); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
+  .submit-locked {
+    background: #94a3b8;
+    color: #fff;
+    box-shadow: none;
+  }
+
+  /* =============================
+     首頁橫幅與大題分頁
+     ============================= */
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 55%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 1.48rem; }
+  .hero p { margin: 4px 0; font-size: 0.95rem; opacity: 0.95; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-tag {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    padding: 10px 15px;
+    background: #fff;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(37,99,235,0.22);
+  }
+  .tab .cnt {
+    font-size: 0.76rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.08);
+  }
+  .tab.active .cnt { background: rgba(255,255,255,0.24); color: #fff; }
+
+  /* =============================
+     題目卡片與選項
+     ============================= */
+  .q-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: #93c5fd; }
+  .q-card.flagged { border-color: var(--accent); background: #fffdf5; }
+  .q-card.res-correct { border-color: var(--success); background: #f7fef9; }
+  .q-card.res-wrong { border-color: var(--danger); background: #fff8f8; }
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .q-num {
+    background: var(--ink);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .q-tag {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .q-tag.trap { background: var(--purple-soft); color: var(--purple); }
+  .flag-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .flag-btn.on { background: var(--accent-soft); border-color: var(--accent); color: #b45309; }
+  .q-prompt { font-size: 1.06rem; font-weight: 700; margin: 6px 0 12px; color: var(--ink); }
+  .highlight-char {
+    display: inline-block;
+    background: #fef08a;
+    padding: 0 5px;
+    border-radius: 6px;
+    border-bottom: 2px solid #ca8a04;
+    margin: 0 1px;
+  }
+
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .opts { grid-template-columns: 1fr; } }
+  .opt {
+    text-align: left;
+    padding: 11px 14px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 0.96rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .opt.selected { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
+  .opt.correct-opt { background: var(--success-soft); border-color: var(--success); color: #15803d; }
+  .opt.wrong-opt { background: var(--danger-soft); border-color: var(--danger); color: #b91c1c; }
+  .opt-letter {
+    width: 26px; height: 26px; min-width: 26px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800;
+  }
+  .opt.selected .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .opt.correct-opt .opt-letter { background: var(--success); color: #fff; border-color: var(--success); }
+  .opt.wrong-opt .opt-letter { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* =============================
+     改錯字方塊
+     ============================= */
+  .typo-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .char-row {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .char-tile {
+    width: 38px; height: 42px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; font-weight: 700;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s;
+  }
+  .char-tile.punct { background: transparent; border-color: transparent; width: 22px; cursor: default; }
+  .char-tile:not(.punct):hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .char-tile.picked { background: #fef08a; border-color: #d97706; color: #92400e; box-shadow: 0 0 0 2px rgba(245,158,11,0.28); }
+  .typo-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .typo-opt-btn {
+    min-width: 58px; height: 46px;
+    font-size: 1.18rem;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    color: var(--ink);
+  }
+  .typo-opt-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .typo-opt-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* =============================
+     互動配對題
+     ============================= */
+  .match-group {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .match-group h3 { margin: 0 0 6px; font-size: 1.1rem; color: var(--primary-dark); }
+  .match-desc { font-size: 0.88rem; color: var(--muted); margin: 0 0 14px; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col { display: flex; flex-direction: column; gap: 9px; }
+  .match-item {
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 0.94rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .match-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .match-item.active { border-color: var(--primary); background: #dbeafe; box-shadow: 0 0 0 2px rgba(37,99,235,0.22); }
+  .pair-badge {
+    min-width: 24px; height: 24px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.78rem; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* =============================
+     閱讀測驗文本盒
+     ============================= */
+  .passage-box {
+    background: linear-gradient(180deg, #fffef7, #ffffff);
+    border: 2px solid #fde68a;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 22px 0 12px;
+    box-shadow: var(--shadow);
+  }
+  .passage-box h3 { margin: 0 0 10px; color: #92400e; font-size: 1.12rem; }
+  .passage-box p { margin: 8px 0; font-size: 0.97rem; }
+  .passage-table {
+    width: 100%; overflow-x: auto; display: block; margin: 10px 0;
+  }
+  .passage-table table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 0.9rem; }
+  .passage-table th, .passage-table td {
+    border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;
+  }
+  .passage-table th { background: #fef3c7; color: #78350f; }
+  .script-line { padding-left: 10px; border-left: 3px solid #93c5fd; margin: 6px 0; }
+
+  /* =============================
+     解析框與彈跳視窗
+     ============================= */
+  .exp-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    border-left: 4px solid var(--primary);
+    font-size: 0.92rem;
+  }
+  .exp-box.wrong { border-left-color: var(--danger); background: #fef2f2; }
+  .exp-tip {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 700;
+    font-size: 0.87rem;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(15,23,42,0.52);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 720px; width: 100%;
+    max-height: 86vh; overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.28);
+  }
+  .modal h2 { margin: 0 0 10px; font-size: 1.2rem; }
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px; margin-top: 12px;
+  }
+  @media (max-width: 600px) { .nav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .nav-cell {
+    padding: 8px 0;
+    border-radius: 8px;
+    font-size: 0.82rem; font-weight: 700;
+    background: #f1f5f9; color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .nav-cell.done { background: var(--primary-soft); color: var(--primary-dark); border-color: #93c5fd; }
+  .nav-cell.flagged { background: var(--accent-soft); color: #b45309; border-color: var(--accent); }
+  .nav-cell.res-ok { background: var(--success-soft); color: #15803d; border-color: var(--success); }
+  .nav-cell.res-no { background: var(--danger-soft); color: #b91c1c; border-color: var(--danger); }
+
+  .bottom-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 20px; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* =============================
+     成績報告儀表板
+     ============================= */
+  .score-hero {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: #fff;
+    border-radius: 22px;
+    padding: 26px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 640px) { .score-hero { grid-template-columns: 1fr; text-align: center; } }
+  .score-circle {
+    width: 128px; height: 128px; margin: 0 auto;
+    border-radius: 50%;
+    background: conic-gradient(#22c55e calc(var(--pct) * 1%), rgba(255,255,255,0.18) 0);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-inner {
+    width: 102px; height: 102px;
+    border-radius: 50%;
+    background: #0f172a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-big { font-size: 2.2rem; font-weight: 900; line-height: 1; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .stat-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin: 0 0 12px; font-size: 1.04rem; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+  /* =============================
+     錯題特訓互動遊戲室
+     ============================= */
+  .game-banner {
+    background: linear-gradient(135deg, #6d28d9, #ec4899);
+    color: #fff;
+    border-radius: 20px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .game-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 760px) { .game-cards { grid-template-columns: 1fr; } }
+  .game-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.18s;
+  }
+  .game-card:hover { transform: translateY(-3px); border-color: var(--purple); }
+  .game-card.active-mode { border-color: var(--purple); background: var(--purple-soft); }
+  .game-icon { font-size: 2.2rem; margin-bottom: 6px; }
+  .battle-box {
+    background: #fff;
+    border: 2px solid #ddd6fe;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .monster-stage {
+    background: linear-gradient(180deg, #ede9fe, #f8fafc);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .monster-emoji { font-size: 3.4rem; display: inline-block; transition: transform 0.25s; }
+  .monster-emoji.hit { animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-10px) rotate(-6deg); }
+    75% { transform: translateX(10px) rotate(6deg); }
+  }
+
+  /* 3D 翻轉記憶卡 */
+  .flip-scene { perspective: 1000px; max-width: 580px; margin: 14px auto; }
+  .flip-card {
+    width: 100%; min-height: 270px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.25,.8,.25,1);
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 24px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .flip-front {
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+    border: 2px solid #93c5fd;
+  }
+  .flip-back {
+    background: linear-gradient(135deg, #f0fdf4, #fffbeb);
+    border: 2px solid #86efac;
+    transform: rotateY(180deg);
+  }
+  .cert-box {
+    background: linear-gradient(180deg, #fffdf2, #fef3c7);
+    border: 6px double #d97706;
+    border-radius: 20px;
+    padding: 26px;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff;
+    padding: 10px 20px; border-radius: 999px;
+    font-weight: 700; font-size: 0.9rem;
+    z-index: 120; display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+  }
+  .hidden { display: none !important; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+
+  @media print {
+    .topbar, .tabs, .bottom-nav, .no-print { display: none !important; }
+    body { background: #fff; }
+    .q-card, .panel { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 頂部固定導覽列 -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">康軒四上</span>
+      <span>國語期末考 100 題模擬卷</span>
+    </div>
+    <div class="status-row">
+      <span class="pill" id="progPill">已作答 0 / 100</span>
+      <span class="pill amber" id="flagPill">標記 0</span>
+      <span class="pill" id="timerPill">00:00</span>
+      <button class="btn-outline btn-sm" onclick="toggleSound()" id="soundBtn">🔊 音效開</button>
+      <button class="btn-outline btn-sm" onclick="openNavModal()">📋 題號總覽</button>
+      <button class="btn btn-sm submit-locked" id="submitBtn" onclick="trySubmit()">🔒 尚餘 100 題</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span style="font-size:0.8rem;font-weight:800;color:var(--muted)" id="pctText">0%</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 作答主畫面 -->
+  <div id="examView">
+    <div class="hero">
+      <h1>🎯 康軒四年級上學期 國語期末考終極挑戰（100 題）</h1>
+      <p>涵蓋第 7～12 課、學習地圖三＆四與閱讀階梯二《國王的噴泉》。<strong>必須 100 題全部寫完，才能交卷核對答案！</strong></p>
+      <p style="font-size:0.86rem;opacity:0.9;">交卷後會自動產生「成績診斷分析」與專屬你的「錯題特訓互動遊戲」，讓你真正搞懂每一題！</p>
+      <div class="hero-tags">
+        <span class="hero-tag">L7 美味的一堂課</span>
+        <span class="hero-tag">L8 建築界的長頸鹿</span>
+        <span class="hero-tag">L9 請到我的家鄉來</span>
+        <span class="hero-tag">學習地圖三</span>
+        <span class="hero-tag">L10 奇幻旋律</span>
+        <span class="hero-tag">L11 兔子先生等等我</span>
+        <span class="hero-tag">L12 老鞋匠和小精靈</span>
+        <span class="hero-tag">學習地圖四</span>
+        <span class="hero-tag">閱讀階梯二：國王的噴泉</span>
+      </div>
+    </div>
+
+    <div class="tabs" id="secTabs"></div>
+    <div id="sectionContent"></div>
+    <div class="bottom-nav">
+      <button class="btn-outline" id="prevSecBtn" onclick="switchSec(currentSec-1)">⬅ 上一大題</button>
+      <button class="btn-outline" onclick="jumpNextUnanswered()">🔎 跳到未作答題目</button>
+      <button class="btn" id="nextSecBtn" onclick="switchSec(currentSec+1)">下一大題 ➡</button>
+    </div>
+  </div>
+
+  <!-- 成績報告畫面 -->
+  <div id="resultsView" class="hidden">
+    <div class="score-hero">
+      <div class="score-circle" id="scoreCircle" style="--pct:0">
+        <div class="score-inner">
+          <div class="score-big" id="scoreNum">0</div>
+          <div style="font-size:0.75rem;opacity:0.85">/ 100 分</div>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin:0 0 6px;font-size:1.5rem;" id="scoreTitle">評量完成！</h2>
+        <p style="margin:4px 0;opacity:0.92;" id="scoreSub"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button class="btn-purple btn" onclick="showMistakeGame()" id="goGameBtn">🎮 進入錯題特訓互動遊戲</button>
+          <button class="btn-outline" style="background:#fff;" onclick="printReport()">🖨️ 列印／另存報告</button>
+          <button class="btn-outline" style="background:#fff;" onclick="confirmReset()">🔄 重新作答整份考卷</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="panel"><h3>📊 各大題表現分析</h3><div id="typeBars"></div></div>
+      <div class="panel"><h3>📚 各課／單元掌握度</h3><div id="lessonBars"></div></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;">📝 逐題批改與詳解檢討</h3>
+        <div class="filter-row" style="margin:0;">
+          <button class="btn-outline btn-sm" onclick="setReviewFilter('all')" id="rf-all">全部 100 題</button>
+          <button class="btn-outline btn-sm" onclick="setReviewFilter('wrong')" id="rf-wrong">只看錯題</button>
+          <button class="btn-outline btn-sm" onclick="setReviewFilter('correct')" id="rf-correct">只看答對</button>
+          <select id="rfLesson" onchange="renderReviewList()" style="padding:5px 9px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-weight:700;">
+            <option value="all">全部單元</option>
+          </select>
+        </div>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- 錯題特訓互動遊戲室畫面 -->
+  <div id="gameView" class="hidden">
+    <div class="game-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0 0 6px;">🎮 錯題特訓互動遊戲室</h2>
+          <p style="margin:0;opacity:0.95;" id="gameIntroText">系統已把你的錯題做成 3 道闖關遊戲，拆解陷阱＋反覆通關才算真正理解！</p>
+        </div>
+        <button class="btn-outline" style="background:#fff;" onclick="backToResults()">⬅ 回到成績報告</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <span class="pill" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);" id="gamePoolPill">特訓題數：0 題</span>
+        <span class="pill" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);" id="masteredPill">已完全理解：0 / 0</span>
+        <span class="pill" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);" id="xpPill">經驗值 XP：0</span>
+      </div>
+    </div>
+
+    <div class="game-cards">
+      <div class="game-card" id="modeCard-diagnose" onclick="startGameMode('diagnose')">
+        <div class="game-icon">🔍</div>
+        <h3 style="margin:4px 0;">關卡一：錯因診斷師</h3>
+        <p style="margin:0;font-size:0.86rem;color:var(--muted);">找出「為什麼會錯」，破解題目陷阱與記憶口訣</p>
+      </div>
+      <div class="game-card" id="modeCard-battle" onclick="startGameMode('battle')">
+        <div class="game-icon">⚔️</div>
+        <h3 style="margin:4px 0;">關卡二：錯題怪獸討伐戰</h3>
+        <p style="margin:0;font-size:0.86rem;color:var(--muted);">洗牌選項重新挑戰！有愛心與連擊，全數答對才破關</p>
+      </div>
+      <div class="game-card" id="modeCard-flash" onclick="startGameMode('flash')">
+        <div class="game-icon">🃏</div>
+        <h3 style="margin:4px 0;">關卡三：3D 閃電記憶卡</h3>
+        <p style="margin:0;font-size:0.86rem;color:var(--muted);">翻牌複習正解與口訣，標記「真的懂了」領取獎狀</p>
+      </div>
+    </div>
+
+    <div id="gameArena"></div>
+  </div>
+</div>
+
+<!-- 題號總覽 Modal -->
+<div class="modal-bg" id="navModal" onclick="if(event.target===this) closeNavModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>📋 題號總覽（1～100 題）</h2>
+      <button class="btn-outline btn-sm" onclick="closeNavModal()">關閉</button>
+    </div>
+    <p style="margin:4px 0;font-size:0.85rem;color:var(--muted);" id="navLegend">藍底＝已作答｜黃底＝待檢查標記｜灰底＝未作答</p>
+    <div class="nav-grid" id="navGrid"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px;">
+      <button class="btn-outline btn-sm" onclick="confirmReset()">🗑 清空重寫</button>
+      <button class="btn btn-sm" onclick="closeNavModal(); jumpNextUnanswered();">前往下一題未作答</button>
+    </div>
+  </div>
+</div>
+
+<!-- 交卷／確認 Modal -->
+<div class="modal-bg" id="submitModal" onclick="if(event.target===this) closeSubmitModal()">
+  <div class="modal" style="max-width:460px;">
+    <h2 id="smTitle">確定要交卷了嗎？</h2>
+    <p id="smBody" style="color:var(--muted);"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;" id="smActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "kx_g4_final_100_v2";
+const LETTERS = ["A","B","C","D"];
+const PAIR_COLORS = ["#2563eb","#d97706","#059669","#7c3aed","#e11d48"];
+
+const SECTIONS = [
+  { id: "phonetic", name: "一、字音字形", range: [1, 25], desc: "共 25 題。包含教育部標準讀音、多音字、形近字與部首部件辨析。" },
+  { id: "typo", name: "二、改錯字", range: [26, 45], desc: "共 20 題。請①點選句子裡的錯字，再②選出正確的字，兩步完成才算作答！" },
+  { id: "mcq", name: "三、選擇題", range: [46, 70], desc: "共 25 題。涵蓋成語、反義詞、嘆詞、摹聲詞、句型複句、文體與學習地圖三＆四。" },
+  { id: "match", name: "四、配對題", range: [71, 85], desc: "共 15 題（3 組 × 5 題）。先點左側項目，再點右側對應項目即可配對（再點一次可取消）。" },
+  { id: "reading", name: "五、閱讀題", range: [86, 100], desc: "共 15 題（3 大題組）。包含非連續性文本表格、劇本與童話、以及《國王的噴泉》寓言。" }
+];
+
+const TRAP_TYPES = [
+  "一字多音混淆",
+  "形近字或同音字看錯",
+  "部首或部件不熟",
+  "詞語或成語誤用",
+  "複句關係搞混",
+  "文體或修辭觀念錯誤",
+  "課文細節記憶混淆",
+  "閱讀線索或表格漏看"
+];
+
+/* ==========================================
+   一、字音字形（Q1～Q25）
+   ========================================== */
+const PHONETIC_MCQ = [
+  { id:1, sec:"phonetic", lesson:"L7 美味的一堂課", trap:"一字多音混淆",
+    prompt:"下列『咖』哩一詞的正確讀音為何？（依教育部辭典標準）",
+    opts:["ㄍㄚ","ㄎㄚ","ㄐㄧㄚ","ㄑㄧㄚ"], ans:1,
+    exp:"教育部《重編國語辭典修訂本》中，「咖哩」標準讀音為「ㄎㄚ ㄌㄧˇ」。",
+    tip:"咖哩咖哩，「ㄎㄚ ㄌㄧˇ」最標準！" },
+  { id:2, sec:"phonetic", lesson:"L7 美味的一堂課", trap:"一字多音混淆",
+    prompt:"〈美味的一堂課〉中「又大又『薄』的餅皮」，『薄』應唸作什麼？",
+    opts:["ㄅㄛˊ","ㄅㄠˊ","ㄅㄠˋ","ㄅㄛˋ"], ans:1,
+    exp:"形容厚度小（口語用法，如薄餅、薄紙）讀「ㄅㄠˊ」；用於抽象名詞（如薄弱、刻薄）才讀「ㄅㄛˊ」。",
+    tip:"摸得到的厚度唸「ㄅㄠˊ」，抽象薄弱唸「ㄅㄛˊ」。" },
+  { id:3, sec:"phonetic", lesson:"L7 美味的一堂課", trap:"部首或部件不熟",
+    prompt:"下列哪一組字的部首「全部」都是〈美味的一堂課〉介紹的「酉」部？",
+    opts:["醋、醬、釀","飯、飽、餅","麵、麥、麩","甜、酸、辣"], ans:0,
+    exp:"「醋、醬、釀」都與發酵調味料有關，皆為「酉」部。「甜」是甘部，「辣」是辛部，「飯、餅」是食部。",
+    tip:"酉部家族多跟酒、醋、醬、發酵有關！" },
+  { id:4, sec:"phonetic", lesson:"L7 美味的一堂課", trap:"一字多音混淆",
+    prompt:"「他把麵團壓平後，放在熱鍋上『烙』一下」，『烙』的讀音是？",
+    opts:["ㄌㄨㄛˋ","ㄌㄠˋ","ㄍㄜˊ","ㄌㄧㄠˊ"], ans:1,
+    exp:"用火烤燙食物或器物（如烙餅、烙印）讀「ㄌㄠˋ」。",
+    tip:"煎烙餅用熱鍋「ㄌㄠˋ」一下。" },
+  { id:5, sec:"phonetic", lesson:"L7 美味的一堂課", trap:"形近字或同音字看錯",
+    prompt:"「這碗白醬義大利麵散發出濃（　）的香氣」，括號應填哪個字？",
+    opts:["芋","郁","遇","御"], ans:1,
+    exp:"「濃郁」形容香氣濃烈。「芋」是芋頭；「遇」是遇見；「御」是抵禦、皇室的。",
+    tip:"右邊「阝（邑）」的「郁」才代表香氣濃烈！" },
+  { id:6, sec:"phonetic", lesson:"L8 建築界的長頸鹿", trap:"一字多音混淆",
+    prompt:"〈建築界的長頸鹿〉提到「文化與經『濟』」，下列何者讀音與其「不同」？",
+    opts:["救『濟』","『濟』南","同舟共『濟』","經『濟』"], ans:1,
+    exp:"「經濟、救濟、同舟共濟」皆讀「ㄐㄧˋ」；「濟南（地名）、人才濟濟」讀「ㄐㄧˇ」。",
+    tip:"地名濟南、人多濟濟唸「ㄐㄧˇ」；幫助與經濟唸「ㄐㄧˋ」。" },
+  { id:7, sec:"phonetic", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    prompt:"「吉隆坡的雙峰（　）是座雙生大樓，需要（　）乘電梯前往高樓層」，依序應填入？",
+    opts:["搭、塔","塔、搭","踏、塔","塔、踏"], ans:1,
+    exp:"「塔」是土部，指高聳建築物；「搭」是手部，指乘坐、架設。",
+    tip:"蓋在土上的建築用「塔」；用手搭車搭橋用「搭」。" },
+  { id:8, sec:"phonetic", lesson:"L8 建築界的長頸鹿", trap:"一字多音混淆",
+    prompt:"「臺北一○一裡的『阻』尼器可以減緩搖晃」，『阻』的讀音是？",
+    opts:["ㄗㄨˇ","ㄐㄩˇ","ㄔㄨˇ","ㄗㄨˋ"], ans:0,
+    exp:"「阻尼器」讀作「ㄗㄨˇ ㄋㄧˊ ㄑㄧˋ」，「阻」讀三聲「ㄗㄨˇ」。",
+    tip:"阻擋地震的「阻」讀「ㄗㄨˇ」。" },
+  { id:9, sec:"phonetic", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    prompt:"「這條橋（　）橫跨兩棟高樓，通（　）品質也大大提升。」依序應填入？",
+    opts:["樑、迅","梁、訊","梁、迅","樑、訓"], ans:1,
+    exp:"「橋梁」在常用字標準中寫作「梁」或「樑」，「通訊」必用言部「訊」，不可寫成迅速的「迅」。",
+    tip:"傳遞消息用言部「通訊」，跑很快才是辵部「迅速」。" },
+  { id:10, sec:"phonetic", lesson:"L8 建築界的長頸鹿", trap:"一字多音混淆",
+    prompt:"「居高『臨』下」的『臨』字，讀音與部首分別為何？",
+    opts:["ㄌㄧㄣˊ，臣部","ㄌㄧㄥˊ，臣部","ㄌㄧㄣˊ，口部","ㄌㄧㄣˋ，竹部"], ans:0,
+    exp:"「臨」讀作「ㄌㄧㄣˊ」（前鼻音 ㄣ），部首是「臣」部。",
+    tip:"居高臨下別唸成 ㄥ！部首是左邊的「臣」。" },
+  { id:11, sec:"phonetic", lesson:"L9 請到我的家鄉來", trap:"一字多音混淆",
+    prompt:"〈請到我的家鄉來〉提到荷蘭需要「築『堤』防潮」，『堤』依教育部辭典標準應讀作？",
+    opts:["ㄉㄧ","ㄊㄧˊ","ㄉㄧˊ","ㄊㄧˋ"], ans:1,
+    exp:"教育部《重編國語辭典修訂本》與《簡編本》中，「堤防、築堤」標準讀音為「ㄊㄧˊ」。",
+    tip:"堤防不唸ㄉㄧ，教育部標準讀「ㄊㄧˊ」！" },
+  { id:12, sec:"phonetic", lesson:"L9 請到我的家鄉來", trap:"形近字或同音字看錯",
+    prompt:"「他在（　）防邊（　）起這個重要的問（　）。」依序應填入？",
+    opts:["堤、題、提","提、堤、題","堤、提、題","題、提、堤"], ans:2,
+    exp:"土部「堤」擋水牆；手部「提」提起或說起；頁部「題」問題、題目。",
+    tip:"土邊擋水堤，手邊拿話提，頁邊寫考題！" },
+  { id:13, sec:"phonetic", lesson:"L9 請到我的家鄉來", trap:"一字多音混淆",
+    prompt:"「水上市場的小船『載』著日用品」，句中『載』的讀音和下列何者「相同」？",
+    opts:["記『載』","一年半『載』","裝『載』貨物","千『載』難逢"], ans:2,
+    exp:"裝運、承受（載著、裝載）讀「ㄗㄞˋ」；「年」或「記錄」（記載、千載難逢）讀「ㄗㄞˇ」。",
+    tip:"船車裝東西「ㄗㄞˋ」重；記錄或年份讀「ㄗㄞˇ」。" },
+  { id:14, sec:"phonetic", lesson:"L9 請到我的家鄉來", trap:"一字多音混淆",
+    prompt:"下列何者『劃／划』的讀音與〈請到我的家鄉來〉「在河上『划』船」相同？",
+    opts:["規『劃』","計『畫』","『划』槳","『劃』分"], ans:2,
+    exp:"用手撥水前進（划船、划槳）讀「ㄏㄨㄚˊ」；「規劃、劃分」讀「ㄏㄨㄚˋ」。",
+    tip:"在水裡划船「ㄏㄨㄚˊ」，訂計畫規劃「ㄏㄨㄚˋ」。" },
+  { id:15, sec:"phonetic", lesson:"L9 請到我的家鄉來", trap:"一字多音混淆",
+    prompt:"〈請到我的家鄉來〉提到「地勢低『窪』」與「『鬱』金香」，兩字讀音分別為？",
+    opts:["ㄨㄚ、ㄩˋ","ㄨㄚˋ、ㄩˇ","ㄨㄚ、ㄧˋ","ㄎㄨㄚ、ㄩˋ"], ans:0,
+    exp:"「低窪」讀「ㄉㄧ ㄨㄚ」；「鬱金香」讀「ㄩˋ ㄐㄧㄣ ㄒㄧㄤ」。",
+    tip:"窪地「ㄨㄚ」一聲，鬱金香「ㄩˋ」四聲！" },
+  { id:16, sec:"phonetic", lesson:"L10 奇幻旋律", trap:"部首或部件不熟",
+    prompt:"〈奇幻旋律〉學習部件識字「扁」，下列「扁」部件家族中，哪一個字的聲母與其他三個「不同」？",
+    opts:["遍","編","扁","騙"], ans:3,
+    exp:"「遍（ㄅㄧㄢˋ）、編（ㄅㄧㄢ）、扁（ㄅㄧㄢˇ）」的聲母都是「ㄅ」；只有「騙（ㄆㄧㄢˋ）」的聲母是「ㄆ」。",
+    tip:"騙人換了氣音「ㄆㄧㄢˋ」，編扁遍都是「ㄅ」家族！" },
+  { id:17, sec:"phonetic", lesson:"L10 奇幻旋律", trap:"一字多音混淆",
+    prompt:"「輕輕薄薄身子『扁』」與「一葉『扁』舟」，兩處『扁』字讀音分別為何？",
+    opts:["ㄅㄧㄢˇ、ㄅㄧㄢˇ","ㄅㄧㄢˇ、ㄆㄧㄢ","ㄆㄧㄢ、ㄅㄧㄢˇ","ㄅㄧㄢˋ、ㄆㄧㄢ"], ans:1,
+    exp:"扁平薄薄讀「ㄅㄧㄢˇ」；古詩形容小船「一葉扁舟」讀「ㄆㄧㄢ」。",
+    tip:"壓扁了唸「ㄅㄧㄢˇ」，詩裡小船一葉「ㄆㄧㄢ」舟。" },
+  { id:18, sec:"phonetic", lesson:"L10 奇幻旋律", trap:"一字多音混淆",
+    prompt:"「『轉』眼間來到天邊」與「上下左右『轉』轉轉」，兩處『轉』字讀音分別為？",
+    opts:["ㄓㄨㄢˇ、ㄓㄨㄢˋ","ㄓㄨㄢˋ、ㄓㄨㄢˇ","ㄓㄨㄢˇ、ㄓㄨㄢˇ","ㄓㄨㄢˋ、ㄓㄨㄢˋ"], ans:0,
+    exp:"改變方向或時間轉換（轉眼、轉身）讀「ㄓㄨㄢˇ」；繞圈轉動（轉圈、轉轉轉）讀「ㄓㄨㄢˋ」。",
+    tip:"轉身變方向「ㄓㄨㄢˇ」，繞圓圈轉動「ㄓㄨㄢˋ」。" },
+  { id:19, sec:"phonetic", lesson:"L10 奇幻旋律", trap:"一字多音混淆",
+    prompt:"「『搓』揉臉龐」的『搓』與「一『瞬』間」的『瞬』，正確讀音為？",
+    opts:["ㄘㄨㄛ、ㄕㄨㄣˋ","ㄔㄨㄛ、ㄕㄨㄣˋ","ㄘㄨㄛ、ㄙㄨㄣˋ","ㄘㄨㄛˋ、ㄒㄩㄣˋ"], ans:0,
+    exp:"「搓」是兩手摩擦讀「ㄘㄨㄛ」（平舌音）；「瞬」是眨眼極短時間讀「ㄕㄨㄣˋ」（捲舌音）。",
+    tip:"平舌「ㄘㄨㄛ」鼻尖，捲舌一「ㄕㄨㄣˋ」間。" },
+  { id:20, sec:"phonetic", lesson:"L11 兔子先生等等我", trap:"部首或部件不熟",
+    prompt:"下列哪一組字的部首「全部」是〈兔子先生等等我〉認識的「皿」部？",
+    opts:["盒、盤、盛","袋、裝、裳","鎖、鑰、錶","扇、門、房"], ans:0,
+    exp:"「皿」像盤碗，「盒、盤、盛、益、蓋」皆為皿部。「袋、裳」是衣部；「鎖、鑰、錶」是金部。",
+    tip:"有「皿」底的字多半是容器或器皿！" },
+  { id:21, sec:"phonetic", lesson:"L11 兔子先生等等我", trap:"一字多音混淆",
+    prompt:"〈兔子先生等等我〉中「『背』心」、「鑰『匙』」、「『迫』不及待」，正確注音依序為？",
+    opts:["ㄅㄟ、ㄔˊ、ㄆㄞˋ","ㄅㄟˋ、˙ㄕ、ㄆㄛˋ","ㄅㄟˋ、ㄔˊ、ㄆㄛˋ","ㄅㄟ、˙ㄕ、ㄆㄛˊ"], ans:1,
+    exp:"「背心」讀「ㄅㄟˋ」；「鑰匙」的匙讀輕聲「˙ㄕ」；「迫不及待」的迫讀「ㄆㄛˋ」。",
+    tip:"穿背心「ㄅㄟˋ」，拿鑰匙「˙ㄕ」，心急迫「ㄆㄛˋ」不及待！" },
+  { id:22, sec:"phonetic", lesson:"L11 兔子先生等等我", trap:"一字多音混淆",
+    prompt:"「她從門『縫』鑽過去」與「『縫』製新衣裳」，兩處『縫』字讀音分別為？",
+    opts:["ㄈㄥˊ、ㄈㄥˋ","ㄈㄥˋ、ㄈㄥˊ","ㄈㄥˊ、ㄈㄥˊ","ㄈㄥˋ、ㄈㄥˋ"], ans:1,
+    exp:"空隙名詞（門縫、裂縫）讀「ㄈㄥˋ」；針線動作（縫合、縫製）讀「ㄈㄥˊ」。",
+    tip:"空隙名詞「ㄈㄥˋ」，拿針線動作「ㄈㄥˊ」。" },
+  { id:23, sec:"phonetic", lesson:"L12 老鞋匠和小精靈", trap:"形近字或同音字看錯",
+    prompt:"「客廳裡的掛（　）敲了十二下，爺爺非常（　）愛這個古董。」依序應填入？",
+    opts:["鍾、鐘","鐘、鍾","種、鍾","鐘、終"], ans:1,
+    exp:"計時器「掛鐘、時鐘」右邊「童」；專一喜愛「鍾愛、情有獨鍾」右邊「重」。",
+    tip:"兒童看時「鐘」，心意情有獨「鍾」重！" },
+  { id:24, sec:"phonetic", lesson:"L12 老鞋匠和小精靈", trap:"一字多音混淆",
+    prompt:"「『嘖嘖』稱奇」、「一『溜』煙」、「鐵『鎚』」，三字正確讀音依序為？",
+    opts:["ㄗㄜˊ、ㄌㄧㄡˋ、ㄔㄨㄟˊ","ㄐㄧˊ、ㄌㄧㄡ、ㄓㄨㄟ","ㄗㄜˋ、ㄌㄧㄡˊ、ㄔㄨㄟˊ","ㄗㄜˊ、ㄌㄧㄡˊ、ㄘㄨㄟˊ"], ans:0,
+    exp:"「嘖嘖稱奇」讀「ㄗㄜˊ ㄗㄜˊ」；「一溜煙」讀「ㄧ ㄌㄧㄡˋ ㄧㄢ」；「鐵鎚」讀「ㄊㄧㄝˇ ㄔㄨㄟˊ」。",
+    tip:"讚嘆「ㄗㄜˊ ㄗㄜˊ」，溜走四聲「ㄌㄧㄡˋ」，敲鞋「ㄔㄨㄟˊ」。" },
+  { id:25, sec:"phonetic", lesson:"L12 老鞋匠和小精靈", trap:"一字多音混淆",
+    prompt:"「轉眼『數』十年過去」的『數』，與下列何者讀音相同？",
+    opts:["『數』一數","『數』不清","『數』量很多","細『數』家珍"], ans:2,
+    exp:"數目／很多（數十年、數量）讀「ㄕㄨˋ」；計算動詞（數一數、細數）讀「ㄕㄨˇ」。",
+    tip:"拿手指算「ㄕㄨˇ」，幾個很多唸「ㄕㄨˋ」。" }
+];
+
+/* ==========================================
+   二、改錯字小偵探（Q26～Q45）
+   ========================================== */
+const TYPO_QS = [
+  { id:26, sec:"typo", lesson:"L7 美味的一堂課", trap:"形近字或同音字看錯",
+    sentence:"印度師傅將餅皮沾上咖理醬汁食用。", wrongChar:"理", rightChar:"哩", opts:["哩","禮","里","裡"],
+    exp:"「咖哩」兩個字都是口部。", tip:"咖哩要吃進嘴裡，所以兩個字都有「口」！" },
+  { id:27, sec:"typo", lesson:"L7 美味的一堂課", trap:"形近字或同音字看錯",
+    sentence:"這盤白醬義大利麵散發出濃玉的香氣。", wrongChar:"玉", rightChar:"郁", opts:["郁","芋","遇","育"],
+    exp:"形容香氣濃烈寫作「濃郁」。", tip:"有香味的地方（邑／阝）才能飄出濃「郁」！" },
+  { id:28, sec:"typo", lesson:"L7 美味的一堂課", trap:"形近字或同音字看錯",
+    sentence:"妹妹最喜歡在便當裡放海苔受司。", wrongChar:"受", rightChar:"壽", opts:["壽","售","瘦","獸"],
+    exp:"日本料理寫作「壽司」。", tip:"吃長「壽」麵配「壽」司，寫法一樣。" },
+  { id:29, sec:"typo", lesson:"L7 美味的一堂課", trap:"形近字或同音字看錯",
+    sentence:"這道異國料理使用的食才非常新鮮。", wrongChar:"才", rightChar:"材", opts:["材","財","菜","采"],
+    exp:"煮飯用的原料叫「食材」（木部）。", tip:"有木字旁的「材」才是原料（食材、木材）！" },
+  { id:30, sec:"typo", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    sentence:"站在山頂上，可以居高林下欣賞整個城市。", wrongChar:"林", rightChar:"臨", opts:["臨","鄰","琳","淋"],
+    exp:"從高處往下看叫「居高臨下」（臣部）。", tip:"往下俯視「臨」時看風景，左邊是「臣」。" },
+  { id:31, sec:"typo", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    sentence:"高聳的大樓帶來可觀的商機，促進經劑發展。", wrongChar:"劑", rightChar:"濟", opts:["濟","擠","祭","寄"],
+    exp:"財貨收支發展寫作水部「經濟」。", tip:"經濟像活水一樣流動，所以是三點水「濟」！" },
+  { id:32, sec:"typo", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    sentence:"臺北一○一大樓的阻尼器能克服地晨的搖晃。", wrongChar:"晨", rightChar:"震", opts:["震","振","陣","辰"],
+    exp:"地殼晃動叫「地震」（雨部）。", tip:"上面有「雨」的才是地「震」！" },
+  { id:33, sec:"typo", lesson:"L8 建築界的長頸鹿", trap:"形近字或同音字看錯",
+    sentence:"東京晴空搭是一座為了改善收訊而建的電波塔。", wrongChar:"搭", rightChar:"塔", opts:["塔","踏","答","榻"],
+    exp:"建築物高塔要用土部的「塔」。", tip:"建在土上是「塔」，用手抓扶手才是「搭」。" },
+  { id:34, sec:"typo", lesson:"L9 請到我的家鄉來", trap:"形近字或同音字看錯",
+    sentence:"荷蘭國土在海平面之下，所以需要築題防潮。", wrongChar:"題", rightChar:"堤", opts:["堤","提","蹄","體"],
+    exp:"擋水的土牆叫「築堤防潮」（土部）。", tip:"土邊擋潮「堤」，頁邊寫考「題」。" },
+  { id:35, sec:"typo", lesson:"L9 請到我的家鄉來", trap:"形近字或同音字看錯",
+    sentence:"尼羅河畔有世界聞名的金字塌，吸引許多遊客。", wrongChar:"塌", rightChar:"塔", opts:["塔","搭","踏","拓"],
+    exp:"埃及古蹟是「金字塔」。", tip:"埃及金字「塔」站得穩穩的，不會倒「塌」！" },
+  { id:36, sec:"typo", lesson:"L9 請到我的家鄉來", trap:"形近字或同音字看錯",
+    sentence:"每到春天，荷蘭滿地盛開著美麗的育金香。", wrongChar:"育", rightChar:"鬱", opts:["鬱","玉","浴","御"],
+    exp:"荷蘭名花寫作「鬱金香」。", tip:"鬱金香筆畫繁茂像花叢一樣「鬱」！" },
+  { id:37, sec:"typo", lesson:"L9 請到我的家鄉來", trap:"形近字或同音字看錯",
+    sentence:"這個地方地勢低蛙，必須加強排水設備。", wrongChar:"蛙", rightChar:"窪", opts:["窪","洼","哇","挖"],
+    exp:"地勢凹陷低於四周叫「低窪」（穴字頭）。", tip:"洞穴裡有水叫「窪」，上面有個「穴」字頭！" },
+  { id:38, sec:"typo", lesson:"L10 奇幻旋律", trap:"形近字或同音字看錯",
+    sentence:"魔術師施展手法，讓白鴿一舜間消失不見。", wrongChar:"舜", rightChar:"瞬", opts:["瞬","順","潤","訊"],
+    exp:"眨眼極短時間加目部成「一瞬間」。", tip:"眨一下眼「目」就是一「瞬」間！" },
+  { id:39, sec:"typo", lesson:"L10 奇幻旋律", trap:"形近字或同音字看錯",
+    sentence:"大盜站在洞口喊出芝嘛開門，石門就打開了。", wrongChar:"嘛", rightChar:"麻", opts:["麻","嗎","馬","碼"],
+    exp:"植物與暗語「芝麻」不加口部。", tip:"芝麻是植物，上面是廣部「麻」沒有口！" },
+  { id:40, sec:"typo", lesson:"L10 奇幻旋律", trap:"形近字或同音字看錯",
+    sentence:"這首動聽的歌謠，奇幻旋率已在世界傳遍。", wrongChar:"率", rightChar:"律", opts:["律","綠","慮","濾"],
+    exp:"音樂節奏音高變化叫「旋律」（彳部）。", tip:"跟著音「律」的雙人旁「彳」一起唱歌！" },
+  { id:41, sec:"typo", lesson:"L11 兔子先生等等我", trap:"形近字或同音字看錯",
+    sentence:"出門前別忘了把大門上瑣，以免壞人闖入。", wrongChar:"瑣", rightChar:"鎖", opts:["鎖","所","索","縮"],
+    exp:"金屬門具關門叫「上鎖」（金部）。", tip:"金屬做的門「鎖」一定是「金」字旁！" },
+  { id:42, sec:"typo", lesson:"L11 兔子先生等等我", trap:"形近字或同音字看錯",
+    sentence:"看到桌上的蛋糕，弟弟破不及待的想咬一口。", wrongChar:"破", rightChar:"迫", opts:["迫","怕","拍","粕"],
+    exp:"急切得不能再等寫作「迫不及待」（辵部）。", tip:"急到快衝出門了，所以是辵部「迫」不及待！" },
+  { id:43, sec:"typo", lesson:"L11 兔子先生等等我", trap:"形近字或同音字看錯",
+    sentence:"愛麗絲找不到那把金藥匙，急得哭了出來。", wrongChar:"藥", rightChar:"鑰", opts:["鑰","躍","耀","約"],
+    exp:"開門器具寫作金部的「鑰匙」。", tip:"金「鑰」匙是金屬做的，用「金」字旁！" },
+  { id:44, sec:"typo", lesson:"L12 老鞋匠和小精靈", trap:"形近字或同音字看錯",
+    sentence:"小精靈合力敲打鞋底，動作看起來十分玲巧。", wrongChar:"玲", rightChar:"靈", opts:["靈","零","鈴","令"],
+    exp:"敏捷聰慧寫作「靈巧」。", tip:"小精「靈」的動作當然是「靈」巧囉！" },
+  { id:45, sec:"typo", lesson:"L12 老鞋匠和小精靈", trap:"形近字或同音字看錯",
+    sentence:"老鞋匠賺了錢，立刻去店裡賣了幾張新皮革。", wrongChar:"賣", rightChar:"買", opts:["買","邁","脈","麥"],
+    exp:"用錢換物品回來是「買」（無「士」）。", tip:"多一個「士」拿出去「賣」，少個「士」帶回家「買」！" }
+];
+
+/* ==========================================
+   三、綜合選擇題（Q46～Q70）
+   ========================================== */
+const GENERAL_MCQ = [
+  { id:46, sec:"mcq", lesson:"L7 美味的一堂課", trap:"文體或修辭觀念錯誤",
+    prompt:"下列句子中，哪一個引號內的詞語屬於〈美味的一堂課〉重點介紹的「嘆詞」？",
+    opts:["「唉呀」！我忘記帶鑰匙了。","我「非常」喜歡吃義大利麵。","妹妹「慢慢」的捲好壽司。","「首先」我們先準備醋飯。"], ans:0,
+    exp:"「哦、啊、唉呀」這類單獨表達驚訝、感嘆聲音的詞語叫「嘆詞」。",
+    tip:"會脫口而出「哦、啊、唉呀」的叫嘆詞！" },
+  { id:47, sec:"mcq", lesson:"L7 美味的一堂課", trap:"複句關係搞混",
+    prompt:"「沒想到平常吃的義大利麵，竟然有各式各樣的形狀。」這句話屬於哪一種複句？",
+    opts:["假設複句","轉折複句","目的複句","選擇複句"], ans:1,
+    exp:"「沒想到……竟然……」前後形成出乎意料的對比，屬於「轉折複句」。",
+    tip:"跟你想的不一樣（沒想到……竟然……）→ 轉折複句！" },
+  { id:48, sec:"mcq", lesson:"L7 美味的一堂課", trap:"課文細節記憶混淆",
+    prompt:"在〈美味的一堂課〉中，關於三種美食的介紹，下列敘述何者「正確」？",
+    opts:["印度甩餅必須先蒸熟再放醋。","義大利麵只有筆管一種形狀。","白醬的口感是濃郁，紅醬是酸甜。","文文姐姐親自煎甩餅給全班吃。"], ans:2,
+    exp:"白醬濃郁、青醬有香氣、紅醬酸甜；印度甩餅是看影片介紹「烙」餅；班上動手做的是壽司。",
+    tip:"白濃、青香、紅酸甜；看甩餅、做壽司！" },
+  { id:49, sec:"mcq", lesson:"L8 建築界的長頸鹿", trap:"複句關係搞混",
+    prompt:"下列哪一個句子正確運用了〈建築界的長頸鹿〉教的「假設複句」？",
+    opts:["為了準時到達，我們提早出門，以免塞車。","如果把建築物當作動物王國的成員，大樓就是長頸鹿。","他不是在寫功課，就是在練習書法。","沒想到東京晴空塔竟然有六百三十四公尺高。"], ans:1,
+    exp:"「如果／假如……就……」提出假設情境與結果，屬於假設複句。",
+    tip:"如果／假如……就……＝假設複句。" },
+  { id:50, sec:"mcq", lesson:"L8 建築界的長頸鹿", trap:"詞語或成語誤用",
+    prompt:"〈建築界的長頸鹿〉探討多義詞「建築」，哪一句的「建築」意思與其他三句「不同」？",
+    opts:["這座古老的「建築」非常漂亮。","雙峰塔是吉隆坡耀眼的「建築」。","工人正在「建築」一條防潮的堤防。","具特色的「建築」能點亮城市。"], ans:2,
+    exp:"A、B、D 是名詞（建築物）；C 是動詞（建造、築起）。",
+    tip:"能加「一座」的是名詞，做動作的是動詞！" },
+  { id:51, sec:"mcq", lesson:"L8 建築界的長頸鹿", trap:"課文細節記憶混淆",
+    prompt:"關於〈建築界的長頸鹿〉中三座高樓的特色配對，何者「錯誤」？",
+    opts:["臺北一○一：竹子外形與方孔古錢圖案","東京晴空塔：最初為改善收訊而建的電波塔","吉隆坡雙峰塔：八角形雙生大樓與高空連通橋","東京晴空塔：裝有世界最大的阻尼器"], ans:3,
+    exp:"世界最大的阻尼器安裝在「臺北一○一大樓」。",
+    tip:"阻尼器＋跨年煙火是臺北一○一的招牌！" },
+  { id:52, sec:"mcq", lesson:"L9 請到我的家鄉來", trap:"詞語或成語誤用",
+    prompt:"〈請到我的家鄉來〉重點是「反義詞」，下列哪一組「不是」反義詞？",
+    opts:["清靜／熱鬧","華麗／樸素","低窪／高聳","友善／親切"], ans:3,
+    exp:"「友善」與「親切」是近義詞；其餘皆為反義詞。",
+    tip:"相反叫反義詞，相似叫近義詞！" },
+  { id:53, sec:"mcq", lesson:"L9 請到我的家鄉來", trap:"詞語或成語誤用",
+    prompt:"請找出哪一個句子「用錯了詞語」，需要修改？",
+    opts:["泰國的水上市場從清晨開始，一片熱鬧景象。","荷蘭人喜歡在海邊築堤防潮。","這裡的廟宇非常華麗，讓人感到很清靜。","奧地利的音樂節充滿了難過的氣息。"], ans:3,
+    exp:"奧地利音樂節充滿「歡樂」的氣息，用「難過」不合語意。",
+    tip:"改錯句先讀語氣，情緒正向還是負向一眼抓出！" },
+  { id:54, sec:"mcq", lesson:"L9 請到我的家鄉來", trap:"文體或修辭觀念錯誤",
+    prompt:"〈請到我的家鄉來〉每段都用「請到我的家鄉來……來吧，請到我的家鄉來！」書寫，這種結構叫什麼？",
+    opts:["倒敘式結構","散列式（並列式）且首尾呼應","戲劇對話結構","總—分—總寓言結構"], ans:1,
+    exp:"四段分別介紹四國，地位平行並列（散列式），每段開頭結尾呼應。",
+    tip:"平起平坐各寫一國＝散列式結構！" },
+  { id:55, sec:"mcq", lesson:"L9 請到我的家鄉來", trap:"課文細節記憶混淆",
+    prompt:"為什麼〈請到我的家鄉來〉說荷蘭人最適合穿「木頭做的鞋子」？",
+    opts:["因為荷蘭到處是沙漠，怕沙子燙腳","因為荷蘭土地多低於海平面，水氣重","因為荷蘭常常下大雪，可以滑雪","因為木頭鞋子是參加音樂節的服裝"], ans:1,
+    exp:"荷蘭地勢低窪、國土三分之一在海平面之下、水氣重，穿木鞋行走最合適。",
+    tip:"低窪水氣重→木鞋；沙漠→埃及；音樂節→奧地利。" },
+  { id:56, sec:"mcq", lesson:"學習地圖三", trap:"閱讀線索或表格漏看",
+    prompt:"〈學習地圖三〉教我們閱讀「非連續性文本」（如時刻表、地圖、圖表）時，最適合的閱讀步驟是？",
+    opts:["從最後一個字倒著唸到第一個字","讀標題、讀表格項目、看圖文對照找訊息","不用看標題，直接猜答案","只要背誦最長的段落即可"], ans:1,
+    exp:"閱讀非連續性文本先讀標題掌握主題，再讀表格項目，最後看圖文對照。",
+    tip:"非連續文本三步走：讀標題→讀表格→看圖文！" },
+  { id:57, sec:"mcq", lesson:"學習地圖三", trap:"文體或修辭觀念錯誤",
+    prompt:"〈學習地圖三〉談文章的開頭、結尾與取材，若寫〈介紹我的家鄉〉，哪項材料「最不適合」放進去？",
+    opts:["家鄉最有名的風景名勝","家鄉最具代表性的美食","昨天數學小考我寫錯的兩題","家鄉特殊的節慶與文化"], ans:2,
+    exp:"取材須緊扣主題，「數學小考錯兩題」與家鄉特色無關。",
+    tip:"取材要像挑行李，只帶跟主題有關的精華！" },
+  { id:58, sec:"mcq", lesson:"L10 奇幻旋律", trap:"詞語或成語誤用",
+    prompt:"下列哪一個「山水成語」形容「房子旁邊靠著青山、緊鄰流水，風景優美」？",
+    opts:["跋山涉水","遊山玩水","依山傍水","千山萬水"], ans:2,
+    exp:"「依山傍水」指靠山臨水、風景優美。",
+    tip:"靠著＝「依」和「傍」，所以風景好用「依山傍水」！" },
+  { id:59, sec:"mcq", lesson:"L10 奇幻旋律", trap:"詞語或成語誤用",
+    prompt:"「登山隊員為了尋找稀有植物，一路□□□□，終於抵達深山。」空格應填？",
+    opts:["依山傍水","遊山玩水","跋山涉水","青山綠水"], ans:2,
+    exp:"「跋山涉水」形容翻山渡河的艱辛旅程。",
+    tip:"辛苦爬山過河叫「跋山涉水」，輕鬆觀光叫「遊山玩水」。" },
+  { id:60, sec:"mcq", lesson:"L10 奇幻旋律", trap:"課文細節記憶混淆",
+    prompt:"〈奇幻旋律〉取材自哪一本阿拉伯民間故事經典？",
+    opts:["《格林童話》","《愛麗絲夢遊仙境》","《一千零一夜》（天方夜譚）","《伊索寓言》"], ans:2,
+    exp:"飛天魔毯、黃金洞穴與神燈巨人取材自《一千零一夜》。",
+    tip:"L10 一千零一夜、L11 愛麗絲、L12 格林童話！" },
+  { id:61, sec:"mcq", lesson:"L10 奇幻旋律", trap:"文體或修辭觀念錯誤",
+    prompt:"〈奇幻旋律〉第一段寫「東西南北—變變變！」第五段寫「前後古今—轉轉轉！」，分別突破什麼限制？",
+    opts:["第一段是空間，第五段是時間","第一段是時間，第五段是空間","兩段都在寫天氣變化","兩段都在寫人物年齡"], ans:0,
+    exp:"東西南北代表空間；前後古今代表時間。",
+    tip:"東南西北是空間，前後古今是時間！" },
+  { id:62, sec:"mcq", lesson:"L11 兔子先生等等我", trap:"文體或修辭觀念錯誤",
+    prompt:"劇本中寫在括號裡，如「愛麗絲：（四處張望）」的作用是什麼？",
+    opts:["必須大聲唸出來的臺詞","舞台提示，說明演員的動作、表情或語氣","作者忘記刪掉的註解","劇本的標題"], ans:1,
+    exp:"括號內屬於「舞台提示」，提示演員演出動作與表情，不需唸出。",
+    tip:"括號裡的字是演給觀眾「看」的，不是唸出來的臺詞！" },
+  { id:63, sec:"mcq", lesson:"L11 兔子先生等等我", trap:"複句關係搞混",
+    prompt:"兔子先生說：「我得走快點，以免夫人等太久。」哪句的複句類型最接近？",
+    opts:["為了不遲到，我設了兩個鬧鐘，以免睡過頭。","雖然天氣很冷，我們還是準時集合。","假如下雨，運動會就會延期。","這裡不是教室，就是圖書館。"], ans:0,
+    exp:"「為了……以免……」屬於「目的複句」。",
+    tip:"為了……以免……＝目的複句（怕發生壞事）！" },
+  { id:64, sec:"mcq", lesson:"L11 兔子先生等等我", trap:"詞語或成語誤用",
+    prompt:"哪個句子比「愛麗絲走進去」更能清楚表達出急切的心情？",
+    opts:["愛麗絲慢慢的走進去。","愛麗絲迫不及待的衝進去。","愛麗絲走來走去。","愛麗絲站著看裡面。"], ans:1,
+    exp:"加入「迫不及待」與動詞「衝」，具體生動表現急切盼望。",
+    tip:"選最清楚具體、帶有情緒動作的詞語！" },
+  { id:65, sec:"mcq", lesson:"L12 老鞋匠和小精靈", trap:"文體或修辭觀念錯誤",
+    prompt:"〈老鞋匠和小精靈〉中「牆上時鐘『滴答滴答』的響著」，『滴答』屬於哪一類詞語？",
+    opts:["嘆詞","摹聲詞（狀聲詞）","代名詞","量詞"], ans:1,
+    exp:"「滴答、喀嚓、淅瀝、嘩啦」是模仿物體或自然界聲音的摹聲詞。",
+    tip:"模仿東西聲音＝摹聲詞；人脫口表達感覺＝嘆詞！" },
+  { id:66, sec:"mcq", lesson:"L12 老鞋匠和小精靈", trap:"複句關係搞混",
+    prompt:"「顧客買不到新鞋，不是轉身失望離去，就是回家耐心等待。」這句是哪一種複句？",
+    opts:["選擇複句","轉折複句","假設複句","目的複句"], ans:0,
+    exp:"「不是……就是……」屬於「選擇複句」。",
+    tip:"二選一「不是……就是……」＝選擇複句！" },
+  { id:67, sec:"mcq", lesson:"L12 老鞋匠和小精靈", trap:"詞語或成語誤用",
+    prompt:"「老鞋匠夫婦看著小精靈靈巧的縫鞋子，看得（　）、（　）。」填入哪組最適當？",
+    opts:["半信半疑、垂頭喪氣","目不轉睛、嘖嘖稱奇","手舞足蹈、迫不及待","百思不解、心灰意冷"], ans:1,
+    exp:"專心看叫「目不轉睛」，不停讚嘆叫「嘖嘖稱奇」。",
+    tip:"看得出神又驚嘆＝目不轉睛＋嘖嘖稱奇！" },
+  { id:68, sec:"mcq", lesson:"學習地圖四", trap:"文體或修辭觀念錯誤",
+    prompt:"〈學習地圖四〉教「擴寫句子」，如果原句是「小精靈做鞋子。」，哪一句擴寫最生動具體？",
+    opts:["小精靈做鞋子，做很多鞋子。","午夜裡，兩個小精靈熟練的抱起細長針線，動作靈巧的縫出一雙雙新鞋。","小精靈在做東西。","他們晚上在做鞋子。"], ans:1,
+    exp:"加入時間、數量樣貌、動作情態等細節，讓畫面鮮活立體。",
+    tip:"擴寫魔法＝時間＋地點＋外觀＋動作＋表情感受！" },
+  { id:69, sec:"mcq", lesson:"學習地圖四", trap:"課文細節記憶混淆",
+    prompt:"〈學習地圖四〉介紹被尊稱為「書聖」的東晉大書法家是哪一位？",
+    opts:["李白","王羲之","格林兄弟","路易斯·卡洛爾"], ans:1,
+    exp:"「書聖」是東晉王羲之，留有墨池與〈蘭亭集序〉等故事。",
+    tip:"書聖王羲之，洗筆池水變黑超努力！" },
+  { id:70, sec:"mcq", lesson:"閱讀階梯二《國王的噴泉》", trap:"課文細節記憶混淆",
+    prompt:"在《國王的噴泉》中，村長最希望阻止國王建造噴泉的根本原因是什麼？",
+    opts:["因為噴泉的顏色太醜了","因為山頂建噴泉會使下游水源枯竭，百姓會渴死","因為村長想自己住在山頂皇宮","因為商人說噴泉要花太多錢"], ans:1,
+    exp:"在山頂建噴泉會截斷水流，讓山下百姓無水可喝甚至渴死。",
+    tip:"所有衝突的起點都是「下游沒水喝」！" }
+];
+
+/* ==========================================
+   四、互動配對挑戰（Q71～Q85）
+   ========================================== */
+const MATCH_GROUPS = [
+  {
+    gid: "g1", title: "組一（Q71～Q75）：世界美食、建築與家鄉特色配對（L7～L9）",
+    desc: "點選左邊的地點或美食名稱，再點右邊最符合的課文描述完成配對！",
+    items: [
+      { id:71, lesson:"L7 美味的一堂課", trap:"課文細節記憶混淆", left:"印度甩餅", right:"麵皮邊轉邊拋，烙後沾咖哩，外脆內軟", exp:"L7 課文描述印度師傅將餅皮旋轉上拋變大又薄，烙一下沾咖哩吃。", tip:"旋轉拋高＋咖哩＝印度甩餅。" },
+      { id:72, lesson:"L8 建築界的長頸鹿", trap:"課文細節記憶混淆", left:"吉隆坡雙峰塔", right:"八角形雙生大樓，有全世界最高天橋", exp:"L8 雙峰塔在 41、42 樓之間設有長 58 公尺的人字形支架連通橋。", tip:"兩棟手牽手＋連通橋＝雙峰塔。" },
+      { id:73, lesson:"L9 請到我的家鄉來", trap:"課文細節記憶混淆", left:"泰國（千佛之國）", right:"清晨水上市場熱鬧，男子要出家當和尚", exp:"L9 第一段介紹泰國有華麗清靜的寺廟、清晨五點的水上市場。", tip:"千佛＋水上市場＝泰國。" },
+      { id:74, lesson:"L9 請到我的家鄉來", trap:"課文細節記憶混淆", left:"埃及", right:"氣候乾熱多沙漠，尼羅河畔有金字塔", exp:"L9 第二段說明埃及首都開羅在尼羅河旁，金字塔世界聞名。", tip:"沙漠＋尼羅河＋金字塔＝埃及。" },
+      { id:75, lesson:"L9 請到我的家鄉來", trap:"課文細節記憶混淆", left:"荷蘭（花之王國）", right:"築堤防潮、風車排水、鬱金香與木鞋", exp:"L9 第三段說明荷蘭三分之一國土在海平面以下，用風車排水。", tip:"低窪＋風車＋木鞋＋鬱金香＝荷蘭。" }
+    ]
+  },
+  {
+    gid: "g2", title: "組二（Q76～Q80）：奇幻物件、人物與摹聲詞配對（L10～L12＆國王的噴泉）",
+    desc: "請把左邊的角色／物件／聲音，配對到右邊最正確的描述或詞語！",
+    items: [
+      { id:76, lesson:"L10 奇幻旋律", trap:"課文細節記憶混淆", left:"黃金洞穴", right:"喊「芝麻開門」就張嘴，貪心會被困住", exp:"L10 第三段描寫「頭硬硬，牙尖尖」，念暗語才會開門。", tip:"暗語開門＋別貪心＝黃金洞穴。" },
+      { id:77, lesson:"L10 奇幻旋律", trap:"課文細節記憶混淆", left:"神奇油燈", right:"揉臉龐搓鼻尖，巨人實現榮華富貴", exp:"L10 第四段寫神燈巨人報答恩情，實現山珍海味與榮華富貴。", tip:"搓鼻尖喚巨人＝神奇油燈。" },
+      { id:78, lesson:"L11 兔子先生等等我", trap:"課文細節記憶混淆", left:"兔子先生掉落的扇子", right:"愛麗絲搖了幾下，就變小回原形", exp:"L11 最後愛麗絲長到 270 幾公分後，撿起扇子搖幾下變小。", tip:"喝果汁變小→吃蛋糕變大→搖扇子變回！" },
+      { id:79, lesson:"L12 老鞋匠和小精靈", trap:"文體或修辭觀念錯誤", left:"時鐘走動／剪刀剪布", right:"滴答／喀嚓（摹聲詞）", exp:"L12 學習摹聲詞：時鐘「滴答」、剪刀「喀嚓」、細雨「淅瀝」。", tip:"聲音對照：滴答＝鐘、喀嚓＝剪。" },
+      { id:80, lesson:"閱讀階梯二《國王的噴泉》", trap:"課文細節記憶混淆", left:"村長拜訪的鐵匠", right:"力氣最強大，卻魯莽想拆國王寶座", exp:"《國王的噴泉》裡，鐵匠揚言拆寶座當柴燒，沒有智慧反而會激怒國王。", tip:"學者沒行動、商人太膽小、鐵匠太魯莽！" }
+    ]
+  },
+  {
+    gid: "g3", title: "組三（Q81～Q85）：詞語成語與句型關係配對（總複習）",
+    desc: "檢驗你對本學期成語解釋與四大複句的熟悉度！",
+    items: [
+      { id:81, lesson:"L10 奇幻旋律", trap:"詞語或成語誤用", left:"青山綠水", right:"形容山青水綠的優美自然景色", exp:"L10 山水成語：「青山綠水」專指自然景色清新美麗。", tip:"青綠二色直接聯想美麗風景。" },
+      { id:82, lesson:"L12 老鞋匠和小精靈", trap:"詞語或成語誤用", left:"百思不解", right:"反覆思考許久，仍想不通原因", exp:"L12 老鞋匠不知道是誰半夜做鞋，百思不解。", tip:"想一百次也不懂＝百思不解。" },
+      { id:83, lesson:"L12 老鞋匠和小精靈", trap:"詞語或成語誤用", left:"喜出望外", right:"遇到出乎意料的好事而特別高興", exp:"L12 顧客願付雙倍價錢買鞋，讓老鞋匠喜出望外。", tip:"超過原本期待的驚喜＝喜出望外。" },
+      { id:84, lesson:"L7 美味的一堂課", trap:"複句關係搞混", left:"「沒想到……竟然……」", right:"轉折複句（結果出乎意料）", exp:"L7 句型重點，表達跟原本預測完全不同的結果。", tip:"轉折看意外：竟然、但是、卻。" },
+      { id:85, lesson:"L11 兔子先生等等我", trap:"複句關係搞混", left:"「為了……以免……」", right:"目的複句（防止不好的事發生）", exp:"L11 句型重點，強調採取行動來避開糟糕後果。", tip:"目的看預防：以免、免得。" }
+    ]
+  }
+];
+
+/* ==========================================
+   五、閱讀測驗（Q86～Q100）
+   ========================================== */
+const PASSAGES = {
+  p1: {
+    title: "題組一（Q86～Q90）：非連續性文本〈世界特色美食與建築展──導覽表〉（結合 L7～L9、學習地圖三）",
+    html: `
+      <p>學校配合四年級「放眼看世界」單元，舉辦了一場迷你世界展覽。請仔細閱讀下方導覽表格，回答第 86～90 題：</p>
+      <div class="passage-table"><table>
+        <tr><th>展區</th><th>主題國家／城市</th><th>代表亮點</th><th>關鍵資訊</th><th>互動體驗</th></tr>
+        <tr><td>A 區</td><td>印度／義大利／日本</td><td>甩餅、義大利麵、壽司</td><td>下午 2:00 開始介紹，限量體驗醋飯捏製</td><td>手做壽司捲（需先洗淨雙手）</td></tr>
+        <tr><td>B 區</td><td>臺灣臺北市</td><td>臺北一○一大樓</td><td>竹子外形＋方孔古錢；世界最大阻尼器</td><td>模擬風震搖晃實驗模型</td></tr>
+        <tr><td>B 區</td><td>日本東京</td><td>東京晴空塔</td><td>西元 2012 年完工，高 634 公尺（電波塔）</td><td>觀察三角形→圓形塔身變換</td></tr>
+        <tr><td>C 區</td><td>泰國／埃及／荷蘭／奧地利</td><td>水上市場、金字塔、風車、音樂節</td><td>埃及最大金字塔 137 公尺高；荷蘭 1/3 土地低於海平面</td><td>試穿木鞋＆聆聽古典樂</td></tr>
+      </table></div>
+      <p style="font-size:0.86rem;color:#92400e;">※ 溫馨提醒：手做壽司體驗僅開放前 30 位領取號碼牌的同學；參觀完 B 區與 C 區各集滿 1 枚印章，即可至服務臺兌換書籤。</p>
+    `
+  },
+  p2: {
+    title: "題組二（Q91～Q95）：劇本與奇幻故事比較〈穿越奇幻王國〉（結合 L10～L12）",
+    html: `
+      <p>請閱讀以下改編小劇場片段，並結合 L10～L12 課文知識回答第 91～95 題：</p>
+      <div class="script-line"><strong>地點：</strong>午夜的奇幻街角　<strong>人物：</strong>愛麗絲、老鞋匠、神燈巨人</div>
+      <div class="script-line"><strong>愛麗絲：</strong>（雙手叉腰，喘著氣）呼！剛從兔子洞出來，好險撿到兔子先生掉落的扇子才變回原形。</div>
+      <div class="script-line"><strong>老鞋匠：</strong>（揉揉花白的頭髮，露出微笑）妳看！我的店門口牆上時鐘「滴答滴答」響著，剛剛有兩個小精靈穿上我和太太做的衣裳，手舞足蹈的跳走了呢！</div>
+      <div class="script-line"><strong>神燈巨人：</strong>（從油燈裡飄出來，笑聲洪亮）哈哈！大家都是充滿愛與想像力的夥伴！只要心存感恩，不因貪心受困在黃金洞穴裡，每段冒險都會留下美好的回憶。</div>
+    `
+  },
+  p3: {
+    title: "題組三（Q96～Q100）：閱讀階梯二〈國王的噴泉〉寓言選段（作者：勞埃德·亞歷山大）",
+    html: `
+      <p>國王想在山頂的皇宮旁建造一座壯麗的噴泉，但這樣會導致下游水源枯竭，村民可能會渴死。村長非常著急，挺身而出，決定找人去說服國王：</p>
+      <p>第一站，村長找了城裡最有智慧的<strong>學者</strong>，但學者沉醉在自己的偉大思想裡，對村長說的瑣事毫不感興趣。村長嘆氣：「偉大的思想無法解渴，深奧的學問無人能懂，幫不上忙。」</p>
+      <p>第二站，村長找了有「金舌頭」、能言善道的<strong>商人</strong>。但商人一聽見要去說服國王，喉嚨卻被恐懼堵住了，根本不敢去。村長失望的想：「沒有真正的行動力，再優美的言語也只是空氣。」</p>
+      <p>第三站，村長找了力氣最大的<strong>鐵匠</strong>。鐵匠發誓一進皇宮就要擊垮每道牆、拆掉國王寶座當柴燒。村長搖頭，知道衛士會先制伏粗魯的鐵匠，激怒國王更麻煩：「最強壯的人若沒有智慧的腦袋也沒用。」</p>
+      <p>回家後，村長告訴家人找不到人幫忙。<strong>村長的女兒</strong>抬頭問：「爸爸，您為什麼不自己去試試看呢？」村長鼓起勇氣獨自走上山頂，對著威嚴的國王真誠的說：「國王，口渴就是口渴，窮苦人口渴時的感受，和國王一樣。」國王敬佩村長的勇氣，並顧及百姓需要，最後放棄了在山頂建造噴泉！</p>
+    `
+  }
+};
+
+const READING_QS = [
+  { id:86, sec:"reading", pKey:"p1", lesson:"學習地圖三", trap:"閱讀線索或表格漏看",
+    prompt:"根據導覽表格，哪兩座建築的「高度數字」有明確列在表格中？",
+    opts:["臺北一○一大樓與東京晴空塔","東京晴空塔與吉隆坡雙峰塔","東京晴空塔與埃及金字塔","只有臺北一○一大樓"], ans:2,
+    exp:"仔細核對表格「關鍵資訊」欄：東京晴空塔寫著「高 634 公尺」，埃及最大金字塔寫著「137 公尺高」；臺北一○一未寫高度數字。",
+    tip:"非連續性文本「有寫才算」，不可自己拿舊記憶補數字！" },
+  { id:87, sec:"reading", pKey:"p1", lesson:"學習地圖三", trap:"閱讀線索或表格漏看",
+    prompt:"小華想體驗「試穿木鞋」和「手做壽司捲」，應依序前往哪兩區？",
+    opts:["A 區與 B 區","C 區與 A 區","B 區與 C 區","C 區與 B 區"], ans:1,
+    exp:"表格顯示「試穿木鞋」在 C 區，「手做壽司捲」在 A 區。",
+    tip:"從「互動體驗」欄位往左對回「展區」欄，最準確！" },
+  { id:88, sec:"reading", pKey:"p1", lesson:"L8 建築界的長頸鹿", trap:"閱讀線索或表格漏看",
+    prompt:"若小芳想了解「哪一座塔從底部三角形往上轉成圓形」，要逛哪一區？",
+    opts:["A 區","B 區的東京晴空塔展位","B 區的臺北一○一展位","C 區"], ans:1,
+    exp:"B 區東京晴空塔的互動體驗正寫著「觀察三角形→圓形塔身變換」。",
+    tip:"注意同在 B 區也有不同主題，一定要看清楚欄位！" },
+  { id:89, sec:"reading", pKey:"p1", lesson:"學習地圖三", trap:"閱讀線索或表格漏看",
+    prompt:"根據溫馨提醒，小美只參觀 A 區做完壽司，能兌換書籤嗎？",
+    opts:["可以，因為她第一個排隊","不可以，必須在 B 區與 C 區各集滿 1 枚印章","可以，只要再付錢就好","表格裡完全沒有提到書籤"], ans:1,
+    exp:"備註文字明定兌換條件是「B 區與 C 區各集滿 1 枚印章」，只去 A 區不符合條件。",
+    tip:"讀表格最容易漏掉底部小字提醒，一定要讀完！" },
+  { id:90, sec:"reading", pKey:"p1", lesson:"學習地圖三", trap:"閱讀線索或表格漏看",
+    prompt:"導覽表格分欄呈現的最大好處是什麼？",
+    opts:["字數越多越好看","方便讀者快速比較與查找特定資訊","可以不用寫出正確數字","讓故事更像童詩"], ans:1,
+    exp:"非連續性文本表格最大的優勢就是結構清楚、容易快速查詢與比較不同對象。",
+    tip:"表格＝查資料＋做比較的神器！" },
+
+  { id:91, sec:"reading", pKey:"p2", lesson:"L11 兔子先生等等我", trap:"文體或修辭觀念錯誤",
+    prompt:"「（雙手叉腰，喘著氣）」是什麼元素？",
+    opts:["標題","舞台提示","旁白詩句","目錄"], ans:1,
+    exp:"劇本中的括號描述演員的動作與神情，稱為「舞台提示」。",
+    tip:"括號提示動作表情＝舞台提示。" },
+  { id:92, sec:"reading", pKey:"p2", lesson:"L12 老鞋匠和小精靈", trap:"課文細節記憶混淆",
+    prompt:"「手舞足蹈」顯示小精靈心情如何？",
+    opts:["非常生氣","非常開心興奮","感到害怕","想趕快逃跑"], ans:1,
+    exp:"「手舞足蹈」形容高興到連手腳都跟著跳動起來，表現滿心歡喜的心情。",
+    tip:"開心到跳舞叫「手舞足蹈」。" },
+  { id:93, sec:"reading", pKey:"p2", lesson:"L10 奇幻旋律", trap:"閱讀線索或表格漏看",
+    prompt:"「不因貪心受困在黃金洞穴裡」呼應〈奇幻旋律〉哪一段？",
+    opts:["第一段飛天魔毯","第三段黃金洞穴","第二段神燈巨人","第五段時間流傳"], ans:1,
+    exp:"〈奇幻旋律〉第三段寫到黃金洞穴「只怕你—心思一轉起貪念，困在我的肚裡面」。",
+    tip:"貪念被困＝黃金洞穴的警世提醒！" },
+  { id:94, sec:"reading", pKey:"p2", lesson:"L12 老鞋匠和小精靈", trap:"詞語或成語誤用",
+    prompt:"「滴答滴答」與「呼！」依序屬於哪兩種詞類？",
+    opts:["都是嘆詞","摹聲詞、嘆詞","都是摹聲詞","嘆詞、形容詞"], ans:1,
+    exp:"「滴答滴答」模仿時鐘聲音，是摹聲詞；「呼！」表達喘氣與鬆一口氣的情感聲音，是嘆詞。",
+    tip:"物體聲音＝摹聲詞；情緒感嘆＝嘆詞。" },
+  { id:95, sec:"reading", pKey:"p2", lesson:"L10 奇幻旋律", trap:"閱讀線索或表格漏看",
+    prompt:"三位角色故事傳達的共同精神是什麼？",
+    opts:["要存很多金幣才能快樂","善心感恩與勇敢想像能帶來美好冒險","千萬不要出門旅行","時鐘壞掉要馬上修理"], ans:1,
+    exp:"愛麗絲的勇敢探索、老鞋匠夫婦的感恩回饋、神燈巨人提醒不貪心，共同點都是善心、感恩與正面想像力。",
+    tip:"整合多角色主題，抓「大家共通的價值觀」！" },
+
+  { id:96, sec:"reading", pKey:"p3", lesson:"閱讀階梯二《國王的噴泉》", trap:"閱讀線索或表格漏看",
+    prompt:"村長依序拜訪了哪三位人選？",
+    opts:["商人 → 鐵匠 → 學者","學者 → 商人 → 鐵匠","鐵匠 → 學者 → 商人","女兒 → 學者 → 國王"], ans:1,
+    exp:"文章清楚寫著：第一站找學者、第二站找商人、第三站找鐵匠。",
+    tip:"記順序：聰明學者 → 會說商人 → 有力鐵匠。" },
+  { id:97, sec:"reading", pKey:"p3", lesson:"閱讀階梯二《國王的噴泉》", trap:"閱讀線索或表格漏看",
+    prompt:"為什麼有「金舌頭」的商人幫不上忙？",
+    opts:["因為他要去別的國家旅行","因為他太貪心，想要噴泉","因為他被恐懼堵住喉嚨，不敢去見國王","因為他聽不懂國王的語言"], ans:2,
+    exp:"原文說明：「商人一聽見要去說服國王，喉嚨卻被恐懼堵住了，根本不敢去。」",
+    tip:"光有口才沒有勇氣與行動力＝空談！" },
+  { id:98, sec:"reading", pKey:"p3", lesson:"閱讀階梯二《國王的噴泉》", trap:"閱讀線索或表格漏看",
+    prompt:"是「誰」的一句話點醒村長？",
+    opts:["村長的女兒","皇宮的衛士","城裡的學者","隔壁的鐵匠"], ans:0,
+    exp:"村長的女兒問：「爸爸，您為什麼不自己去試試看呢？」激發村長決定親自上山。",
+    tip:"關鍵轉折角色是「村長的女兒」！" },
+  { id:99, sec:"reading", pKey:"p3", lesson:"閱讀階梯二《國王的噴泉》", trap:"閱讀線索或表格漏看",
+    prompt:"「口渴就是口渴，窮苦人口渴時的感受，和國王一樣。」打動國王是因為表達了什麼？",
+    opts:["威脅國王如果不聽就把皇宮拆掉","展現學問有多麼深奧難懂","真誠道出共通基本需求並展現勇氣","用華麗優美的詩句討好國王"], ans:2,
+    exp:"村長以「同理心」和「真誠勇氣」說出最簡單卻最真實的事實，因此打動國王。",
+    tip:"真誠＋同理心＋勇氣，勝過空泛學問與暴力！" },
+  { id:100, sec:"reading", pKey:"p3", lesson:"閱讀階梯二《國王的噴泉》", trap:"文體或修辭觀念錯誤",
+    prompt:"哪一句俗諺最符合〈國王的噴泉〉的核心道理？",
+    opts:["一寸光陰一寸金","求人不如求己，有勇氣付諸行動才能改變困境","三人行必有我師焉","熟能生巧，功到自然成"], ans:1,
+    exp:"村長原本寄望學問、口才與力氣比自己強的人，最後才發現只有自己勇敢行動才能解決問題。",
+    tip:"〈國王的噴泉〉主旨＝求人不如求己，勇氣與行動最可貴！" }
+];
+
+// 組合全部 100 題索引表
+const ALL_QS = [];
+PHONETIC_MCQ.forEach(q => ALL_QS.push({ ...q, type:"mcq" }));
+TYPO_QS.forEach(q => ALL_QS.push({ ...q, type:"typo" }));
+GENERAL_MCQ.forEach(q => ALL_QS.push({ ...q, type:"mcq" }));
+MATCH_GROUPS.forEach(g => g.items.forEach(it => ALL_QS.push({
+  id: it.id, sec:"match", type:"match", gid:g.gid, lesson:it.lesson, trap:it.trap,
+  left:it.left, right:it.right, exp:it.exp, tip:it.tip,
+  prompt:`配對：請找出與「${it.left}」最符合的敘述。`
+})));
+READING_QS.forEach(q => ALL_QS.push({ ...q, type:"mcq" }));
+ALL_QS.sort((a,b) => a.id - b.id);
+const Q_MAP = Object.fromEntries(ALL_QS.map(q => [q.id, q]));
+
+// 每組配對題右欄固定洗牌順序（確保重新整理也不會亂跳）
+const GROUP_SHUFFLED_RIGHT = {
+  g1: [73, 75, 71, 74, 72],
+  g2: [79, 77, 80, 76, 78],
+  g3: [83, 85, 81, 84, 82]
+};
+
+// 全域狀態
+let state = {
+  answers: {},
+  flags: {},
+  submitted: false,
+  elapsedSec: 0,
+  soundOn: true,
+  xp: 0,
+  mastered: {},
+  diagDone: {},
+  battleCleared: {}
+};
+let currentSec = 0;
+let activeMatchLeft = {};
+let reviewFilter = "all";
+let timerHandle = null;
+let gamePoolIds = [];
+let activeGameMode = null;
+let diagIdx = 0;
+let battleQueue = [];
+let battleHearts = 5;
+let battleCombo = 0;
+let flashIdx = 0;
+let flashQueue = [];
+let flashFlipped = false;
+
+// Web Audio API 音效
+function playTone(type) {
+  if (!state.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if (type === "ok") {
+      o.frequency.setValueAtTime(523, ctx.currentTime);
+      o.frequency.setValueAtTime(659, ctx.currentTime + 0.08);
+      o.frequency.setValueAtTime(784, ctx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      o.start(); o.stop(ctx.currentTime + 0.36);
+    } else if (type === "no") {
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(220, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.22);
+      g.gain.setValueAtTime(0.09, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+      o.start(); o.stop(ctx.currentTime + 0.27);
+    } else {
+      o.frequency.setValueAtTime(440, ctx.currentTime);
+      g.gain.setValueAtTime(0.05, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      o.start(); o.stop(ctx.currentTime + 0.09);
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+}
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById("soundBtn").textContent = state.soundOn ? "🔊 音效開" : "🔇 靜音";
+  saveState();
+}
+
+function isAnswered(id) {
+  const q = Q_MAP[id];
+  const a = state.answers[id];
+  if (q.type === "mcq") return typeof a === "number";
+  if (q.type === "typo") return a && typeof a.charIdx === "number" && typeof a.optIdx === "number";
+  if (q.type === "match") return typeof a === "number";
+  return false;
+}
+function isCorrect(id) {
+  const q = Q_MAP[id];
+  const a = state.answers[id];
+  if (!isAnswered(id)) return false;
+  if (q.type === "mcq") return a === q.ans;
+  if (q.type === "typo") return a.char === q.wrongChar && q.opts[a.optIdx] === q.rightChar;
+  if (q.type === "match") return a === q.id;
+  return false;
+}
+function countDone(range) {
+  let c = 0;
+  const lo = range ? range[0] : 1;
+  const hi = range ? range[1] : 100;
+  for (let i = lo; i <= hi; i++) if (isAnswered(i)) c++;
+  return c;
+}
+function fmtTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function updateTopbar() {
+  const done = countDone();
+  const rem = 100 - done;
+  const flags = Object.values(state.flags).filter(Boolean).length;
+  document.getElementById("progPill").textContent = `已作答 ${done} / 100`;
+  document.getElementById("flagPill").textContent = `標記 ${flags}`;
+  document.getElementById("progressFill").style.width = `${done}%`;
+  document.getElementById("pctText").textContent = `${done}%`;
+  const btn = document.getElementById("submitBtn");
+  if (state.submitted) {
+    btn.className = "btn btn-sm btn-purple";
+    btn.textContent = "📊 查看成績";
+  } else if (done === 100) {
+    btn.className = "btn btn-sm btn-success";
+    btn.textContent = "✅ 交卷核對答案";
+  } else {
+    btn.className = "btn btn-sm submit-locked";
+    btn.textContent = `🔒 尚餘 ${rem} 題`;
+  }
+  renderTabs();
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("secTabs");
+  wrap.innerHTML = SECTIONS.map((s, idx) => {
+    const d = countDone(s.range);
+    const total = s.range[1] - s.range[0] + 1;
+    return `<button class="tab ${idx === currentSec ? "active" : ""}" onclick="switchSec(${idx})">
+      <span>${s.name}</span>
+      <span class="cnt">${d}/${total}</span>
+    </button>`;
+  }).join("");
+}
+
+function switchSec(idx) {
+  if (idx < 0 || idx >= SECTIONS.length) return;
+  currentSec = idx;
+  renderSection();
+  updateTopbar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleFlag(id) {
+  state.flags[id] = !state.flags[id];
+  saveState();
+  const card = document.getElementById("qcard-" + id);
+  if (card) {
+    card.classList.toggle("flagged", !!state.flags[id]);
+    const fb = card.querySelector(".flag-btn");
+    if (fb) {
+      fb.classList.toggle("on", !!state.flags[id]);
+      fb.textContent = state.flags[id] ? "🚩 已標記" : "🏳 標記";
+    }
+  }
+  updateTopbar();
+}
+
+function formatPrompt(text) {
+  return text.replace(/『([^』]+)』/g, '<span class="highlight-char">$1</span>');
+}
+
+function renderMcqCard(q) {
+  const ans = state.answers[q.id];
+  const flg = !!state.flags[q.id];
+  const done = isAnswered(q.id);
+  return `<div class="q-card ${done ? "answered" : ""} ${flg ? "flagged" : ""}" id="qcard-${q.id}">
+    <div class="q-head">
+      <div class="q-meta">
+        <span class="q-num">第 ${q.id} 題</span>
+        <span class="q-tag">${q.lesson}</span>
+      </div>
+      <button class="flag-btn ${flg ? "on" : ""}" onclick="toggleFlag(${q.id})">${flg ? "🚩 已標記" : "🏳 標記"}</button>
+    </div>
+    <div class="q-prompt">${formatPrompt(q.prompt)}</div>
+    <div class="opts">
+      ${q.opts.map((o, i) => `
+        <button class="opt ${ans === i ? "selected" : ""}" onclick="pickMcq(${q.id}, ${i})">
+          <span class="opt-letter">${LETTERS[i]}</span>
+          <span>${formatPrompt(o)}</span>
+        </button>`).join("")}
+    </div>
+  </div>`;
+}
+
+function pickMcq(id, optIdx) {
+  if (state.submitted) return;
+  state.answers[id] = optIdx;
+  playTone("click");
+  saveState();
+  const card = document.getElementById("qcard-" + id);
+  if (card) {
+    card.classList.add("answered");
+    card.querySelectorAll(".opt").forEach((el, i) => el.classList.toggle("selected", i === optIdx));
+  }
+  updateTopbar();
+}
+
+function isPunct(ch) {
+  return /[，。？！、；：「」『』（）—…　\s]/.test(ch);
+}
+
+function renderTypoCard(q) {
+  const a = state.answers[q.id] || {};
+  const flg = !!state.flags[q.id];
+  const done = isAnswered(q.id);
+  const chars = Array.from(q.sentence);
+  return `<div class="q-card ${done ? "answered" : ""} ${flg ? "flagged" : ""}" id="qcard-${q.id}">
+    <div class="q-head">
+      <div class="q-meta">
+        <span class="q-num">第 ${q.id} 題</span>
+        <span class="q-tag">${q.lesson}</span>
+        <span class="q-tag" style="background:#fff7ed;color:#c2410c;">改錯字</span>
+      </div>
+      <button class="flag-btn ${flg ? "on" : ""}" onclick="toggleFlag(${q.id})">${flg ? "🚩 已標記" : "🏳 標記"}</button>
+    </div>
+    <div class="typo-hint">步驟 ① 點選下方句子裡的<strong>錯字</strong>（已選：<strong id="tc-sel-${q.id}">${a.char ? a.char : "尚未點選"}</strong>）</div>
+    <div class="char-row">
+      ${chars.map((ch, idx) => {
+        const p = isPunct(ch);
+        return `<span class="char-tile ${p ? "punct" : ""} ${a.charIdx === idx ? "picked" : ""}" ${p ? "" : `onclick="pickTypoChar(${q.id}, ${idx})"`}>${ch}</span>`;
+      }).join("")}
+    </div>
+    <div class="typo-hint">步驟 ② 請選出應該改成哪一個<strong>正確的字</strong>：</div>
+    <div class="typo-opts">
+      ${q.opts.map((opt, idx) => `
+        <button class="typo-opt-btn ${a.optIdx === idx ? "selected" : ""}" onclick="pickTypoOpt(${q.id}, ${idx})">${opt}</button>
+      `).join("")}
+    </div>
+  </div>`;
+}
+
+function pickTypoChar(id, charIdx) {
+  if (state.submitted) return;
+  const q = Q_MAP[id];
+  const ch = Array.from(q.sentence)[charIdx];
+  state.answers[id] = { ...(state.answers[id] || {}), charIdx, char: ch };
+  playTone("click");
+  saveState();
+  const card = document.getElementById("qcard-" + id);
+  if (card) {
+    card.querySelectorAll(".char-tile").forEach((el, i) => el.classList.toggle("picked", i === charIdx));
+    document.getElementById("tc-sel-" + id).textContent = ch;
+    card.classList.toggle("answered", isAnswered(id));
+  }
+  updateTopbar();
+}
+
+function pickTypoOpt(id, optIdx) {
+  if (state.submitted) return;
+  state.answers[id] = { ...(state.answers[id] || {}), optIdx };
+  playTone("click");
+  saveState();
+  const card = document.getElementById("qcard-" + id);
+  if (card) {
+    card.querySelectorAll(".typo-opt-btn").forEach((el, i) => el.classList.toggle("selected", i === optIdx));
+    card.classList.toggle("answered", isAnswered(id));
+  }
+  updateTopbar();
+}
+
+function renderMatchGroup(g) {
+  const rightOrder = GROUP_SHUFFLED_RIGHT[g.gid];
+  const activeL = activeMatchLeft[g.gid];
+  const pairedRight = {};
+  g.items.forEach((it, idx) => {
+    const r = state.answers[it.id];
+    if (typeof r === "number") pairedRight[r] = { leftId: it.id, idx };
+  });
+  return `<div class="match-group" id="mg-${g.gid}">
+    <h3>${g.title}</h3>
+    <p class="match-desc">${g.desc}</p>
+    <div class="match-grid">
+      <div class="match-col">
+        ${g.items.map((it, idx) => {
+          const paired = typeof state.answers[it.id] === "number";
+          const color = PAIR_COLORS[idx % PAIR_COLORS.length];
+          return `<div class="match-item ${activeL === it.id ? "active" : ""}" style="${paired ? `border-color:${color};background:#fff;` : ""}" onclick="clickMatchLeft('${g.gid}', ${it.id})">
+            <span><strong>Q${it.id}</strong> ${it.left}</span>
+            <span class="pair-badge" style="background:${paired ? color : "#cbd5e1"}">${idx + 1}</span>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="match-col">
+        ${rightOrder.map(rId => {
+          const target = Q_MAP[rId];
+          const pInfo = pairedRight[rId];
+          const color = pInfo ? PAIR_COLORS[pInfo.idx % PAIR_COLORS.length] : null;
+          return `<div class="match-item" style="${pInfo ? `border-color:${color};background:#fff;` : ""}" onclick="clickMatchRight('${g.gid}', ${rId})">
+            <span>${target.right}</span>
+            ${pInfo ? `<span class="pair-badge" style="background:${color}">${pInfo.idx + 1}</span>` : `<span class="pair-badge" style="background:#e2e8f0;color:#64748b;">?</span>`}
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;color:var(--muted);">
+      <span>提示：已配對的題目再點一次左項即可取消配對。</span>
+      <button class="btn-outline btn-sm" onclick="clearMatchGroup('${g.gid}')">清除本組配對</button>
+    </div>
+  </div>`;
+}
+
+function clickMatchLeft(gid, leftId) {
+  if (state.submitted) return;
+  playTone("click");
+  if (activeMatchLeft[gid] === leftId) {
+    delete activeMatchLeft[gid];
+  } else if (typeof state.answers[leftId] === "number" && !activeMatchLeft[gid]) {
+    delete state.answers[leftId];
+    activeMatchLeft[gid] = leftId;
+  } else {
+    activeMatchLeft[gid] = leftId;
+  }
+  saveState();
+  rerenderMatchGroup(gid);
+  updateTopbar();
+}
+
+function clickMatchRight(gid, rightId) {
+  if (state.submitted) return;
+  const leftId = activeMatchLeft[gid];
+  if (!leftId) {
+    toast("請先點選左邊的題目項目，再點右邊配對！");
+    return;
+  }
+  playTone("click");
+  const g = MATCH_GROUPS.find(x => x.gid === gid);
+  g.items.forEach(it => { if (state.answers[it.id] === rightId) delete state.answers[it.id]; });
+  state.answers[leftId] = rightId;
+  delete activeMatchLeft[gid];
+  saveState();
+  rerenderMatchGroup(gid);
+  updateTopbar();
+}
+
+function clearMatchGroup(gid) {
+  if (state.submitted) return;
+  const g = MATCH_GROUPS.find(x => x.gid === gid);
+  g.items.forEach(it => delete state.answers[it.id]);
+  delete activeMatchLeft[gid];
+  saveState();
+  rerenderMatchGroup(gid);
+  updateTopbar();
+}
+
+function rerenderMatchGroup(gid) {
+  const g = MATCH_GROUPS.find(x => x.gid === gid);
+  const el = document.getElementById("mg-" + gid);
+  if (el) el.outerHTML = renderMatchGroup(g);
+}
+
+function renderSection() {
+  const s = SECTIONS[currentSec];
+  const box = document.getElementById("sectionContent");
+  let html = `<div style="margin:6px 0 14px;color:var(--muted);font-size:0.93rem;"><strong>${s.name}</strong>：${s.desc}</div>`;
+  if (s.id === "phonetic") {
+    html += PHONETIC_MCQ.map(renderMcqCard).join("");
+  } else if (s.id === "typo") {
+    html += TYPO_QS.map(renderTypoCard).join("");
+  } else if (s.id === "mcq") {
+    html += GENERAL_MCQ.map(renderMcqCard).join("");
+  } else if (s.id === "match") {
+    html += MATCH_GROUPS.map(renderMatchGroup).join("");
+  } else if (s.id === "reading") {
+    ["p1","p2","p3"].forEach(pk => {
+      const p = PASSAGES[pk];
+      html += `<div class="passage-box"><h3>📖 ${p.title}</h3>${p.html}</div>`;
+      html += READING_QS.filter(q => q.pKey === pk).map(renderMcqCard).join("");
+    });
+  }
+  box.innerHTML = html;
+  document.getElementById("prevSecBtn").disabled = currentSec === 0;
+  document.getElementById("nextSecBtn").disabled = currentSec === SECTIONS.length - 1;
+}
+
+function jumpToQuestion(id) {
+  const q = Q_MAP[id];
+  const sIdx = SECTIONS.findIndex(s => s.id === q.sec);
+  if (sIdx !== currentSec) {
+    currentSec = sIdx;
+    renderSection();
+    updateTopbar();
+  }
+  setTimeout(() => {
+    const el = q.type === "match" ? document.getElementById("mg-" + q.gid) : document.getElementById("qcard-" + id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.style.outline = "3px solid #f59e0b";
+      setTimeout(() => { el.style.outline = ""; }, 1300);
+    }
+  }, 60);
+}
+
+function jumpNextUnanswered() {
+  for (let i = 1; i <= 100; i++) {
+    if (!isAnswered(i)) {
+      jumpToQuestion(i);
+      toast(`已為你跳至未作答的第 ${i} 題`);
+      return;
+    }
+  }
+  toast("太棒了！100 題全部完成，可以交卷核對答案囉！");
+}
+
+function openNavModal() {
+  const grid = document.getElementById("navGrid");
+  const leg = document.getElementById("navLegend");
+  leg.textContent = state.submitted ? "綠底＝答對｜紅底＝答錯（點題號檢視）" : "藍底＝已作答｜黃底＝待檢查標記｜灰底＝未作答";
+  let html = "";
+  for (let i = 1; i <= 100; i++) {
+    let cls = "";
+    if (state.submitted) cls = isCorrect(i) ? "res-ok" : "res-no";
+    else if (state.flags[i]) cls = "flagged";
+    else if (isAnswered(i)) cls = "done";
+    html += `<button class="nav-cell ${cls}" onclick="closeNavModal(); navClick(${i});">${i}</button>`;
+  }
+  grid.innerHTML = html;
+  document.getElementById("navModal").classList.add("open");
+}
+function closeNavModal() { document.getElementById("navModal").classList.remove("open"); }
+function navClick(id) {
+  if (state.submitted) {
+    if (!document.getElementById("resultsView").classList.contains("hidden")) {
+      const el = document.getElementById("rev-" + id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      backToResults();
+      setTimeout(() => {
+        const el = document.getElementById("rev-" + id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    }
+  } else {
+    jumpToQuestion(id);
+  }
+}
+
+/* ==========================================
+   嚴格交卷鎖定機制
+   ========================================== */
+function trySubmit() {
+  if (state.submitted) {
+    backToResults();
+    return;
+  }
+  const missing = [];
+  for (let i = 1; i <= 100; i++) if (!isAnswered(i)) missing.push(i);
+  const modal = document.getElementById("submitModal");
+  if (missing.length > 0) {
+    playTone("no");
+    document.getElementById("smTitle").textContent = `🔒 還不能交卷喔！尚餘 ${missing.length} 題未作答`;
+    const preview = missing.slice(0, 18).map(n => `Q${n}`).join("、") + (missing.length > 18 ? "……" : "");
+    document.getElementById("smBody").innerHTML = `本考卷規定 <strong>必須 100 題全部寫完才能核對答案</strong>。<br><br>尚未作答題號：<br><span style="color:var(--danger);font-weight:700;">${preview}</span>`;
+    document.getElementById("smActions").innerHTML = `
+      <button class="btn-outline" onclick="closeSubmitModal()">繼續檢查</button>
+      <button class="btn" onclick="closeSubmitModal(); jumpToQuestion(${missing[0]});">前往第 ${missing[0]} 題</button>
+    `;
+    modal.classList.add("open");
+    return;
+  }
+  document.getElementById("smTitle").textContent = "🎉 100 題全部完成了！確定交卷？";
+  document.getElementById("smBody").textContent = "交卷後將立即核對答案、分析你的弱點單元，並解鎖專屬「錯題特訓互動遊戲」喔！";
+  document.getElementById("smActions").innerHTML = `
+    <button class="btn-outline" onclick="closeSubmitModal()">再檢查一下</button>
+    <button class="btn btn-success" onclick="closeSubmitModal(); finalizeExam();">✅ 確定交卷並批改</button>
+  `;
+  modal.classList.add("open");
+}
+function closeSubmitModal() { document.getElementById("submitModal").classList.remove("open"); }
+
+function confirmReset() {
+  document.getElementById("smTitle").textContent = "確定要清空並重新作答嗎？";
+  document.getElementById("smBody").textContent = "所有的作答紀錄、成績與遊戲進度都會清除，重新從 0 / 100 開始。";
+  document.getElementById("smActions").innerHTML = `
+    <button class="btn-outline" onclick="closeSubmitModal()">取消</button>
+    <button class="btn btn-danger" onclick="closeSubmitModal(); resetAll();">確定清空重來</button>
+  `;
+  document.getElementById("submitModal").classList.add("open");
+}
+function resetAll() {
+  state = { answers:{}, flags:{}, submitted:false, elapsedSec:0, soundOn:state.soundOn, xp:0, mastered:{}, diagDone:{}, battleCleared:{} };
+  activeMatchLeft = {};
+  currentSec = 0;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  document.getElementById("resultsView").classList.add("hidden");
+  document.getElementById("gameView").classList.add("hidden");
+  document.getElementById("examView").classList.remove("hidden");
+  renderSection();
+  updateTopbar();
+  startTimer();
+  window.scrollTo({ top:0, behavior:"smooth" });
+  toast("考卷已清空，重新出發吧！");
+}
+
+function finalizeExam() {
+  state.submitted = true;
+  clearInterval(timerHandle);
+  saveState();
+  playTone("ok");
+  showResults();
+}
+
+function getWrongIds() {
+  const arr = [];
+  for (let i = 1; i <= 100; i++) if (!isCorrect(i)) arr.push(i);
+  return arr;
+}
+
+/* ==========================================
+   成績報告畫面與逐題詳解
+   ========================================== */
+function showResults() {
+  document.getElementById("examView").classList.add("hidden");
+  document.getElementById("gameView").classList.add("hidden");
+  document.getElementById("resultsView").classList.remove("hidden");
+  updateTopbar();
+
+  const wrongs = getWrongIds();
+  const score = 100 - wrongs.length;
+  document.getElementById("scoreNum").textContent = score;
+  document.getElementById("scoreCircle").style.setProperty("--pct", score);
+  let title = "太強了！滿分王者！🏆";
+  if (score < 60) title = "加油！錯題特訓會讓你大進步！💪";
+  else if (score < 80) title = "表現不錯！再補齊弱點就超穩！🌟";
+  else if (score < 90) title = "很優秀！距離頂尖只差臨門一腳！✨";
+  else if (score < 100) title = "超厲害！幾題小陷阱破解就滿分！🔥";
+  document.getElementById("scoreTitle").textContent = title;
+  document.getElementById("scoreSub").textContent = `答對 ${score} 題｜答錯 ${wrongs.length} 題｜作答時間 ${fmtTime(state.elapsedSec)}`;
+  document.getElementById("goGameBtn").textContent = wrongs.length > 0
+    ? `🎮 開始「${wrongs.length} 題」錯題特訓遊戲`
+    : `🏆 滿分！挑戰「魔王精選 10 題」`;
+
+  const typeHtml = SECTIONS.map(s => {
+    let ok = 0, tot = s.range[1] - s.range[0] + 1;
+    for (let i = s.range[0]; i <= s.range[1]; i++) if (isCorrect(i)) ok++;
+    const pct = Math.round(ok / tot * 100);
+    const col = pct >= 85 ? "#16a34a" : pct >= 65 ? "#f59e0b" : "#dc2626";
+    return `<div class="bar-row">
+      <div class="bar-label"><span>${s.name}</span><span>${ok}/${tot} (${pct}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("typeBars").innerHTML = typeHtml;
+
+  const lessons = [...new Set(ALL_QS.map(q => q.lesson))];
+  const lHtml = lessons.map(ls => {
+    const qs = ALL_QS.filter(q => q.lesson === ls);
+    const ok = qs.filter(q => isCorrect(q.id)).length;
+    const pct = Math.round(ok / qs.length * 100);
+    const col = pct >= 85 ? "#2563eb" : pct >= 65 ? "#f59e0b" : "#dc2626";
+    return `<div class="bar-row">
+      <div class="bar-label"><span>${ls}</span><span>${ok}/${qs.length} (${pct}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("lessonBars").innerHTML = lHtml;
+
+  const sel = document.getElementById("rfLesson");
+  sel.innerHTML = `<option value="all">全部單元</option>` + lessons.map(l => `<option value="${l}">${l}</option>`).join("");
+  reviewFilter = wrongs.length > 0 ? "wrong" : "all";
+  highlightReviewBtns();
+  renderReviewList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setReviewFilter(f) {
+  reviewFilter = f;
+  highlightReviewBtns();
+  renderReviewList();
+}
+function highlightReviewBtns() {
+  ["all","wrong","correct"].forEach(k => {
+    const el = document.getElementById("rf-" + k);
+    el.style.background = reviewFilter === k ? "var(--primary)" : "#fff";
+    el.style.color = reviewFilter === k ? "#fff" : "var(--ink)";
+  });
+}
+
+function renderReviewList() {
+  const lFilter = document.getElementById("rfLesson").value;
+  const list = ALL_QS.filter(q => {
+    if (lFilter !== "all" && q.lesson !== lFilter) return false;
+    if (reviewFilter === "wrong") return !isCorrect(q.id);
+    if (reviewFilter === "correct") return isCorrect(q.id);
+    return true;
+  });
+  if (list.length === 0) {
+    document.getElementById("reviewList").innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px;">這個篩選條件下沒有題目 🎉</p>`;
+    return;
+  }
+  document.getElementById("reviewList").innerHTML = list.map(q => {
+    const ok = isCorrect(q.id);
+    let body = "";
+    if (q.type === "mcq") {
+      const my = state.answers[q.id];
+      body = `<div class="q-prompt" style="font-size:1rem;">${formatPrompt(q.prompt)}</div>
+        <div class="opts">
+          ${q.opts.map((o, i) => `
+            <div class="opt ${i === q.ans ? "correct-opt" : (i === my && !ok ? "wrong-opt" : "")}" style="cursor:default;">
+              <span class="opt-letter">${LETTERS[i]}</span><span>${formatPrompt(o)}</span>
+            </div>`).join("")}
+        </div>`;
+    } else if (q.type === "typo") {
+      const a = state.answers[q.id] || {};
+      body = `<div class="q-prompt" style="font-size:1rem;">原句：${q.sentence}</div>
+        <div style="font-size:0.93rem;">
+          你的答案：找錯字「<strong style="color:${a.char === q.wrongChar ? "var(--success)" : "var(--danger)"};">${a.char || "未選"}</strong>」，改成「<strong style="color:${q.opts[a.optIdx] === q.rightChar ? "var(--success)" : "var(--danger)"};">${q.opts[a.optIdx] || "未選"}</strong>」
+          ｜ 正解：「<strong style="color:var(--success);">${q.wrongChar}</strong>」→「<strong style="color:var(--success);">${q.rightChar}</strong>」
+        </div>`;
+    } else if (q.type === "match") {
+      const myR = Q_MAP[state.answers[q.id]];
+      body = `<div class="q-prompt" style="font-size:1rem;">配對題：<strong>${q.left}</strong></div>
+        <div style="font-size:0.93rem;">
+          你的配對：<span style="color:${ok ? "var(--success)" : "var(--danger)"};font-weight:700;">${myR ? myR.right : "未配對"}</span><br>
+          正確配對：<span style="color:var(--success);font-weight:700;">${q.right}</span>
+        </div>`;
+    }
+    return `<div class="q-card ${ok ? "res-correct" : "res-wrong"}" id="rev-${q.id}">
+      <div class="q-head">
+        <div class="q-meta">
+          <span class="q-num" style="background:${ok ? "var(--success)" : "var(--danger)"};">Q${q.id} ${ok ? "✓" : "✗"}</span>
+          <span class="q-tag">${q.lesson}</span>
+          <span class="q-tag trap">易錯點：${q.trap}</span>
+        </div>
+      </div>
+      ${body}
+      <div class="exp-box ${ok ? "" : "wrong"}">
+        <strong>解析：</strong>${q.exp}
+        <div class="exp-tip">💡 記憶口訣：${q.tip}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function printReport() { window.print(); }
+function backToResults() { showResults(); }
+
+/* ==========================================
+   錯題特訓互動遊戲（3 大關卡）
+   ========================================== */
+function showMistakeGame() {
+  const wrongs = getWrongIds();
+  if (wrongs.length > 0) {
+    gamePoolIds = wrongs;
+    document.getElementById("gameIntroText").textContent = `抓出這次考卷的 ${wrongs.length} 題錯題！完成 3 大特訓關卡，把不懂的地方真正變強項！`;
+  } else {
+    gamePoolIds = [1, 11, 12, 16, 22, 33, 45, 51, 86, 99];
+    document.getElementById("gameIntroText").textContent = "恭喜考 100 分！已為你解鎖「滿分魔王挑戰 10 題」！";
+  }
+  document.getElementById("examView").classList.add("hidden");
+  document.getElementById("resultsView").classList.add("hidden");
+  document.getElementById("gameView").classList.remove("hidden");
+  updateGameHeader();
+  startGameMode(activeGameMode || "diagnose");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function updateGameHeader() {
+  const masteredCnt = gamePoolIds.filter(id => state.mastered[id]).length;
+  document.getElementById("gamePoolPill").textContent = `特訓題數：${gamePoolIds.length} 題`;
+  document.getElementById("masteredPill").textContent = `已完全理解：${masteredCnt} / ${gamePoolIds.length}`;
+  document.getElementById("xpPill").textContent = `經驗值 XP：${state.xp}`;
+}
+
+function startGameMode(mode) {
+  activeGameMode = mode;
+  ["diagnose","battle","flash"].forEach(m => {
+    document.getElementById("modeCard-" + m).classList.toggle("active-mode", m === mode);
+  });
+  if (mode === "diagnose") { diagIdx = 0; renderDiagnose(); }
+  else if (mode === "battle") {
+    battleQueue = gamePoolIds.filter(id => !state.battleCleared[id]);
+    if (battleQueue.length === 0) battleQueue = [...gamePoolIds];
+    battleHearts = 5; battleCombo = 0;
+    renderBattle();
+  } else if (mode === "flash") {
+    flashQueue = [...gamePoolIds];
+    flashIdx = 0; flashFlipped = false;
+    renderFlash();
+  }
+}
+
+// 關卡一：錯因診斷師
+function renderDiagnose() {
+  const arena = document.getElementById("gameArena");
+  if (diagIdx >= gamePoolIds.length) {
+    arena.innerHTML = `<div class="battle-box" style="text-align:center;">
+      <div style="font-size:3rem;">🎉</div>
+      <h2>關卡一通關！你是超強「錯因診斷師」！</h2>
+      <p style="color:var(--muted);">你已經看透每一題的陷阱類型。接著去「關卡二：錯題怪獸討伐戰」實戰驗證吧！</p>
+      <button class="btn-purple btn" onclick="startGameMode('battle')">⚔️ 進入關卡二：怪獸討伐戰</button>
+    </div>`;
+    return;
+  }
+  const id = gamePoolIds[diagIdx];
+  const q = Q_MAP[id];
+  const choices = [q.trap];
+  const others = TRAP_TYPES.filter(t => t !== q.trap).sort(() => Math.random() - 0.5);
+  choices.push(...others.slice(0, 3));
+  choices.sort(() => Math.random() - 0.5);
+
+  let snippet = formatPrompt(q.prompt);
+  if (q.type === "typo") snippet = `改錯字：${q.sentence}（正解：「${q.wrongChar}」→「${q.rightChar}」）`;
+  if (q.type === "match") snippet = `配對題：「${q.left}」↔「${q.right}」`;
+
+  arena.innerHTML = `<div class="battle-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="q-tag trap">診斷進度 ${diagIdx + 1} / ${gamePoolIds.length}</span>
+      <span class="q-tag">${q.lesson}</span>
+    </div>
+    <h3 style="margin:6px 0 8px;">🔍 這一題最容易讓人掉進哪一個「錯誤陷阱」？</h3>
+    <div style="background:#f8fafc;border:1.5px solid var(--border);padding:14px;border-radius:12px;margin-bottom:14px;font-weight:700;">
+      Q${q.id}：${snippet}
+    </div>
+    <div class="opts" id="diagOpts">
+      ${choices.map((c, i) => `<button class="opt" onclick="checkDiag(this, '${c}', ${id})">
+        <span class="opt-letter">${LETTERS[i]}</span><span>${c}</span>
+      </button>`).join("")}
+    </div>
+    <div id="diagFeedback"></div>
+  </div>`;
+}
+
+function checkDiag(btn, chosen, id) {
+  const q = Q_MAP[id];
+  const ok = chosen === q.trap;
+  document.querySelectorAll("#diagOpts .opt").forEach(el => {
+    el.disabled = true;
+    if (el.innerText.includes(q.trap)) el.classList.add("correct-opt");
+  });
+  if (ok) {
+    playTone("ok");
+    state.xp += 15;
+    state.diagDone[id] = true;
+    saveState(); updateGameHeader();
+  } else {
+    playTone("no");
+    btn.classList.add("wrong-opt");
+  }
+  document.getElementById("diagFeedback").innerHTML = `<div class="exp-box ${ok ? "" : "wrong"}" style="margin-top:14px;">
+    <strong>${ok ? "🎯 診斷完全正確！+15 XP" : `😅 這題真正的陷阱是「${q.trap}」`}</strong><br>
+    ${q.exp}
+    <div class="exp-tip">💡 必背口訣：${q.tip}</div>
+    <div style="margin-top:12px;text-align:right;">
+      <button class="btn btn-sm" onclick="diagIdx++; renderDiagnose();">下一題診斷 ➡</button>
+    </div>
+  </div>`;
+}
+
+// 關卡二：錯題怪獸討伐戰
+function monsterEmojiFor(q) {
+  if (q.sec === "phonetic") return "👾";
+  if (q.sec === "typo") return "👹";
+  if (q.sec === "match") return "🤖";
+  if (q.sec === "reading") return "🐉";
+  return "👺";
+}
+
+function buildShuffledChallenge(q) {
+  if (q.type === "mcq") {
+    const tagged = q.opts.map((text, idx) => ({ text, ok: idx === q.ans }));
+    tagged.sort(() => Math.random() - 0.5);
+    return { prompt: q.prompt, opts: tagged };
+  }
+  if (q.type === "typo") {
+    const tagged = q.opts.map(ch => ({ text: `把「${q.wrongChar}」改成「${ch}」`, ok: ch === q.rightChar }));
+    tagged.sort(() => Math.random() - 0.5);
+    return { prompt: `快找出正確修法：「${q.sentence}」`, opts: tagged };
+  }
+  const g = MATCH_GROUPS.find(x => x.gid === q.gid);
+  const wrongRights = g.items.filter(it => it.id !== q.id).map(it => it.right).sort(() => Math.random() - 0.5).slice(0, 3);
+  const tagged = [{ text: q.right, ok: true }, ...wrongRights.map(t => ({ text: t, ok: false }))];
+  tagged.sort(() => Math.random() - 0.5);
+  return { prompt: `「${q.left}」應該配對下列哪一項？`, opts: tagged };
+}
+
+function renderBattle() {
+  const arena = document.getElementById("gameArena");
+  if (battleQueue.length === 0) {
+    arena.innerHTML = `<div class="battle-box" style="text-align:center;">
+      <div style="font-size:3.2rem;">🏆</div>
+      <h2>全數怪獸討伐成功！連擊英雄！</h2>
+      <p style="color:var(--muted);">你的錯題全部重新答對囉！再去「關卡三：3D 閃電記憶卡」做最終翻牌確認與領取獎狀！</p>
+      <button class="btn-purple btn" onclick="startGameMode('flash')">🃏 進入關卡三：3D 記憶卡</button>
+    </div>`;
+    return;
+  }
+  if (battleHearts <= 0) {
+    arena.innerHTML = `<div class="battle-box" style="text-align:center;">
+      <div style="font-size:3rem;">💔</div>
+      <h2>愛心歸零啦！再挑戰一次一定行！</h2>
+      <p style="color:var(--muted);">先深呼吸看口訣，重新補滿 5 顆愛心再來！</p>
+      <button class="btn btn-purple" onclick="battleHearts=5; battleCombo=0; renderBattle();">❤️ 補滿愛心繼續討伐</button>
+    </div>`;
+    return;
+  }
+  const id = battleQueue[0];
+  const q = Q_MAP[id];
+  const ch = buildShuffledChallenge(q);
+  const hearts = "❤️".repeat(battleHearts) + "🤍".repeat(Math.max(0, 5 - battleHearts));
+  arena.innerHTML = `<div class="battle-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <span style="font-size:1.1rem;">${hearts}</span>
+      <span class="pill amber">連擊 Combo：${battleCombo}</span>
+      <span class="pill">剩餘怪獸：${battleQueue.length} 隻</span>
+    </div>
+    <div class="monster-stage">
+      <div class="monster-emoji" id="monIcon">${monsterEmojiFor(q)}</div>
+      <div style="font-weight:800;color:var(--purple);margin-top:4px;">${q.lesson}・Q${q.id} 陷阱怪獸</div>
+    </div>
+    <div class="q-prompt">${formatPrompt(ch.prompt)}</div>
+    <div class="opts" id="battleOpts">
+      ${ch.opts.map((o, i) => `<button class="opt" onclick="attackMonster(${i}, ${o.ok}, ${id})">
+        <span class="opt-letter">${LETTERS[i]}</span><span>${formatPrompt(o.text)}</span>
+      </button>`).join("")}
+    </div>
+    <div id="battleFeedback"></div>
+  </div>`;
+  window._curBattleOpts = ch.opts;
+}
+
+function attackMonster(i, ok, id) {
+  const q = Q_MAP[id];
+  const btns = document.querySelectorAll("#battleOpts .opt");
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (window._curBattleOpts[idx].ok) b.classList.add("correct-opt");
+  });
+  const mon = document.getElementById("monIcon");
+  if (ok) {
+    playTone("ok");
+    if (mon) { mon.classList.add("hit"); mon.textContent = "💥"; }
+    battleCombo++;
+    const gain = 25 + battleCombo * 5;
+    state.xp += gain;
+    state.battleCleared[id] = true;
+    let bonus = "";
+    if (battleCombo > 0 && battleCombo % 3 === 0 && battleHearts < 5) {
+      battleHearts++;
+      bonus = "｜🎉 3 連擊回復 1 顆愛心！";
+    }
+    battleQueue.shift();
+    document.getElementById("battleFeedback").innerHTML = `<div class="exp-box" style="margin-top:12px;">
+      <strong>⚔️ 漂亮一擊！成功破解 Q${id}！+${gain} XP${bonus}</strong>
+      <div class="exp-tip">💡 ${q.tip}</div>
+      <div style="text-align:right;margin-top:10px;"><button class="btn btn-sm btn-success" onclick="renderBattle()">下一隻怪獸 ➡</button></div>
+    </div>`;
+  } else {
+    playTone("no");
+    btns[i].classList.add("wrong-opt");
+    battleCombo = 0;
+    battleHearts--;
+    const failed = battleQueue.shift();
+    battleQueue.push(failed);
+    document.getElementById("battleFeedback").innerHTML = `<div class="exp-box wrong" style="margin-top:12px;">
+      <strong>😵 怪獸逃跑了！愛心 -1，等一下會再回來讓你重戰一次喔！</strong><br>
+      ${q.exp}
+      <div class="exp-tip">💡 記住口訣：${q.tip}</div>
+      <div style="text-align:right;margin-top:10px;"><button class="btn btn-sm" onclick="renderBattle()">繼續挑戰 ➡</button></div>
+    </div>`;
+  }
+  saveState(); updateGameHeader();
+}
+
+// 關卡三：3D 翻轉閃電記憶卡 + 榮譽獎狀
+function renderFlash() {
+  const arena = document.getElementById("gameArena");
+  const unmastered = flashQueue.filter(id => !state.mastered[id]);
+  if (unmastered.length === 0) {
+    arena.innerHTML = `<div class="cert-box">
+      <div style="font-size:3rem;">👑🏆</div>
+      <h2 style="color:#92400e;margin:6px 0;">錯題全精熟・榮譽獎狀</h2>
+      <p style="font-size:1.05rem;">恭喜 <input id="stuName" placeholder="輸入你的名字" style="border:none;border-bottom:2px solid #d97706;background:transparent;text-align:center;font-size:1.05rem;font-weight:800;width:140px;color:#78350f;font-family:inherit;"> 完成</p>
+      <p><strong>康軒四上國語期末考 100 題模擬卷</strong><br>及所有 <strong>${gamePoolIds.length} 題錯題特訓關卡</strong>，累計經驗值 <strong>${state.xp} XP</strong>！</p>
+      <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;" class="no-print">
+        <button class="btn-amber btn" onclick="window.print()">🖨️ 列印獎狀留念</button>
+        <button class="btn-outline" onclick="gamePoolIds.forEach(id=>delete state.mastered[id]); saveState(); updateGameHeader(); renderFlash();">🔁 再翻一次全部記憶卡</button>
+      </div>
+    </div>`;
+    return;
+  }
+  if (flashIdx >= unmastered.length) flashIdx = 0;
+  const id = unmastered[flashIdx];
+  const q = Q_MAP[id];
+  let ansText = "";
+  if (q.type === "mcq") ansText = `${LETTERS[q.ans]}. ${q.opts[q.ans]}`;
+  if (q.type === "typo") ansText = `「${q.wrongChar}」→「${q.rightChar}」`;
+  if (q.type === "match") ansText = `${q.left} ↔ ${q.right}`;
+
+  arena.innerHTML = `<div class="battle-box" style="text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="q-tag trap">待精熟卡片：${unmastered.length} 張</span>
+      <span class="q-tag">${q.lesson}</span>
+    </div>
+    <p style="font-size:0.86rem;color:var(--muted);margin:0;">點擊卡片翻面看解答與口訣！</p>
+    <div class="flip-scene" onclick="flipCard()">
+      <div class="flip-card ${flashFlipped ? "flipped" : ""}" id="flipEl">
+        <div class="flip-face flip-front">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--primary);margin-bottom:10px;">Q${q.id}・${q.trap}</div>
+          <div style="font-size:1.14rem;font-weight:800;">${q.type === "typo" ? q.sentence : (q.type === "match" ? `「${q.left}」對應什麼？` : formatPrompt(q.prompt))}</div>
+          <div style="margin-top:16px;font-size:0.82rem;color:var(--muted);">👆 先在心裡想出答案，再點我翻牌！</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div style="font-size:0.82rem;font-weight:800;color:var(--success);margin-bottom:6px;">✅ 正確答案</div>
+          <div style="font-size:1.2rem;font-weight:900;color:#14532d;margin-bottom:10px;">${ansText}</div>
+          <div style="font-size:0.92rem;color:var(--ink);margin-bottom:10px;">${q.exp}</div>
+          <div class="exp-tip" style="width:100%;">💡 ${q.tip}</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn-outline" onclick="markCard(${id}, false)">🔁 還不熟，等一下再考</button>
+      <button class="btn btn-success" onclick="markCard(${id}, true)">✅ 我真的懂了！</button>
+    </div>
+  </div>`;
+}
+
+function flipCard() {
+  flashFlipped = !flashFlipped;
+  playTone("click");
+  const el = document.getElementById("flipEl");
+  if (el) el.classList.toggle("flipped", flashFlipped);
+}
+function markCard(id, know) {
+  flashFlipped = false;
+  if (know) {
+    playTone("ok");
+    state.mastered[id] = true;
+    state.xp += 20;
+    toast("太棒了！又精熟 1 題 +20 XP");
+  } else {
+    playTone("click");
+    flashIdx++;
+    toast("沒關係，這張卡會保留給你再複習！");
+  }
+  saveState(); updateGameHeader(); renderFlash();
+}
+
+function startTimer() {
+  clearInterval(timerHandle);
+  document.getElementById("timerPill").textContent = fmtTime(state.elapsedSec);
+  timerHandle = setInterval(() => {
+    if (!state.submitted) {
+      state.elapsedSec++;
+      document.getElementById("timerPill").textContent = fmtTime(state.elapsedSec);
+      if (state.elapsedSec % 10 === 0) saveState();
+    }
+  }, 1000);
+}
+
+// 初始化
+loadState();
+document.getElementById("soundBtn").textContent = state.soundOn ? "🔊 音效開" : "🔇 靜音";
+if (state.submitted) {
+  showResults();
+} else {
+  renderSection();
+  updateTopbar();
+  startTimer();
+}
+</script>
+</body>
+</html>
