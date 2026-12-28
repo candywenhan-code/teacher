@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>翰林版四年級上學期社會｜期末定期評量互動模擬考卷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --desk-bg: #e6e8ec;
+      --paper-bg: #ffffff;
+      --paper-ink: #111111;
+      --paper-border: #222222;
+      --red-pen: #d32f2f;
+      --green-pen: #1b6b3a;
+      --blue-pen: #1d4ed8;
+      --ui-accent: #2c3e50;
+      --ui-bg: #f8fafc;
+      --paper-font-scale: 1;
+    }
+
+    body.theme-warm {
+      --paper-bg: #faf6eb;
+      --desk-bg: #dfd7c5;
+    }
+
+    body.font-large {
+      --paper-font-scale: 1.14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--desk-bg);
+      color: var(--paper-ink);
+      font-family: "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+      transition: background-color 0.25s ease;
+    }
+
+    /* 外層控制工具列 (列印時隱藏) */
+    .toolbar-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1f2937;
+      color: #f9fafb;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      border-bottom: 3px solid #d97706;
+    }
+
+    .toolbar {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tb-btn {
+      appearance: none;
+      border: 1px solid #4b5563;
+      background: #374151;
+      color: #f9fafb;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Noto Sans TC", sans-serif;
+      transition: all 0.15s ease;
+    }
+
+    .tb-btn:hover {
+      background: #4b5563;
+    }
+
+    .tb-btn.active {
+      background: #d97706;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .tb-btn.primary {
+      background: #b91c1c;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .tb-btn.primary:hover {
+      background: #991b1b;
+    }
+
+    .tb-btn.success {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+
+    .tb-select {
+      background: #374151;
+      color: #f9fafb;
+      border: 1px solid #4b5563;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: "Noto Sans TC", sans-serif;
+      cursor: pointer;
+    }
+
+    .status-strip {
+      background: #111827;
+      border-top: 1px solid #374151;
+      padding: 6px 14px;
+      font-size: 12.5px;
+    }
+
+    .status-strip-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 200px;
+    }
+
+    .progress-bar-bg {
+      width: 120px;
+      height: 8px;
+      background: #374151;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #10b981;
+      transition: width 0.25s ease;
+    }
+
+    .timer-badge {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: #1f2937;
+      border: 1px solid #4b5563;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    /* 考卷主體：擬真 A4 雙面紙張 */
+    .exam-container {
+      max-width: 920px;
+      margin: 24px auto 60px;
+      padding: 0 12px;
+    }
+
+    .paper-sheet {
+      background: var(--paper-bg);
+      color: var(--paper-ink);
+      font-family: "Noto Serif TC", "PMingLiU", "DFKai-SB", "BiauKai", serif;
+      font-size: calc(16px * var(--paper-font-scale));
+      line-height: 1.72;
+      padding: 34px 40px 28px;
+      border: 1px solid #b8bcc4;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    /* 模擬考試卷頁首表頭 */
+    .exam-header-title {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .exam-header-title h1 {
+      font-size: calc(23px * var(--paper-font-scale));
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 0 0 6px;
+    }
+
+    .exam-header-sub {
+      font-size: calc(14px * var(--paper-font-scale));
+      font-weight: 600;
+      margin: 2px 0;
+    }
+
+    .exam-header-note {
+      font-size: calc(12px * var(--paper-font-scale));
+      color: #444;
+      margin-top: 2px;
+    }
+
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      border: 2px solid var(--paper-border);
+      font-size: calc(15px * var(--paper-font-scale));
+    }
+
+    .header-table td {
+      border: 1px solid var(--paper-border);
+      padding: 8px 10px;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    .paper-input {
+      border: none;
+      border-bottom: 1px solid #333;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      color: #1d4ed8;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      padding: 1px 4px;
+    }
+
+    .paper-input:focus {
+      background: rgba(59, 130, 246, 0.08);
+      border-bottom-color: #1d4ed8;
+    }
+
+    .score-cell {
+      width: 118px;
+      height: 82px;
+      text-align: center;
+      vertical-align: middle !important;
+      position: relative;
+    }
+
+    .score-label {
+      font-size: 12px;
+      position: absolute;
+      top: 4px;
+      left: 6px;
+    }
+
+    /* 紅筆雙圈分數印章 */
+    .red-score-stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      border: 3px solid var(--red-pen);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px var(--paper-bg), inset 0 0 0 4px var(--red-pen);
+      color: var(--red-pen);
+      font-family: "Noto Serif TC", serif;
+      font-weight: 900;
+      transform: rotate(-8deg);
+      animation: stampPop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      margin-top: 8px;
+    }
+
+    .red-score-stamp .num {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .red-score-stamp .grade {
+      font-size: 11px;
+      line-height: 1.1;
+      margin-top: 2px;
+      border-top: 1px solid var(--red-pen);
+      padding-top: 1px;
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(1.9) rotate(-18deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    /* 家長簽章區 */
+    .sig-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sig-canvas {
+      border: 1px dashed #888;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+      vertical-align: middle;
+    }
+
+    .parent-stamp {
+      display: inline-block;
+      color: var(--red-pen);
+      border: 2px solid var(--red-pen);
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      transform: rotate(-5deg);
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* 頁面分隔提示 */
+    .page-footer-note {
+      text-align: center;
+      font-weight: 700;
+      font-size: calc(14px * var(--paper-font-scale));
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px dashed #888;
+      letter-spacing: 2px;
+    }
+
+    .page-mini-header {
+      border-bottom: 1.5px solid var(--paper-border);
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      font-size: calc(14px * var(--paper-font-scale));
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 單元分析診斷報告（交卷後顯示） */
+    .analytics-panel {
+      border: 2px solid var(--red-pen);
+      background: #fff5f5;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+      border-radius: 6px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 14px;
+    }
+
+    .analytics-panel h3 {
+      margin: 0 0 10px;
+      color: var(--red-pen);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .unit-bar-row {
+      margin-bottom: 8px;
+    }
+
+    .unit-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .unit-bar-track {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .unit-bar-fill {
+      height: 100%;
+      background: var(--red-pen);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .unit-bar-fill.good {
+      background: var(--green-pen);
+    }
+
+    .review-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #fca5a5;
+    }
+
+    /* 大題標題 */
+    .section-title {
+      font-size: calc(17px * var(--paper-font-scale));
+      font-weight: 900;
+      margin: 22px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--paper-border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 8px;
+    }
+
+    .section-rubric {
+      font-size: calc(13.5px * var(--paper-font-scale));
+      font-weight: 600;
+      color: #333;
+    }
+
+    /* 單題容器 */
+    .q-item {
+      padding: 8px 6px;
+      border-bottom: 1px dotted #d1d5db;
+      position: relative;
+      break-inside: avoid;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-item.hide-when-wrong-filter {
+      display: none !important;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .q-num {
+      font-weight: 700;
+      min-width: 24px;
+      flex-shrink: 0;
+    }
+
+    /* 紙本括號 (  ) */
+    .bracket {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 28px;
+      font-weight: 900;
+      font-size: calc(17px * var(--paper-font-scale));
+      color: var(--blue-pen);
+      white-space: nowrap;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .bracket::before {
+      content: "（";
+      color: var(--paper-ink);
+      font-weight: 400;
+      margin-right: 1px;
+    }
+
+    .bracket::after {
+      content: "）";
+      color: var(--paper-ink);
+      font-weight: 400;
+      margin-left: 1px;
+    }
+
+    .tf-controls {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 6px;
+      margin-left: 54px;
+      font-family: "Noto Sans TC", sans-serif;
+    }
+
+    .tf-btn {
+      border: 1.5px solid #444;
+      background: #fff;
+      color: #111;
+      padding: 2px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tf-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .tf-btn.selected {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+
+    /* 選擇題選項 */
+    .mc-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 6px 14px;
+      margin-top: 6px;
+      margin-left: 54px;
+    }
+
+    .mc-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: background 0.15s;
+    }
+
+    .mc-opt:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .mc-opt.selected {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    /* 紅筆批改標記 */
+    .grade-mark {
+      font-family: "Noto Sans TC", sans-serif;
+      font-weight: 900;
+      margin-left: 6px;
+      font-size: 15px;
+    }
+
+    .grade-mark.ok {
+      color: var(--green-pen);
+    }
+
+    .grade-mark.ng {
+      color: var(--red-pen);
+    }
+
+    .correction-note {
+      margin-top: 5px;
+      margin-left: 54px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 13px;
+      color: var(--red-pen);
+      font-weight: 600;
+      background: #fef2f2;
+      border-left: 3px solid var(--red-pen);
+      padding: 4px 10px;
+    }
+
+    .correction-note.ok-note {
+      color: var(--green-pen);
+      background: #f0fdf4;
+      border-left-color: var(--green-pen);
+    }
+
+    .practice-tools {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: auto;
+      font-family: "Noto Sans TC", sans-serif;
+    }
+
+    .mini-btn {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border: 1px solid #9ca3af;
+      background: #f9fafb;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .mini-btn:hover {
+      background: #e5e7eb;
+    }
+
+    /* 三、SVG 連連看元件 */
+    .matching-wrapper {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      align-items: stretch;
+      margin: 12px 0 8px;
+      user-select: none;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .match-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1.5px solid #333;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: calc(14.5px * var(--paper-font-scale));
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .match-node:hover {
+      background: #f3f4f6;
+    }
+
+    .match-node.active {
+      border-color: var(--blue-pen);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+    }
+
+    .match-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #222;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .match-node.active .match-dot {
+      background: var(--blue-pen);
+      border-color: var(--blue-pen);
+    }
+
+    .match-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .match-mobile-selects {
+      display: none;
+      margin-top: 10px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 13px;
+    }
+
+    /* 四、勾選題 */
+    .check-group-title {
+      font-weight: 700;
+      margin: 10px 0 6px;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-left: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    .check-item:hover {
+      background: #f3f4f6;
+    }
+
+    .paper-checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #222;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--blue-pen);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    /* 五、閱讀短文圈選 */
+    .cloze-box {
+      border: 1.5px solid #222;
+      padding: 16px 20px;
+      line-height: 2.2;
+      font-size: calc(16.5px * var(--paper-font-scale));
+      background: #fff;
+    }
+
+    .cloze-pair {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .cloze-opt {
+      cursor: pointer;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .cloze-opt:hover {
+      background: #f3f4f6;
+    }
+
+    .cloze-opt.selected {
+      border-color: var(--blue-pen);
+      color: var(--blue-pen);
+      border-radius: 50% 45% 55% 48%;
+      background: rgba(29, 78, 216, 0.05);
+    }
+
+    .cloze-opt.correct-ring {
+      border-color: var(--red-pen) !important;
+      color: var(--red-pen) !important;
+      font-weight: 900;
+      border-radius: 50% 45% 55% 48%;
+    }
+
+    .cloze-opt.wrong-slash {
+      text-decoration: line-through;
+      text-decoration-color: var(--red-pen);
+      text-decoration-thickness: 2px;
+      border-color: #9ca3af !important;
+      color: #6b7280 !important;
+    }
+
+    /* 六、閱讀素養題組框與黑白 SVG */
+    .reading-card {
+      border: 2px solid #222;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+      break-inside: avoid;
+      background: #fff;
+    }
+
+    .reading-card-title {
+      font-weight: 900;
+      font-size: calc(16px * var(--paper-font-scale));
+      border-bottom: 1px solid #333;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .reading-svg-wrap {
+      margin: 10px auto 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .reading-svg-wrap svg {
+      max-width: 100%;
+      height: auto;
+      display: inline-block;
+    }
+
+    /* 七、順序排列與簡答題 */
+    .order-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 0 8px 26px;
+    }
+
+    .order-slot {
+      width: 44px;
+      height: 36px;
+      border: 1.5px solid #222;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--blue-pen);
+      cursor: pointer;
+    }
+
+    .order-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: 26px;
+      margin-top: 6px;
+    }
+
+    .order-chip {
+      border: 1.5px solid #333;
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: calc(14px * var(--paper-font-scale));
+    }
+
+    .order-chip:hover {
+      background: #f3f4f6;
+    }
+
+    .order-chip.used {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .ruled-textarea {
+      width: 100%;
+      min-height: 78px;
+      border: 1px solid #888;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: calc(15px * var(--paper-font-scale));
+      color: var(--blue-pen);
+      line-height: 32px;
+      background-color: #fff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        #9ca3af 31px,
+        #9ca3af 32px
+      );
+      resize: vertical;
+      margin-top: 6px;
+      outline: none;
+    }
+
+    .ruled-textarea:focus {
+      border-color: var(--blue-pen);
+    }
+
+    .manual-grade-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 12px;
+    }
+
+    .manual-grade-btn {
+      border: 1px solid var(--red-pen);
+      background: #fff;
+      color: var(--red-pen);
+      padding: 1px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .manual-grade-btn.active {
+      background: var(--red-pen);
+      color: #fff;
+    }
+
+    /* 彈窗 (取代 alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      color: #111;
+      max-width: 560px;
+      width: 100%;
+      border-radius: 10px;
+      border: 2px solid #222;
+      padding: 20px 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      font-family: "Noto Sans TC", sans-serif;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* 手機響應式調整 */
+    @media (max-width: 680px) {
+      .paper-sheet {
+        padding: 20px 14px 20px;
+      }
+      .mc-options {
+        margin-left: 16px;
+        grid-template-columns: 1fr;
+      }
+      .tf-controls, .correction-note {
+        margin-left: 16px;
+      }
+      .matching-wrapper {
+        grid-template-columns: 1fr 48px 1fr;
+      }
+      .match-node {
+        padding: 6px;
+        font-size: 13px;
+      }
+      .match-mobile-selects {
+        display: block;
+      }
+    }
+
+    /* 列印專用樣式 */
+    @media print {
+      body {
+        background: #fff !important;
+        --paper-bg: #fff !important;
+      }
+      .no-print,
+      .toolbar-wrapper,
+      .tf-controls,
+      .practice-tools,
+      .order-chips,
+      .manual-grade-bar,
+      .match-mobile-selects,
+      .review-filter-bar,
+      .sig-actions {
+        display: none !important;
+      }
+      .exam-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .paper-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 8mm 10mm !important;
+        margin: 0 !important;
+        page-break-after: always;
+      }
+      .paper-sheet:last-of-type {
+        page-break-after: auto;
+      }
+      body.print-blank .red-score-stamp,
+      body.print-blank .analytics-panel,
+      body.print-blank .grade-mark,
+      body.print-blank .correction-note {
+        display: none !important;
+      }
+      body.print-blank .bracket,
+      body.print-blank .paper-checkbox,
+      body.print-blank .order-slot {
+        color: transparent !important;
+      }
+      body.print-blank .cloze-opt.selected,
+      body.print-blank .cloze-opt.correct-ring,
+      body.print-blank .cloze-opt.wrong-slash {
+        border-color: transparent !important;
+        color: #111 !important;
+        text-decoration: none !important;
+      }
+      body.print-blank .match-svg-layer line {
+        display: none !important;
+      }
+      body.print-blank .ruled-textarea {
+        color: transparent !important;
+      }
+      body.print-blank .paper-input {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="print-teacher">
+
+  <!-- 外層控制工具列 (列印隱藏) -->
+  <div class="toolbar-wrapper no-print">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <span style="font-weight:900;color:#fbbf24;margin-right:4px;">試卷：</span>
+        <select id="paper-select" class="tb-select" aria-label="選擇試卷">
+          <option value="A">模擬考 A 卷（基礎精熟卷｜100分）</option>
+          <option value="B">模擬考 B 卷（進階素養卷｜100分）</option>
+          <option value="C">隨機組卷 C 卷（自動重出全新試卷｜100分）</option>
+        </select>
+        <button id="btn-regen-c" class="tb-btn" style="display:none;" title="重新隨機抽取100分試卷">重新隨機組卷</button>
+
+        <span style="font-weight:900;color:#fbbf24;margin-left:6px;margin-right:2px;">模式：</span>
+        <button id="mode-exam" class="tb-btn active">正式模擬考</button>
+        <button id="mode-practice" class="tb-btn">練習檢討</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-theme" class="tb-btn" title="切換紙張底色">紙張：黑白</button>
+        <button id="btn-font" class="tb-btn" title="調整字體大小">字體：標準</button>
+        <button id="btn-sound" class="tb-btn" title="開關音效">🔊 音效開</button>
+        <button id="btn-wrongbook" class="tb-btn">📕 錯題本 (<span id="wb-count">0</span>)</button>
+        <button id="btn-save-draft" class="tb-btn">💾 儲存進度</button>
+        <button id="btn-reset" class="tb-btn">↻ 重考本卷</button>
+        <button id="btn-print-blank" class="tb-btn">🖨️ 列印空白卷</button>
+        <button id="btn-print-key" class="tb-btn">🖨️ 列印紅字詳解</button>
+        <button id="btn-submit" class="tb-btn primary">✓ 交卷（老師批改）</button>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-strip-inner">
+        <div class="progress-wrap">
+          <span>作答進度：<strong id="progress-text">0 / 0</strong></span>
+          <div class="progress-bar-bg"><div id="progress-fill" class="progress-bar-fill"></div></div>
+        </div>
+        <div id="exam-timer-wrap" style="display:flex;align-items:center;gap:6px;">
+          <span>剩餘時間：</span>
+          <span id="timer-display" class="timer-badge">40:00</span>
+          <button id="btn-timer-pause" class="mini-btn" style="background:#374151;color:#fff;border-color:#6b7280;">暫停</button>
+          <button id="btn-timer-hide" class="mini-btn" style="background:#374151;color:#fff;border-color:#6b7280;">隱藏</button>
+        </div>
+        <div id="paper-badge-info" style="color:#d1d5db;">總分固定：100 分（20+20+12+10+10+12+16）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 考卷渲染主區 -->
+  <main class="exam-container" id="exam-root">
+    <!-- 由 JS 動態渲染第 1 頁與第 2 頁 -->
+  </main>
+
+  <!-- 通用確認與錯題本彈窗 -->
+  <div class="modal-backdrop no-print" id="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-title">提示</h3>
+      <div id="modal-body" style="font-size:14px;line-height:1.6;"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 工具與音效 (Web Audio API)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playChime(type = 'click') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'submit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.12);
+          osc.frequency.setValueAtTime(783.99, now + 0.24);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } else if (type === 'stamp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.1);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④'];
+    const FULLWIDTH_NUMS = ['１', '２', '３', '４'];
+    const UNIT_NAMES = {
+      u4: '第四單元：家鄉的多元文化',
+      u5: '第五單元：家鄉的節慶與禮俗',
+      u6: '第六單元：家鄉故事導覽員'
+    };
+
+    // =========================================================================
+    // 2. 完整 SVG 圖表產生器 (黑白紙本風格)
+    // =========================================================================
+    const SVGS = {
+      flyingFishTimeline: `
+        <svg viewBox="0 0 680 120" width="660" xmlns="http://www.w3.org/2000/svg" style="font-family:'Noto Serif TC',serif;">
+          <rect x="2" y="2" width="676" height="116" fill="#fff" stroke="#222" stroke-width="1.5"/>
+          <text x="340" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">蘭嶼達悟族飛魚祭年度捕撈與祭典時序圖</text>
+          <line x1="40" y1="62" x2="640" y2="62" stroke="#111" stroke-width="2.5"/>
+          <!-- 節點 -->
+          <circle cx="90" cy="62" r="7" fill="#111"/>
+          <text x="90" y="47" text-anchor="middle" font-size="12" font-weight="bold">2–3月</text>
+          <text x="90" y="83" text-anchor="middle" font-size="11.5" font-weight="bold">召魚祭</text>
+          <text x="90" y="100" text-anchor="middle" font-size="10.5">夜間火把捕魚</text>
+
+          <circle cx="220" cy="62" r="7" fill="#fff" stroke="#111" stroke-width="2.5"/>
+          <text x="220" y="47" text-anchor="middle" font-size="12" font-weight="bold">4月</text>
+          <text x="220" y="83" text-anchor="middle" font-size="11.5" font-weight="bold">日間垂釣</text>
+          <text x="220" y="100" text-anchor="middle" font-size="10.5">夜間不捕魚</text>
+
+          <circle cx="350" cy="62" r="7" fill="#111"/>
+          <text x="350" y="47" text-anchor="middle" font-size="12" font-weight="bold">5–7月</text>
+          <text x="350" y="83" text-anchor="middle" font-size="11.5" font-weight="bold">飛魚盛產季</text>
+          <text x="350" y="100" text-anchor="middle" font-size="10.5">白天捕飛魚禁他魚</text>
+
+          <circle cx="480" cy="62" r="7" fill="#fff" stroke="#111" stroke-width="2.5"/>
+          <text x="480" y="47" text-anchor="middle" font-size="12" font-weight="bold">7月</text>
+          <text x="480" y="83" text-anchor="middle" font-size="11.5" font-weight="bold">收藏祭</text>
+          <text x="480" y="100" text-anchor="middle" font-size="10.5">曬乾儲存改捕他魚</text>
+
+          <circle cx="600" cy="62" r="7" fill="#111"/>
+          <text x="600" y="47" text-anchor="middle" font-size="12" font-weight="bold">中秋節後</text>
+          <text x="600" y="83" text-anchor="middle" font-size="11.5" font-weight="bold">終食祭</text>
+          <text x="600" y="100" text-anchor="middle" font-size="10.5">禁止再食飛魚</text>
+        </svg>`,
+
+      storyMapDiagram: `
+        <svg viewBox="0 0 640 165" width="620" xmlns="http://www.w3.org/2000/svg" style="font-family:'Noto Serif TC',serif;">
+          <rect x="2" y="2" width="636" height="161" fill="#fff" stroke="#222" stroke-width="1.5"/>
+          <!-- 指北針 -->
+          <g transform="translate(42,38)">
+            <polygon points="0,-20 6,0 -6,0" fill="#111"/>
+            <polygon points="0,20 6,0 -6,0" fill="#fff" stroke="#111"/>
+            <text x="0" y="-23" text-anchor="middle" font-size="11" font-weight="bold">北</text>
+          </g>
+          <!-- 道路 -->
+          <line x1="90" y1="88" x2="430" y2="88" stroke="#444" stroke-width="6"/>
+          <line x1="90" y1="88" x2="430" y2="88" stroke="#fff" stroke-width="1" stroke-dasharray="6,5"/>
+          <line x1="260" y1="18" x2="260" y2="148" stroke="#444" stroke-width="5"/>
+          <!-- 聚奎居洋樓合院 -->
+          <rect x="132" y="34" width="90" height="40" fill="#fff" stroke="#111" stroke-width="2"/>
+          <path d="M132,34 Q177,16 222,34" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="177" y="59" text-anchor="middle" font-size="12" font-weight="bold">聚奎居</text>
+          <!-- 廟宇 -->
+          <polygon points="295,46 335,24 375,46" fill="#fff" stroke="#111" stroke-width="2"/>
+          <rect x="305" y="46" width="60" height="28" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="335" y="65" text-anchor="middle" font-size="11.5" font-weight="bold">當地廟宇</text>
+          <!-- 社區公園 -->
+          <rect x="132" y="102" width="95" height="36" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="179" y="125" text-anchor="middle" font-size="12">社區公園</text>
+          <!-- 圖例框 -->
+          <rect x="448" y="16" width="174" height="132" fill="#fff" stroke="#111" stroke-width="1.2"/>
+          <text x="535" y="36" text-anchor="middle" font-size="12.5" font-weight="bold">【圖例與資料欄】</text>
+          <rect x="462" y="48" width="16" height="12" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="486" y="59" font-size="11.5">洋樓合院（融合建築）</text>
+          <polygon points="470,72 478,84 462,84" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <text x="486" y="83" font-size="11.5">傳統廟宇</text>
+          <rect x="462" y="96" width="16" height="12" fill="none" stroke="#111" stroke-dasharray="3,2"/>
+          <text x="486" y="107" font-size="11.5">公園綠地</text>
+          <line x1="458" y1="120" x2="612" y2="120" stroke="#999" stroke-width="1"/>
+          <text x="462" y="138" font-size="11" font-weight="bold">照片出處：小美實地拍攝</text>
+        </svg>`,
+
+      cultureTable: `
+        <svg viewBox="0 0 640 132" width="620" xmlns="http://www.w3.org/2000/svg" style="font-family:'Noto Serif TC',serif;">
+          <rect x="2" y="2" width="636" height="128" fill="#fff" stroke="#222" stroke-width="1.5"/>
+          <line x1="2" y1="34" x2="638" y2="34" stroke="#222" stroke-width="1.5"/>
+          <line x1="2" y1="66" x2="638" y2="66" stroke="#222" stroke-width="1"/>
+          <line x1="2" y1="98" x2="638" y2="98" stroke="#222" stroke-width="1"/>
+          <line x1="120" y1="2" x2="120" y2="130" stroke="#222" stroke-width="1.2"/>
+          <line x1="390" y1="2" x2="390" y2="130" stroke="#222" stroke-width="1.2"/>
+          <text x="61" y="23" text-anchor="middle" font-size="12.5" font-weight="bold">文化面向</text>
+          <text x="255" y="23" text-anchor="middle" font-size="12.5" font-weight="bold">生活實例</text>
+          <text x="514" y="23" text-anchor="middle" font-size="12.5" font-weight="bold">融合特色</text>
+
+          <text x="61" y="55" text-anchor="middle" font-size="12" font-weight="bold">音樂</text>
+          <text x="255" y="55" text-anchor="middle" font-size="12">馬友友的絲路計畫</text>
+          <text x="514" y="55" text-anchor="middle" font-size="12">東西方樂器跨文化合奏</text>
+
+          <text x="61" y="87" text-anchor="middle" font-size="12" font-weight="bold">飲食</text>
+          <text x="255" y="87" text-anchor="middle" font-size="12">臭豆腐口味披薩、米漢堡</text>
+          <text x="514" y="87" text-anchor="middle" font-size="12">傳統食材結合外來做法</text>
+
+          <text x="61" y="119" text-anchor="middle" font-size="12" font-weight="bold">建築</text>
+          <text x="255" y="119" text-anchor="middle" font-size="12">臺南天主堂、臺中聚奎居</text>
+          <text x="514" y="119" text-anchor="middle" font-size="12">教堂／洋樓結合傳統合院</text>
+        </svg>`,
+
+      festivalTable: `
+        <svg viewBox="0 0 640 162" width="620" xmlns="http://www.w3.org/2000/svg" style="font-family:'Noto Serif TC',serif;">
+          <rect x="2" y="2" width="636" height="158" fill="#fff" stroke="#222" stroke-width="1.5"/>
+          <line x1="2" y1="32" x2="638" y2="32" stroke="#222" stroke-width="1.5"/>
+          <line x1="2" y1="58" x2="638" y2="58" stroke="#222" stroke-width="1"/>
+          <line x1="2" y1="84" x2="638" y2="84" stroke="#222" stroke-width="1"/>
+          <line x1="2" y1="110" x2="638" y2="110" stroke="#222" stroke-width="1"/>
+          <line x1="2" y1="136" x2="638" y2="136" stroke="#222" stroke-width="1"/>
+          <line x1="125" y1="2" x2="125" y2="160" stroke="#222" stroke-width="1.2"/>
+          <line x1="355" y1="2" x2="355" y2="160" stroke="#222" stroke-width="1.2"/>
+          <text x="63" y="22" text-anchor="middle" font-size="12.5" font-weight="bold">原住民族群</text>
+          <text x="240" y="22" text-anchor="middle" font-size="12.5" font-weight="bold">代表祭典／禮俗</text>
+          <text x="496" y="22" text-anchor="middle" font-size="12.5" font-weight="bold">文化意義</text>
+
+          <text x="63" y="50" text-anchor="middle" font-size="12" font-weight="bold">阿美族</text>
+          <text x="240" y="50" text-anchor="middle" font-size="12">豐年祭（約7月舉行）</text>
+          <text x="496" y="50" text-anchor="middle" font-size="12">謝神、聯誼與年齡階級晉級</text>
+
+          <text x="63" y="76" text-anchor="middle" font-size="12" font-weight="bold">布農族</text>
+          <text x="240" y="76" text-anchor="middle" font-size="12">小米豐收祭（八部合音）</text>
+          <text x="496" y="76" text-anchor="middle" font-size="12">祈求小米豐收與部落平安</text>
+
+          <text x="63" y="102" text-anchor="middle" font-size="12" font-weight="bold">排灣族</text>
+          <text x="240" y="102" text-anchor="middle" font-size="12">五年祭</text>
+          <text x="496" y="102" text-anchor="middle" font-size="12">祭祀祖靈與祈福消災</text>
+
+          <text x="63" y="128" text-anchor="middle" font-size="12" font-weight="bold">泰雅族</text>
+          <text x="240" y="128" text-anchor="middle" font-size="12">小米播種祭／祖靈祭</text>
+          <text x="496" y="128" text-anchor="middle" font-size="12">感恩祖先庇佑與農作順利</text>
+
+          <text x="63" y="152" text-anchor="middle" font-size="12" font-weight="bold">魯凱族</text>
+          <text x="240" y="152" text-anchor="middle" font-size="12">婚禮盪秋千儀式</text>
+          <text x="496" y="152" text-anchor="middle" font-size="12">部落共同祝福新人</text>
+        </svg>`
+    };
+
+    // =========================================================================
+    // 3. 完整驗證題庫（A 卷、B 卷與 C 卷擴充題庫，均嚴格加總為 100 分）
+    // =========================================================================
+    const PAPER_A = {
+      id: 'A',
+      name: '模擬考 A 卷（基礎精熟・必考經典卷）',
+      tf: [
+        { id: 'A-TF1', unit: 'u5', text: '不同的原住民族群，會用不同的方式舉辦傳統祭典。', ans: true, fix: '敘述正確，如阿美族豐年祭、達悟族飛魚祭、排灣族五年祭等。' },
+        { id: 'A-TF2', unit: 'u5', text: '多數漢人會在中元節當天的正中午立蛋，希望獲得一整年的好運。', ans: false, fix: '訂正：是在「端午節」正中午立蛋，不是中元節。' },
+        { id: 'A-TF3', unit: 'u5', text: '鄒族人會在嬰兒出生後先以冷水洗浴，再由父親或家族長輩為孩子命名。', ans: true, fix: '敘述正確，這是鄒族的傳統嬰兒命名禮俗。' },
+        { id: 'A-TF4', unit: 'u5', text: '讓家中滿 16 歲的青少年「鑽七娘媽亭」，是漢人的成年禮之一。', ans: true, fix: '敘述正確，稱為「做十六歲」。' },
+        { id: 'A-TF5', unit: 'u4', text: '和不同族群的人相處時，應該堅持只說自己習慣的語言，別人聽不懂沒關係。', ans: false, fix: '訂正：應使用大家都聽得懂的語言交談，並互相尊重。' },
+        { id: 'A-TF6', unit: 'u4', text: '在日常生活中，我們可以透過上網、觀看電視節目或參與活動，欣賞傳統音樂與戲劇表演。', ans: true, fix: '敘述正確。' },
+        { id: 'A-TF7', unit: 'u4', text: '各個地區的人們因為種族、宗教、地理環境等因素，發展出不同的文化特色。', ans: true, fix: '敘述正確。' },
+        { id: 'A-TF8', unit: 'u4', text: '「米漢堡」是由不同飲食文化互相衝突所產生的食物。', ans: false, fix: '訂正：是由不同飲食文化互相「融合與創新」所產生的食物。' },
+        { id: 'A-TF9', unit: 'u6', text: '蒐集家鄉故事資料的方法有很多，例如訪問家鄉長輩、查閱相關書籍等。', ans: true, fix: '敘述正確。' },
+        { id: 'A-TF10', unit: 'u6', text: '訪問家鄉長輩時，為了不打擾對方說話，要直接偷拍或錄影，不需要事先告知。', ans: false, fix: '訂正：拍照、錄影或錄音前，一定要先徵求受訪者同意。' }
+      ],
+      mc: [
+        { id: 'A-MC1', unit: 'u5', text: '排灣族在嬰兒出生後的禮俗活動中，<b>不包含</b>下列哪一項？', opts: ['釀酒、製作糕點', '為嬰兒命名', '收涎', '宴請親友'], ans: 2, fix: '「收涎」是漢人嬰兒滿四個月的禮俗。' },
+        { id: 'A-MC2', unit: 'u5', text: '國內有些民眾會在端午節時在門口掛菖蒲或艾草，具有什麼含意？', opts: ['避邪、保平安', '團圓、吉祥', '賀歲、招財', '慶祝豐收'], ans: 0, fix: '端午節天氣炎熱蚊蟲多，掛菖蒲與艾草象徵驅邪保平安。' },
+        { id: 'A-MC3', unit: 'u4', text: '「穆斯林」是指信奉哪一個宗教的虔誠信徒？', opts: ['佛教', '道教', '基督教', '伊斯蘭教'], ans: 3, fix: '穆斯林是伊斯蘭教信徒，會至清真寺禮拜並慶祝開齋節。' },
+        { id: 'A-MC4', unit: 'u4', text: '下列料理與所屬族群的配對，哪一個<b>不正確</b>？', opts: ['竹筒飯：原住民族', '河粉：越南新住民', '炒粄條：客家族群', '碗粿：東南亞國家'], ans: 3, fix: '碗粿是臺灣「閩南族群」的傳統米食小吃。' },
+        { id: 'A-MC5', unit: 'u5', text: '阿良在小米豐收祭典上與族人合唱「八部合音」，請問阿良屬於哪一個原住民族？', opts: ['阿美族', '賽夏族', '邵族', '布農族'], ans: 3, fix: '八部合音是布農族聞名世界的傳統合唱音樂。' },
+        { id: 'A-MC6', unit: 'u4', text: '「油紙傘」與樸素耐髒的「藍衫」，是哪一個族群的傳統文化特色？', opts: ['閩南族群', '客家族群', '新住民', '原住民族'], ans: 1, fix: '藍衫、油紙傘與桔醬都是客家族群的代表文化。' },
+        { id: 'A-MC7', unit: 'u4', text: '越南的傳統國服稱為什麼？', opts: ['奧黛', '和服', '紗麗', '蘇格蘭格子裙'], ans: 0, fix: '越南傳統國服為奧黛；日本是和服；印度是紗麗。' },
+        { id: 'A-MC8', unit: 'u6', text: '小華這組做好了家鄉故事地圖，想讓<b>最多人</b>清楚觀賞以認識家鄉，放在哪裡最適合？', opts: ['小華家客廳牆上', '教室老師辦公桌上', '校園穿堂的布告欄', '自己的書包裡'], ans: 2, fix: '張貼在公共場合（如校園穿堂）能讓最多師生欣賞。' },
+        { id: 'A-MC9', unit: 'u6', text: '結束訪問家鄉長輩的活動後，下列哪一項做法最恰當？', opts: ['向受訪者致謝並致贈感謝卡', '直接離開不用道別', '批評受訪者講得太慢', '隨便丟掉訪問筆記'], ans: 0, fix: '訪談後應表達誠摯謝意。' },
+        { id: 'A-MC10', unit: 'u6', text: '小君完成家鄉故事地圖後，老師提醒「少標示了一個重要資訊，關係到尊重資料來源」。這項資訊最可能是什麼？', opts: ['同學的手機號碼', '照片的出處', '同學的生日', '導師的住址'], ans: 1, fix: '標示照片與資料出處是尊重智慧財產權的表現。' }
+      ],
+      match: {
+        id: 'A-M1',
+        unit: 'u5',
+        prompt: '請將左側的傳統節慶／習俗，與右側正確的對應族群連起來（可多對一，每條 2 分，共 12 分）：',
+        left: [
+          { id: '1', text: '1. 元宵節乞龜、放天燈', ans: 'A' },
+          { id: '2', text: '2. 達悟族飛魚祭', ans: 'B' },
+          { id: '3', text: '3. 越南春節吃方形粽子', ans: 'C' },
+          { id: '4', text: '4. 清明節掃墓、吃潤餅', ans: 'A' },
+          { id: '5', text: '5. 排灣族五年祭', ans: 'B' },
+          { id: '6', text: '6. 泰國水燈節放水燈', ans: 'C' }
+        ],
+        right: [
+          { id: 'A', text: 'A. 漢人傳統節慶' },
+          { id: 'B', text: 'B. 原住民族傳統祭典' },
+          { id: 'C', text: 'C. 新住民文化節日' }
+        ]
+      },
+      checks: [
+        {
+          id: 'A-C1',
+          unit: 'u4',
+          title: '（1）下列哪些做法有助於我們認識不同族群與地區的文化？（符合題意的打 ˇ）',
+          items: [
+            { text: '① 觀賞國外歌手的演唱會', ans: true },
+            { text: '② 嘲笑街頭藝人的表演', ans: false },
+            { text: '③ 參加政府舉辦的國際文化或面具節活動', ans: true },
+            { text: '④ 到文化中心參觀不同族群的畫展', ans: true },
+            { text: '⑤ 觀賞國外傳統舞蹈團的演出', ans: true }
+          ]
+        },
+        {
+          id: 'A-C2',
+          unit: 'u6',
+          title: '（2）進行「訪問活動」的行前準備表，應該填入哪些內容？（符合題意的打 ˇ）',
+          items: [
+            { text: '① 想要訪問的題目', ans: true },
+            { text: '② 受訪者的身分或工作', ans: true },
+            { text: '③ 訪問者平常最愛吃的零食和興趣', ans: false },
+            { text: '④ 訪問前需要準備的物品，如紙筆、錄音筆', ans: true },
+            { text: '⑤ 與受訪者約定好的日期、時間和地點', ans: true }
+          ]
+        }
+      ],
+      cloze: {
+        id: 'A-CLZ',
+        unit: 'u5',
+        segments: [
+          '漢人的傳統節慶，大部分是先民配合了',
+          { id: 'c1', opts: ['農耕作息', '商業交易'], ans: 0 },
+          '或結合習俗活動而形成的，例如',
+          { id: 'c2', opts: ['中秋節', '元宵節'], ans: 1 },
+          '時，部分地區會舉辦乞龜活動或',
+          { id: 'c3', opts: ['賞月', '放天燈'], ans: 1 },
+          '來祈福；而在',
+          { id: 'c4', opts: ['清明節', '端午節'], ans: 0 },
+          '時，許多民眾會前往祖先墓園掃墓祭拜，並享用傳統應景食物',
+          { id: 'c5', opts: ['粽子', '潤餅'], ans: 1 },
+          '。各個節慶的活動，有時也會因地區不同而略有差異。'
+        ]
+      },
+      readings: [
+        {
+          id: 'A-R1',
+          unit: 'u5',
+          title: '閱讀一：達悟族的飛魚祭與海洋智慧',
+          svg: SVGS.flyingFishTimeline,
+          passage: '蘭嶼的達悟族人與海洋關係密切，他們會駕駛拼板舟依季節捕撈飛魚。每年2至3月「召魚祭」後，允許在夜間用火把捕魚；4月改為白天釣魚、夜間不捕魚；5至7月飛魚盛產期，則在白天捕捉飛魚但不捕其他魚種。到了7月「收藏祭」後結束飛魚季，改捕其他魚並將飛魚曬乾儲存；中秋節後的「終食祭」起則禁止再食用飛魚。這些規範展現了避免濫捕、延續海洋生態的智慧。',
+          questions: [
+            { id: 'A-R1-Q1', text: '根據短文與圖表，達悟族人在哪段時間允許在「白天捕捉飛魚，但不捕捉其他魚種」？', opts: ['2至3月', '4月', '5至7月', '中秋節過後'], ans: 2, fix: '時序圖標示 5–7 月為白天捕飛魚禁他魚。' },
+            { id: 'A-R1-Q2', text: '下列哪一個祭典<b>不屬於</b>飛魚祭的系列活動？', opts: ['召魚祭', '收藏祭', '終食祭', '豐年祭'], ans: 3, fix: '豐年祭是阿美族的傳統祭典。' },
+            { id: 'A-R1-Q3', text: '達悟族人規定不同月份採用不同捕魚方式與魚種限制，主要目的為何？', opts: ['避免魚類被過度濫捕，讓海洋生態永續', '比賽誰的船划得比較快', '增加冬天觀光客的人數', '減少購買漁網的費用'], ans: 0, fix: '順應季節捕撈是永續利用自然資源的智慧。' }
+          ]
+        },
+        {
+          id: 'A-R2',
+          unit: 'u6',
+          title: '閱讀二：小美的家鄉故事地圖筆記',
+          svg: SVGS.storyMapDiagram,
+          passage: '小美與組員決定製作家鄉故事地圖，介紹融合傳統三合院與西方巴洛克洋樓特色的「臺中聚奎居」及當地廟宇。他們先擬定行前準備表，訪問里長、查閱書籍並實地走訪拍照。整理資料時，有同學提議放入「虛構的恐怖鬼故事」，小美與組員討論後決定篩除，只留下真實且與主題相關的資料，並補上照片出處後，張貼在校園穿堂與大家分享。',
+          questions: [
+            { id: 'A-R2-Q1', text: '從臺中聚奎居的建築特色來看，它屬於哪一種文化現象？', opts: ['文化衝突', '文化融合與創新', '單純西方現代建築', '完全不變的傳統三合院'], ans: 1, fix: '結合三合院與巴洛克洋樓是典型的文化融合。' },
+            { id: 'A-R2-Q2', text: '小美這組最後<b>沒有</b>把「虛構恐怖鬼故事」放進故事地圖，最主要的原因是什麼？', opts: ['他們不會寫國字', '地圖紙張不夠大', '整理資料時應選擇與主題相關且適合呈現的真實資料', '里長禁止他們畫圖'], ans: 2, fix: '故事地圖應呈現真實、具文化意義的內容。' },
+            { id: 'A-R2-Q3', text: '小美這組在蒐集資料時，<b>沒有</b>用到哪一種方法？', opts: ['實地走訪', '查閱書籍', '訪問長輩（里長）', '編寫科幻小說'], ans: 3, fix: '他們未使用編寫科幻小說。' }
+          ]
+        }
+      ],
+      ordering: [
+        {
+          id: 'A-O1',
+          unit: 'u5',
+          text: '請將漢人生命禮俗依舉辦時間的<b>先後順序</b>排列：',
+          items: [
+            { key: 'A', label: 'A. 抓周' },
+            { key: 'B', label: 'B. 滿月' },
+            { key: 'C', label: 'C. 成年禮' },
+            { key: 'D', label: 'D. 收涎' }
+          ],
+          ans: 'BDAC',
+          fix: '正確順序：滿月（1個月）→ 收涎（4個月）→ 抓周（1歲）→ 成年禮（16歲）。'
+        },
+        {
+          id: 'A-O2',
+          unit: 'u6',
+          text: '請將「訪問家鄉長輩」的正確流程依先後順序排列：',
+          items: [
+            { key: 'A', label: 'A. 擬定問題並約定時間地點' },
+            { key: 'B', label: 'B. 整理記錄並致贈感謝卡' },
+            { key: 'C', label: 'C. 確定訪問主題與對象' },
+            { key: 'D', label: 'D. 準時訪問並徵求同意拍照記錄' }
+          ],
+          ans: 'CADB',
+          fix: '正確順序：確定主題對象 → 擬題與約定 → 訪問與記錄 → 整理並致謝。'
+        }
+      ],
+      shortAnswers: [
+        {
+          id: 'A-S1',
+          unit: 'u5',
+          text: '阿美族的成年禮有多種訓練課程，請寫出其中<b>兩種</b>。（每項 2 分，共 4 分）',
+          groups: [
+            ['賽跑', '跑步', '體能', '長跑', '馬拉松'],
+            ['野外', '夜宿', '露營', '求生', '過夜'],
+            ['歌舞', '唱歌', '跳舞', '歌謠', '舞蹈'],
+            ['捕魚', '狩獵', '射箭', '負重', '伐木']
+          ],
+          needCount: 2,
+          ref: '參考答案：賽跑（體能訓練）、野外夜宿、學習傳統歌舞、捕魚或狩獵技能（任寫兩項即可）。'
+        },
+        {
+          id: 'A-S2',
+          unit: 'u5',
+          text: '布農族人結婚時，男方會贈送哪一種動物給女方，並透過宰殺分食的儀式作為婚約？（4 分）',
+          groups: [['豬', '豬隻', '山豬']],
+          needCount: 1,
+          allOrNothing: true,
+          ref: '參考答案：豬（或豬隻、山豬）。'
+        },
+        {
+          id: 'A-S3',
+          unit: 'u6',
+          text: '除了「訪問長輩」以外，請寫出<b>兩種</b>蒐集家鄉故事資料的方法。（每項 2 分，共 4 分）',
+          groups: [
+            ['實地', '走訪', '踏查', '參觀', '觀察'],
+            ['上網', '網路', '查詢', '搜尋'],
+            ['書', '圖書館', '報紙', '雜誌', '地方志', '文獻']
+          ],
+          needCount: 2,
+          ref: '參考答案：實地走訪（踏查）、網路查詢、查閱書籍（任寫兩項即可）。'
+        }
+      ]
+    };
+
+    const PAPER_B = {
+      id: 'B',
+      name: '模擬考 B 卷（進階素養・易錯陷阱卷）',
+      tf: [
+        { id: 'B-TF1', unit: 'u4', text: '臺南天主堂（鹽水天主聖神堂）將西方教堂結合本土宮廷廟宇建築特色，是東西方文化融合的例子。', ans: true, fix: '敘述正確。' },
+        { id: 'B-TF2', unit: 'u5', text: '傳統漢人的婚禮中，新娘到達新郎家下車前輕碰橘子或蘋果，代表希望婚後平安吉利。', ans: true, fix: '敘述正確，橘子代表吉利、蘋果代表平安。' },
+        { id: 'B-TF3', unit: 'u5', text: '原住民族「阿美族」的成年禮特色，主要是讓滿 16 歲的青少年「鑽七娘媽亭」。', ans: false, fix: '訂正：鑽七娘媽亭是漢人的成年禮；阿美族有賽跑、野外夜宿等訓練。' },
+        { id: 'B-TF4', unit: 'u5', text: '漢人在除夕夜圍爐吃年夜飯時，常會吃餃子、魚、火鍋和端午粽子來象徵團圓。', ans: false, fix: '訂正：粽子是端午節吃的，不是除夕年夜飯。' },
+        { id: 'B-TF5', unit: 'u4', text: '臺灣的飲食文化只會保留傳統小吃，完全不接受外來國家的料理。', ans: false, fix: '訂正：臺灣勇於接受外來飲食文化，並發展出融合新飲食。' },
+        { id: 'B-TF6', unit: 'u4', text: '伊斯蘭教婦女外出穿戴的頭巾「希賈布」，主要是因為天氣太熱怕曬黑。', ans: false, fix: '訂正：配戴希賈布是受到宗教信仰規範的影響。' },
+        { id: 'B-TF7', unit: 'u4', text: '漢人姓名通常是「姓」在前、「名」在後，而有些原住民族會將父母的名字放在自己名字的後方。', ans: true, fix: '敘述正確（親子連名制）。' },
+        { id: 'B-TF8', unit: 'u6', text: '訪問長輩時，為了尊重受訪者，訪問的題目應該全部交給受訪者自己擬定。', ans: false, fix: '訂正：訪問題目應由「訪問者」事先擬定。' },
+        { id: 'B-TF9', unit: 'u6', text: '在「家鄉故事導覽員」活動中，把地圖錄製成網路導覽影片也是一種分享家鄉故事的好方法。', ans: true, fix: '敘述正確。' },
+        { id: 'B-TF10', unit: 'u5', text: '每個國家或族群迎接新年的時間都一樣，全部都是在農曆正月初一。', ans: false, fix: '訂正：不同族群時間不同，例如泰國潑水節在國曆四月。' }
+      ],
+      mc: [
+        { id: 'B-MC1', unit: 'u4', text: '下列哪一項食物的主要食材與其他三個<b>不同</b>？', opts: ['炒粄條', '越南河粉', '碗粿', '炒麵'], ans: 3, fix: '炒麵主要原料是小麥麵粉，其他三項都是米製品。' },
+        { id: 'B-MC2', unit: 'u4', text: '下列哪一項<b>不是</b>東西方文化融合與創新的例子？', opts: ['馬友友的絲路計畫', '臭豆腐口味的披薩', '臺中市聚奎居', '三峽祖師廟的精美雕刻'], ans: 3, fix: '三峽祖師廟為傳統廟宇藝術，非東西方文化融合案例。' },
+        { id: 'B-MC3', unit: 'u4', text: '設計師設計一件衣服，運用編織並點綴「百步蛇圖騰」，這最可能參考哪一個族群的傳統文化？', opts: ['達悟族', '排灣族', '布農族', '泰雅族'], ans: 1, fix: '百步蛇是排灣族極具代表性的傳統圖騰。' },
+        { id: 'B-MC4', unit: 'u4', text: '下列各國／族群傳統服飾配對，哪一個<b>錯誤</b>？', opts: ['越南：奧黛', '印度：沙龍', '日本：和服', '蘇格蘭：格子裙'], ans: 1, fix: '印度的傳統服飾應為「紗麗」。' },
+        { id: 'B-MC5', unit: 'u5', text: '魯凱族結婚時，哪一項是常見的傳統生命禮俗儀式？', opts: ['盪秋千', '鑽七娘媽亭', '抓周', '貼春聯'], ans: 0, fix: '魯凱族傳統婚禮有盪秋千祝福新人的儀式。' },
+        { id: 'B-MC6', unit: 'u5', text: '下列哪一個節日可以讓我們了解國家的歷史與發展，許多民眾會在國曆 1 月 1 日參加升旗典禮？', opts: ['母親節', '開國紀念日', '潑水節', '教師節'], ans: 1, fix: '國曆 1 月 1 日為開國紀念日（元旦）。' },
+        { id: 'B-MC7', unit: 'u6', text: '如果想更深入認識臺灣布袋戲的演變與發展，最適合前往下列哪一個地方參觀？', opts: ['嘉義阿里山', '雲林布袋戲館', '臺中科學博物館', '新北野柳地質公園'], ans: 1, fix: '雲林是布袋戲重鎮，設有雲林布袋戲館。' },
+        { id: 'B-MC8', unit: 'u5', text: '下列哪一個節慶習俗配對<b>正確</b>？', opts: ['中秋節：吃月餅、乞龜', '元宵節：放天燈、吃元宵', '端午節：吃潤餅、掛菖蒲', '清明節：掃墓、立蛋'], ans: 1, fix: '乞龜在元宵節；潤餅在清明節；立蛋在端午節。' },
+        { id: 'B-MC9', unit: 'u5', text: '在泰國與緬甸的潑水節中，人們互相潑水，<b>不包括</b>下列哪一項主要含意？', opts: ['祈求平安', '消除災難', '洗去壞運氣', '比誰把別人潑得最生氣'], ans: 3, fix: '潑水節是充滿祝福與消災意義的新年活動。' },
+        { id: 'B-MC10', unit: 'u6', text: '小豪下週要去訪問里長，主題是「家鄉早期的歷史故事」。下列哪一個訪問題目與主題<b>沒有直接關係</b>？', opts: ['家鄉地名的由來是什麼', '家鄉曾經發生過什麼重大事件', '里長平常喜歡吃什麼口味的冰淇淋', '家鄉有什麼知名的人物故事'], ans: 2, fix: '提問應扣緊「家鄉早期歷史」主題。' }
+      ],
+      match: {
+        id: 'B-M1',
+        unit: 'u4',
+        prompt: '請將左側的服飾／代表文化，與右側正確的國家／族群一一連起來（每條 2 分，共 12 分）：',
+        left: [
+          { id: '1', text: '1. 藍衫、桔醬、油紙傘', ans: 'D' },
+          { id: '2', text: '2. 奧黛、方形粽子', ans: 'A' },
+          { id: '3', text: '3. 紗麗（長布纏腰搭肩）', ans: 'F' },
+          { id: '4', text: '4. 希賈布、清真寺', ans: 'B' },
+          { id: '5', text: '5. 格子裙', ans: 'E' },
+          { id: '6', text: '6. 八部合音、報戰功', ans: 'C' }
+        ],
+        right: [
+          { id: 'A', text: 'A. 越南' },
+          { id: 'B', text: 'B. 伊斯蘭教（穆斯林）' },
+          { id: 'C', text: 'C. 布農族' },
+          { id: 'D', text: 'D. 客家族群' },
+          { id: 'E', text: 'E. 蘇格蘭' },
+          { id: 'F', text: 'F. 印度' }
+        ]
+      },
+      checks: [
+        {
+          id: 'B-C1',
+          unit: 'u4',
+          title: '（1）下列哪些屬於「新住民帶來臺灣並融入在地食材／口味」的文化融合例子？（符合打 ˇ）',
+          items: [
+            { text: '① 東南亞娘惹糕改以臺灣的芋頭當餡料', ans: true },
+            { text: '② 泰式料理改用臺灣常用的九層塔', ans: true },
+            { text: '③ 韓式泡菜完全使用韓國原裝進口香料與做法', ans: false },
+            { text: '④ 結合臺式臭豆腐與義式披薩的創意料理', ans: true },
+            { text: '⑤ 日本米飯搭配西式漢堡排的米漢堡', ans: true }
+          ]
+        },
+        {
+          id: 'B-C2',
+          unit: 'u6',
+          title: '（2）要讓更多人認識我們完成的「家鄉故事地圖」，下列哪些推廣方式合適？（符合打 ˇ）',
+          items: [
+            { text: '① 張貼在校園穿堂或社區等公共場合', ans: true },
+            { text: '② 鎖在家裡的抽屜中不給別人看', ans: false },
+            { text: '③ 安排組員輪流擔任解說員', ans: true },
+            { text: '④ 錄製導覽影片分享到網路平臺', ans: true },
+            { text: '⑤ 實際帶領家人或學弟妹進行家鄉導覽', ans: true }
+          ]
+        }
+      ],
+      cloze: {
+        id: 'B-CLZ',
+        unit: 'u5',
+        segments: [
+          '人的一生會經歷許多重要階段。漢人家庭在寶寶滿四個月時會舉行',
+          { id: 'c1', opts: ['收涎', '抓周'], ans: 0 },
+          '，掛上餅乾並說吉祥話祈求順利長大；滿周歲時則會把書本、聽診器、元寶等物品放入米篩中，舉行',
+          { id: 'c2', opts: ['滿月', '抓周'], ans: 1 },
+          '儀式。進入青少年時期，不同族群各有不同的',
+          { id: 'c3', opts: ['成年禮', '婚嫁'], ans: 0 },
+          '，例如屏東縣舉辦登大武山活動培養團隊合作精神。而在',
+          { id: 'c4', opts: ['漢人', '魯凱族'], ans: 0 },
+          '的傳統婚禮上，新人會向長輩',
+          { id: 'c5', opts: ['敬茶', '報戰功'], ans: 0 },
+          '並拜別父母，表達感恩與傳承家庭責任。'
+        ]
+      },
+      readings: [
+        {
+          id: 'B-R1',
+          unit: 'u4',
+          title: '閱讀一：馬友友的絲路計畫與多元文化交流',
+          svg: SVGS.cultureTable,
+          passage: '大提琴家馬友友推動「絲路計畫」，邀請來自不同國家與文化背景的音樂家，使用各自的傳統樂器共同演出，展現東西方音樂融合之美。其實在我們的日常生活中，也處處看得到這樣的跨文化交流，例如結合在地口味的臭豆腐披薩、米漢堡，以及結合西方教堂與傳統廟宇建築的臺南天主堂等。面對多元文化社會，我們應抱持尊重與欣賞的態度。',
+          questions: [
+            { id: 'B-R1-Q1', text: '馬友友推動「絲路計畫」主要是想展現什麼理念？', opts: ['不同文化互相排斥', '透過結合東西方不同樂器，展現多元文化融合之美', '禁止外國人演奏東方樂器', '只保留古典鋼琴音樂'], ans: 1, fix: '絲路計畫展現跨文化音樂融合之美。' },
+            { id: 'B-R1-Q2', text: '根據文章與對照表，下列哪一項屬於「飲食」方面的文化融合實例？', opts: ['臺南天主堂', '臭豆腐口味披薩', '絲路計畫', '排灣族百步蛇織布'], ans: 1, fix: '臭豆腐披薩屬於飲食融合。' },
+            { id: 'B-R1-Q3', text: '面對臺灣社會中越來越多來自不同國家的文化，我們應該採取什麼態度？', opts: ['嘲笑不一樣的服飾', '強迫大家放棄原本的習慣', '尊重、欣賞並彼此交流學習', '拒絕認識外來節日'], ans: 2, fix: '應以尊重、欣賞與交流的態度面對多元文化。' }
+          ]
+        },
+        {
+          id: 'B-R2',
+          unit: 'u5',
+          title: '閱讀二：原住民族歲時祭典與生命禮俗',
+          svg: SVGS.festivalTable,
+          passage: '臺灣原住民族各族群擁有豐富的傳統祭典與生命禮俗。例如阿美族每年約 7 月舉行豐年祭，進行謝神、聯誼與年齡階級晉級；布農族在小米相關祭典中合唱八部合音；排灣族有隆重的五年祭；泰雅族舉行小米播種祭與祖靈祭；魯凱族在婚禮時會進行盪秋千儀式。這些祭典多數蘊含感謝祖靈神靈、祈求豐收與部落平安的意義。',
+          questions: [
+            { id: 'B-R2-Q1', text: '根據表格與短文，每年 7 月左右舉辦、包含謝神、聯誼與年齡階級晉級儀式的祭典是什麼？', opts: ['阿美族豐年祭', '漢人清明節', '泰國水燈節', '元宵節'], ans: 0, fix: '表格第一列即為阿美族豐年祭。' },
+            { id: 'B-R2-Q2', text: '下列哪一個族群與傳統活動的配對與表格內容<b>一致</b>？', opts: ['排灣族：八部合音', '泰雅族：小米播種祭', '魯凱族：鑽七娘媽亭', '布農族：潑水節'], ans: 1, fix: '泰雅族對應小米播種祭／祖靈祭。' },
+            { id: 'B-R2-Q3', text: '綜觀各原住民族的傳統祭典，它們最常包含哪一項共同意義？', opts: ['比賽誰買最多新衣服', '感謝神靈祖靈、祈求豐收與平安', '慶祝端午節划龍舟', '購買進口家電'], ans: 1, fix: '多數祭典皆感謝祖靈神靈並祈求平安豐收。' }
+          ]
+        }
+      ],
+      ordering: [
+        {
+          id: 'B-O1',
+          unit: 'u6',
+          text: '請將「家鄉故事導覽員」完整的探究步驟依先後順序排列：',
+          items: [
+            { key: 'A', label: 'A. 整理分析資料並製作故事地圖' },
+            { key: 'B', label: 'B. 回顧所學並確定家鄉故事主題' },
+            { key: 'C', label: 'C. 透過實地走訪或訪問蒐集資料' },
+            { key: 'D', label: 'D. 張貼地圖並擔任導覽員分享' }
+          ],
+          ans: 'BCAD',
+          fix: '正確順序：確定主題 → 蒐集資料 → 整理製作地圖 → 張貼與導覽分享。'
+        },
+        {
+          id: 'B-O2',
+          unit: 'u5',
+          text: '依農曆一年中節慶出現的<b>先後順序</b>排列：',
+          items: [
+            { key: 'A', label: 'A. 中秋節' },
+            { key: 'B', label: 'B. 春節' },
+            { key: 'C', label: 'C. 端午節' },
+            { key: 'D', label: 'D. 元宵節' }
+          ],
+          ans: 'BDCA',
+          fix: '正確順序：春節（正月初一）→ 元宵節（正月十五）→ 端午節（五月初五）→ 中秋節（八月十五）。'
+        }
+      ],
+      shortAnswers: [
+        {
+          id: 'B-S1',
+          unit: 'u5',
+          text: '漢人迎接新生兒時，「抓周」儀式會在米篩裡放書本、聽診器、元寶等物品，這個儀式主要表達了長輩的什麼心意？（4 分）',
+          groups: [['期望', '祝福', '未來', '發展', '興趣', '愛好', '平安', '重視', '志向']],
+          needCount: 1,
+          allOrNothing: true,
+          ref: '參考答案：表達長輩對寶寶未來發展與志向的美好期望、祝福與重視。'
+        },
+        {
+          id: 'B-S2',
+          unit: 'u4',
+          text: '請舉出<b>兩種</b>臺灣生活中「不同文化接觸與融合」的例子（飲食、建築或音樂皆可）。（每項 2 分，共 4 分）',
+          groups: [
+            ['米漢堡'],
+            ['臭豆腐披薩', '臭豆腐口味披薩', '臭豆腐'],
+            ['娘惹糕', '芋頭'],
+            ['泰式', '九層塔'],
+            ['聚奎居'],
+            ['天主堂', '天主聖神堂'],
+            ['絲路計畫', '馬友友'],
+            ['珍珠奶茶']
+          ],
+          needCount: 2,
+          ref: '參考答案：米漢堡、臭豆腐披薩、娘惹糕改用芋頭餡、臺中聚奎居、臺南天主堂、馬友友絲路計畫（任寫兩項）。'
+        },
+        {
+          id: 'B-S3',
+          unit: 'u6',
+          text: '寫出<b>兩項</b>訪問家鄉長輩時應該注意的禮貌或事項。（每項 2 分，共 4 分）',
+          groups: [
+            ['同意', '拍照', '錄影', '錄音', '事先告知'],
+            ['約', '準時', '時間', '地點'],
+            ['聆聽', '傾聽', '專心', '不插嘴', '禮貌'],
+            ['記錄', '筆記'],
+            ['感謝', '致謝', '感謝卡', '道謝']
+          ],
+          needCount: 2,
+          ref: '參考答案：提前約定時間地點並準時到達、拍照錄影前先徵求同意、認真聆聽並記錄、結束後表達感謝（任寫兩項）。'
+        }
+      ]
+    };
+
+    // 擴充題庫（專供隨機組卷 C 卷混合抽題）
+    const BONUS_TF = [
+      { id: 'X-TF1', unit: 'u4', text: '閩南料理經常使用酸香的「桔醬」當作沾醬來提味。', ans: false, fix: '訂正：桔醬是「客家族群」的特色沾醬。' },
+      { id: 'X-TF2', unit: 'u5', text: '伊斯蘭教的「開齋節」固定在每年的農曆正月初一舉辦。', ans: false, fix: '訂正：開齋節依伊斯蘭曆（齋戒月結束後）計算，日期不固定於農曆正月初一。' },
+      { id: 'X-TF3', unit: 'u5', text: '漢人婚禮中有拜別父母與向長輩敬茶的儀式，表達感恩之情。', ans: true, fix: '敘述正確。' },
+      { id: 'X-TF4', unit: 'u5', text: '鄒族嬰兒命名禮是先讓嬰兒浸泡「溫泉」，再進行命名。', ans: false, fix: '訂正：是先以「冷水洗浴」，並非浸泡溫泉。' },
+      { id: 'X-TF5', unit: 'u5', text: '臺南鹽水蜂炮與臺東炸寒單爺都是元宵節具地方特色的活動。', ans: true, fix: '敘述正確。' }
+    ];
+
+    const BONUS_MC = [
+      { id: 'X-MC1', unit: 'u4', text: '臺灣《國家語言發展法》除了華語、台語、客語、原住民族語外，還將下列哪一種列為國家語言？', opts: ['英文', '日文', '臺灣手語', '韓文'], ans: 2, fix: '臺灣手語亦屬於國家語言。' },
+      { id: 'X-MC2', unit: 'u6', text: '雲林縣每年吸引眾多偶戲愛好者參與的傳統藝術盛會是什麼？', opts: ['潑水節', '國際偶戲節', '五年祭', '開齋節'], ans: 1, fix: '雲林是布袋戲重鎮，舉辦國際偶戲節。' },
+      { id: 'X-MC3', unit: 'u4', text: '下列哪一種建築是臺灣傳統農村常見、形狀多為「ㄇ」字或「H」字形的建築？', opts: ['三合院', '高架屋', '地下屋', '騎樓'], ans: 0, fix: '傳統農村常見三合院建築。' }
+    ];
+
+    function buildRandomPaperC() {
+      const tfPool = shuffle([...PAPER_A.tf, ...PAPER_B.tf, ...BONUS_TF]).slice(0, 10);
+      const mcPool = shuffle([...PAPER_A.mc, ...PAPER_B.mc, ...BONUS_MC]).slice(0, 10);
+      const match = Math.random() < 0.5 ? PAPER_A.match : PAPER_B.match;
+      const checksPool = shuffle([...PAPER_A.checks, ...PAPER_B.checks]).slice(0, 2);
+      const cloze = Math.random() < 0.5 ? PAPER_A.cloze : PAPER_B.cloze;
+      const readings = [
+        Math.random() < 0.5 ? PAPER_A.readings[0] : PAPER_B.readings[0],
+        Math.random() < 0.5 ? PAPER_A.readings[1] : PAPER_B.readings[1]
+      ];
+      const ordering = shuffle([...PAPER_A.ordering, ...PAPER_B.ordering]).slice(0, 2);
+      const shortAnswers = shuffle([...PAPER_A.shortAnswers, ...PAPER_B.shortAnswers]).slice(0, 3);
+
+      return {
+        id: 'C',
+        name: '隨機組卷 C 卷（自動重出全新試卷）',
+        tf: tfPool,
+        mc: mcPool,
+        match,
+        checks: checksPool,
+        cloze,
+        readings,
+        ordering,
+        shortAnswers
+      };
+    }
+
+    // =========================================================================
+    // 4. 應用程式狀態與儲存
+    // =========================================================================
+    const LS_WRONG = 'hl4s_final_wrongbook_v1';
+    const LS_DRAFT = 'hl4s_final_draft_v1';
+
+    let currentPaperKey = 'A';
+    let currentPaper = PAPER_A;
+    let mode = 'exam'; // exam | practice
+    let isSubmitted = false;
+    let reviewFilter = 'all'; // all | wrong
+    let timerSec = 40 * 60;
+    let timerPaused = false;
+    let timerHidden = false;
+    let timerInterval = null;
+    let activeMatchLeft = null;
+
+    // 學生作答與手動改判
+    let studentMeta = { classNum: '', seatNum: '', name: '', parentStamped: false };
+    let answers = {
+      tf: {},       // { [id]: true | false }
+      mc: {},       // { [id]: 0..3 }
+      match: {},    // { [leftId]: rightId }
+      checks: {},   // { [groupId-idx]: boolean }
+      cloze: {},    // { [segId]: 0 | 1 }
+      reading: {},  // { [qId]: 0..3 }
+      order: {},    // { [id]: ['A','B'] }
+      short: {},    // { [id]: string }
+      manualShort: {} // { [id]: 0 | 2 | 4 }
+    };
+    let checkedItems = {}; // 練習模式單題檢查記錄
+
+    function getWrongBook() {
+      try {
+        const raw = localStorage.getItem(LS_WRONG);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWrongBook(items) {
+      try {
+        const map = new Map();
+        items.forEach(it => map.set(it.id, it));
+        localStorage.setItem(LS_WRONG, JSON.stringify([...map.values()]));
+      } catch {}
+      document.getElementById('wb-count').textContent = getWrongBook().length;
+    }
+
+    function saveDraft(silent = false) {
+      try {
+        const payload = { currentPaperKey, studentMeta, answers, timerSec };
+        localStorage.setItem(LS_DRAFT, JSON.stringify(payload));
+        if (!silent) showModal('已儲存進度', '您的作答進度與姓名欄位已自動暫存於瀏覽器中。', [{ text: '知道了', primary: true }]);
+      } catch {}
+    }
+
+    function clearDraft() {
+      try { localStorage.removeItem(LS_DRAFT); } catch {}
+    }
+
+    function loadDraftIfAny() {
+      try {
+        const raw = localStorage.getItem(LS_DRAFT);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && data.currentPaperKey === currentPaperKey && data.answers) {
+          studentMeta = data.studentMeta || studentMeta;
+          answers = data.answers;
+          if (typeof data.timerSec === 'number') timerSec = data.timerSec;
+        }
+      } catch {}
+    }
+
+    // 自訂 Modal (取代 alert/confirm)
+    function showModal(title, htmlBody, buttons = [{ text: '確定', primary: true }]) {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.primary ? 'tb-btn primary' : 'tb-btn';
+        btn.textContent = b.text;
+        btn.onclick = () => {
+          backdrop.classList.remove('open');
+          if (b.onClick) b.onClick();
+        };
+        actions.appendChild(btn);
+      });
+      backdrop.classList.add('open');
+    }
+
+    // =========================================================================
+    // 5. 計分邏輯（嚴格驗證滿分 100 分）
+    // =========================================================================
+    function scoreShortAnswer(q) {
+      if (answers.manualShort[q.id] !== undefined) {
+        return answers.manualShort[q.id];
+      }
+      const txt = (answers.short[q.id] || '').trim();
+      if (!txt) return 0;
+
+      let matched = 0;
+      q.groups.forEach(synList => {
+        if (synList.some(kw => txt.includes(kw))) {
+          matched++;
+        }
+      });
+
+      if (q.allOrNothing) {
+        return matched >= q.needCount ? 4 : 0;
+      }
+      if (matched >= q.needCount) return 4;
+      if (matched === 1) return 2;
+      return 0;
+    }
+
+    function calculateResults() {
+      let total = 0;
+      const unitStats = {
+        u4: { earned: 0, possible: 0 },
+        u5: { earned: 0, possible: 0 },
+        u6: { earned: 0, possible: 0 }
+      };
+      const missedList = [];
+
+      const addScore = (unit, earned, possible, meta) => {
+        total += earned;
+        if (unitStats[unit]) {
+          unitStats[unit].earned += earned;
+          unitStats[unit].possible += possible;
+        }
+        if (earned < possible && meta) {
+          missedList.push(meta);
+        }
+      };
+
+      // 一、是非 20
+      currentPaper.tf.forEach(q => {
+        const ok = answers.tf[q.id] === q.ans;
+        addScore(q.unit, ok ? 2 : 0, 2, { id: q.id, sec: '是非題', text: q.text, ans: q.ans ? '○' : '╳', fix: q.fix });
+      });
+
+      // 二、選擇 20
+      currentPaper.mc.forEach(q => {
+        const ok = answers.mc[q.id] === q.ans;
+        addScore(q.unit, ok ? 2 : 0, 2, { id: q.id, sec: '選擇題', text: q.text.replace(/<[^>]+>/g, ''), ans: CIRCLED_NUMS[q.ans] + q.opts[q.ans], fix: q.fix });
+      });
+
+      // 三、連連看 12
+      currentPaper.match.left.forEach(l => {
+        const ok = answers.match[l.id] === l.ans;
+        addScore(currentPaper.match.unit, ok ? 2 : 0, 2, { id: `${currentPaper.match.id}-${l.id}`, sec: '連連看', text: l.text, ans: l.ans, fix: `應連至選項 ${l.ans}` });
+      });
+
+      // 四、勾選 10
+      currentPaper.checks.forEach(g => {
+        g.items.forEach((it, idx) => {
+          const checked = !!answers.checks[`${g.id}-${idx}`];
+          const ok = checked === it.ans;
+          addScore(g.unit, ok ? 1 : 0, 1, { id: `${g.id}-${idx}`, sec: '勾選題', text: it.text, ans: it.ans ? '應打ˇ' : '不應勾選', fix: '' });
+        });
+      });
+
+      // 五、閱讀圈選 10
+      currentPaper.cloze.segments.forEach(seg => {
+        if (typeof seg === 'object') {
+          const ok = answers.cloze[seg.id] === seg.ans;
+          addScore(currentPaper.cloze.unit, ok ? 2 : 0, 2, { id: `${currentPaper.cloze.id}-${seg.id}`, sec: '圈選題', text: `（${seg.opts.join('／')}）`, ans: seg.opts[seg.ans], fix: '' });
+        }
+      });
+
+      // 六、閱讀素養 12
+      currentPaper.readings.forEach(r => {
+        r.questions.forEach(q => {
+          const ok = answers.reading[q.id] === q.ans;
+          addScore(r.unit, ok ? 2 : 0, 2, { id: q.id, sec: '閱讀素養', text: q.text.replace(/<[^>]+>/g, ''), ans: CIRCLED_NUMS[q.ans] + q.opts[q.ans], fix: q.fix });
+        });
+      });
+
+      // 七、(一) 順序排列 4
+      currentPaper.ordering.forEach(q => {
+        const userStr = (answers.order[q.id] || []).join('');
+        const ok = userStr === q.ans;
+        addScore(q.unit, ok ? 2 : 0, 2, { id: q.id, sec: '順序排列', text: q.text.replace(/<[^>]+>/g, ''), ans: q.ans.split('').join('→'), fix: q.fix });
+      });
+
+      // 七、(二) 簡答 12
+      currentPaper.shortAnswers.forEach(q => {
+        const pts = scoreShortAnswer(q);
+        addScore(q.unit, pts, 4, { id: q.id, sec: '簡答題', text: q.text.replace(/<[^>]+>/g, ''), ans: q.ref, fix: '' });
+      });
+
+      return { total, unitStats, missedList };
+    }
+
+    function getGradeLabel(score) {
+      if (score >= 90) return '優等';
+      if (score >= 80) return '甲等';
+      if (score >= 70) return '乙等';
+      if (score >= 60) return '丙等';
+      return '待加強';
+    }
+
+    function updateProgressUI() {
+      let done = 0;
+      let total = 0;
+      currentPaper.tf.forEach(q => { total++; if (answers.tf[q.id] !== undefined) done++; });
+      currentPaper.mc.forEach(q => { total++; if (answers.mc[q.id] !== undefined) done++; });
+      currentPaper.match.left.forEach(l => { total++; if (answers.match[l.id]) done++; });
+      currentPaper.cloze.segments.forEach(s => { if (typeof s === 'object') { total++; if (answers.cloze[s.id] !== undefined) done++; } });
+      currentPaper.readings.forEach(r => r.questions.forEach(q => { total++; if (answers.reading[q.id] !== undefined) done++; }));
+      currentPaper.ordering.forEach(q => { total++; if ((answers.order[q.id] || []).length === 4) done++; });
+      currentPaper.shortAnswers.forEach(q => { total++; if ((answers.short[q.id] || '').trim()) done++; });
+
+      document.getElementById('progress-text').textContent = `${done} / ${total}`;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      return { done, total };
+    }
+
+    // =========================================================================
+    // 6. 渲染整份擬真雙面試卷
+    // =========================================================================
+    function renderExam() {
+      const root = document.getElementById('exam-root');
+      const showGrade = isSubmitted;
+      const results = showGrade ? calculateResults() : null;
+
+      // ---------- 第 1 頁：第一～四大題 ----------
+      let page1Html = `
+        <section class="paper-sheet" id="page-1">
+          <div class="exam-header-title">
+            <h1>＿＿＿＿國民小學 115 學年度第一學期 期末定期評量（模擬考）</h1>
+            <div class="exam-header-sub">社會領域試卷　版本：翰林版 ｜ 範圍：第四～六單元（家鄉的多元文化、節慶與禮俗、家鄉故事導覽員）</div>
+            <div class="exam-header-note">（註：部分學年第四、五單元名稱對調，涵蓋範圍完全相同）　試卷：${escapeHtml(currentPaper.name)}</div>
+          </div>
+
+          <table class="header-table">
+            <tr>
+              <td style="width:24%;">
+                四年 <input id="in-class" class="paper-input" style="width:42px;" maxlength="2" value="${escapeHtml(studentMeta.classNum)}" /> 班
+                <input id="in-seat" class="paper-input" style="width:40px;" maxlength="2" value="${escapeHtml(studentMeta.seatNum)}" /> 號
+              </td>
+              <td style="width:26%;">
+                姓名：<input id="in-name" class="paper-input" style="width:110px;" value="${escapeHtml(studentMeta.name)}" />
+              </td>
+              <td style="width:26%;">
+                測驗時間：40 分鐘<br/>
+                <span style="font-size:12.5px;color:#444;">滿分：100 分</span>
+              </td>
+              <td rowspan="2" class="score-cell">
+                <span class="score-label">得分</span>
+                ${showGrade ? `
+                  <div class="red-score-stamp">
+                    <span class="num">${results.total}</span>
+                    <span class="grade">${getGradeLabel(results.total)}</span>
+                  </div>` : ''}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3">
+                <div class="sig-box">
+                  <span>家長簽章：</span>
+                  <canvas id="sig-canvas" class="sig-canvas" width="160" height="36" title="可在框內手繪簽名"></canvas>
+                  ${studentMeta.parentStamped ? `<span class="parent-stamp">家長已閱</span>` : ''}
+                  <span class="sig-actions no-print" style="display:inline-flex;gap:4px;">
+                    <button type="button" class="mini-btn" id="btn-parent-stamp">蓋「家長已閱」章</button>
+                    <button type="button" class="mini-btn" id="btn-sig-clear">清除</button>
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          ${showGrade ? renderAnalyticsHtml(results) : ''}
+
+          <!-- 一、是非題 -->
+          <div class="section-title">
+            <span>一、是非題</span>
+            <span class="section-rubric">敘述正確的在（　）裡畫 ○，錯誤的打 ╳。（每題 2 分，共 20 分）</span>
+          </div>
+          ${currentPaper.tf.map((q, idx) => {
+            const val = answers.tf[q.id];
+            const display = val === true ? '○' : (val === false ? '╳' : '&nbsp;&nbsp;');
+            const reveal = showGrade || checkedItems[q.id];
+            const ok = val === q.ans;
+            return `
+              <div class="q-item ${showGrade && reviewFilter === 'wrong' && ok ? 'hide-when-wrong-filter' : ''}">
+                <div class="q-row">
+                  <span class="bracket">${display}</span>
+                  <span class="q-num">${idx + 1}.</span>
+                  <span style="flex:1;">${q.text}
+                    ${reveal ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : '×'}</span>` : ''}
+                  </span>
+                  ${mode === 'practice' && !showGrade ? `<span class="practice-tools"><button class="mini-btn" onclick="checkSingle('${q.id}')">檢查</button></span>` : ''}
+                </div>
+                <div class="tf-controls">
+                  <button type="button" class="tf-btn ${val === true ? 'selected' : ''}" onclick="setTF('${q.id}', true)">○ 正確</button>
+                  <button type="button" class="tf-btn ${val === false ? 'selected' : ''}" onclick="setTF('${q.id}', false)">╳ 錯誤</button>
+                </div>
+                ${reveal && !ok ? `<div class="correction-note">正解：${q.ans ? '○' : '╳'}　${escapeHtml(q.fix)}</div>` : ''}
+                ${reveal && ok && mode === 'practice' ? `<div class="correction-note ok-note">答對！${escapeHtml(q.fix)}</div>` : ''}
+              </div>`;
+          }).join('')}
+
+          <!-- 二、選擇題 -->
+          <div class="section-title">
+            <span>二、選擇題</span>
+            <span class="section-rubric">選出最適當的答案，將代號填入（　）裡。（每題 2 分，共 20 分）</span>
+          </div>
+          ${currentPaper.mc.map((q, idx) => {
+            const val = answers.mc[q.id];
+            const display = val !== undefined ? FULLWIDTH_NUMS[val] : '&nbsp;&nbsp;';
+            const reveal = showGrade || checkedItems[q.id];
+            const ok = val === q.ans;
+            return `
+              <div class="q-item ${showGrade && reviewFilter === 'wrong' && ok ? 'hide-when-wrong-filter' : ''}">
+                <div class="q-row">
+                  <span class="bracket">${display}</span>
+                  <span class="q-num">${idx + 1}.</span>
+                  <span style="flex:1;">${q.text}
+                    ${reveal ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : '×'}</span>` : ''}
+                  </span>
+                  ${mode === 'practice' && !showGrade ? `<span class="practice-tools"><button class="mini-btn" onclick="checkSingle('${q.id}')">檢查</button></span>` : ''}
+                </div>
+                <div class="mc-options">
+                  ${q.opts.map((opt, oi) => `
+                    <div class="mc-opt ${val === oi ? 'selected' : ''}" onclick="setMC('${q.id}', ${oi})">
+                      <span>${CIRCLED_NUMS[oi]}</span>
+                      <span>${escapeHtml(opt)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+                ${reveal && !ok ? `<div class="correction-note">正解：${CIRCLED_NUMS[q.ans]} ${escapeHtml(q.opts[q.ans])}　｜　${escapeHtml(q.fix)}</div>` : ''}
+              </div>`;
+          }).join('')}
+
+          <!-- 三、連連看 -->
+          <div class="section-title">
+            <span>三、連連看／配合題</span>
+            <span class="section-rubric">點選左側圓點再點右側圓點繪製直線。（每條 2 分，共 12 分）</span>
+          </div>
+          <div style="margin-bottom:6px;">${currentPaper.match.prompt}</div>
+          <div class="matching-wrapper" id="matching-area">
+            <svg class="match-svg-layer" id="match-svg"></svg>
+            <div class="match-col" id="match-left-col">
+              ${currentPaper.match.left.map(l => {
+                const isAct = activeMatchLeft === l.id;
+                const uAns = answers.match[l.id];
+                const ok = uAns === l.ans;
+                return `
+                  <div class="match-node ${isAct ? 'active' : ''}" data-left-id="${l.id}" onclick="clickMatchLeft('${l.id}')">
+                    <span>${escapeHtml(l.text)}
+                      ${showGrade ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : `×(應連${l.ans})`}</span>` : ''}
+                    </span>
+                    <span class="match-dot" id="dot-L-${l.id}"></span>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div></div>
+            <div class="match-col" id="match-right-col" style="justify-content:space-around;">
+              ${currentPaper.match.right.map(r => `
+                <div class="match-node" data-right-id="${r.id}" onclick="clickMatchRight('${r.id}')">
+                  <span class="match-dot" id="dot-R-${r.id}"></span>
+                  <span style="flex:1;text-align:right;">${escapeHtml(r.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="match-mobile-selects">
+            ${currentPaper.match.left.map(l => `
+              <div style="margin-bottom:4px;">
+                ${escapeHtml(l.text)} →
+                <select onchange="setMatchDirect('${l.id}', this.value)">
+                  <option value="">請選擇</option>
+                  ${currentPaper.match.right.map(r => `<option value="${r.id}" ${answers.match[l.id] === r.id ? 'selected' : ''}>${escapeHtml(r.text)}</option>`).join('')}
+                </select>
+              </div>`).join('')}
+          </div>
+
+          <!-- 四、勾選題 -->
+          <div class="section-title">
+            <span>四、勾選題</span>
+            <span class="section-rubric">符合題意的請在 □ 中打 ˇ。（每小題 1 分，共 10 分）</span>
+          </div>
+          ${currentPaper.checks.map(g => `
+            <div class="check-group-title">${escapeHtml(g.title)}</div>
+            <div class="check-list">
+              ${g.items.map((it, idx) => {
+                const key = `${g.id}-${idx}`;
+                const checked = !!answers.checks[key];
+                const ok = checked === it.ans;
+                return `
+                  <div class="check-item ${showGrade && reviewFilter === 'wrong' && ok ? 'hide-when-wrong-filter' : ''}" onclick="toggleCheck('${key}')">
+                    <span class="paper-checkbox">${checked ? 'ˇ' : ''}</span>
+                    <span>${escapeHtml(it.text)}</span>
+                    ${showGrade ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : `×(應${it.ans ? '打ˇ' : '不勾'})`}</span>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          `).join('')}
+
+          <div class="page-footer-note">背面還有題目喔！</div>
+        </section>
+      `;
+
+      // ---------- 第 2 頁：第五～七大題 ----------
+      let page2Html = `
+        <section class="paper-sheet" id="page-2">
+          <div class="page-mini-header">
+            <span><strong>（第 2 頁）</strong>四年 <u>${escapeHtml(studentMeta.classNum || '　')}</u> 班　<u>${escapeHtml(studentMeta.seatNum || '　')}</u> 號　姓名：<u>${escapeHtml(studentMeta.name || '＿＿＿＿＿＿')}</u></span>
+            <span>翰林四上社會期末模擬考（${currentPaper.id}卷）</span>
+          </div>
+
+          <!-- 五、閱讀短文並圈選正確答案 -->
+          <div class="section-title">
+            <span>五、閱讀短文並圈選正確答案</span>
+            <span class="section-rubric">點選括號內正確的詞語畫圈。（每答 2 分，共 10 分）</span>
+          </div>
+          <div class="cloze-box">
+            ${currentPaper.cloze.segments.map(seg => {
+              if (typeof seg === 'string') return escapeHtml(seg);
+              const val = answers.cloze[seg.id];
+              return `<span class="cloze-pair">（` +
+                seg.opts.map((opt, oi) => {
+                  let cls = 'cloze-opt';
+                  if (val === oi && !showGrade) cls += ' selected';
+                  if (showGrade) {
+                    if (oi === seg.ans) cls += ' correct-ring';
+                    else if (val === oi && oi !== seg.ans) cls += ' wrong-slash';
+                  }
+                  return `<span class="${cls}" onclick="setCloze('${seg.id}', ${oi})">${escapeHtml(opt)}</span>`;
+                }).join('／') + `）</span>`;
+            }).join('')}
+          </div>
+
+          <!-- 六、閱讀素養題組 -->
+          <div class="section-title">
+            <span>六、閱讀素養題組</span>
+            <span class="section-rubric">閱讀短文與圖表後回答問題。（每題 2 分，共 12 分）</span>
+          </div>
+          ${currentPaper.readings.map(r => `
+            <div class="reading-card">
+              <div class="reading-card-title">${escapeHtml(r.title)}</div>
+              <div class="reading-svg-wrap">${r.svg}</div>
+              <p style="margin:6px 0 12px;text-indent:2em;">${escapeHtml(r.passage)}</p>
+              ${r.questions.map((q, qi) => {
+                const val = answers.reading[q.id];
+                const display = val !== undefined ? FULLWIDTH_NUMS[val] : '&nbsp;&nbsp;';
+                const reveal = showGrade || checkedItems[q.id];
+                const ok = val === q.ans;
+                return `
+                  <div class="q-item ${showGrade && reviewFilter === 'wrong' && ok ? 'hide-when-wrong-filter' : ''}">
+                    <div class="q-row">
+                      <span class="bracket">${display}</span>
+                      <span class="q-num">${qi + 1}.</span>
+                      <span style="flex:1;">${q.text}
+                        ${reveal ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : '×'}</span>` : ''}
+                      </span>
+                      ${mode === 'practice' && !showGrade ? `<span class="practice-tools"><button class="mini-btn" onclick="checkSingle('${q.id}')">檢查</button></span>` : ''}
+                    </div>
+                    <div class="mc-options">
+                      ${q.opts.map((opt, oi) => `
+                        <div class="mc-opt ${val === oi ? 'selected' : ''}" onclick="setReading('${q.id}', ${oi})">
+                          <span>${CIRCLED_NUMS[oi]}</span>
+                          <span>${escapeHtml(opt)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    ${reveal && !ok ? `<div class="correction-note">正解：${CIRCLED_NUMS[q.ans]} ${escapeHtml(q.opts[q.ans])}　｜　${escapeHtml(q.fix)}</div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          `).join('')}
+
+          <!-- 七、順序排列與生活簡答題 -->
+          <div class="section-title">
+            <span>七、順序排列與生活簡答題</span>
+            <span class="section-rubric">（一）順序排列 4 分；（二）簡答題 12 分，共 16 分</span>
+          </div>
+
+          <div style="font-weight:700;margin:8px 0 4px;">（一）順序排列題（每題 2 分，共 4 分）</div>
+          ${currentPaper.ordering.map((q, idx) => {
+            const arr = answers.order[q.id] || [];
+            const ok = arr.join('') === q.ans;
+            return `
+              <div class="q-item ${showGrade && reviewFilter === 'wrong' && ok ? 'hide-when-wrong-filter' : ''}">
+                <div class="q-row">
+                  <span class="q-num">${idx + 1}.</span>
+                  <span style="flex:1;">${q.text}
+                    ${showGrade ? `<span class="grade-mark ${ok ? 'ok' : 'ng'}">${ok ? '✓' : `×(正解：${q.ans.split('').join('→')})`}</span>` : ''}
+                  </span>
+                </div>
+                <div class="order-slots">
+                  ${[0, 1, 2, 3].map(si => `
+                    <span class="order-slot" onclick="removeOrderAt('${q.id}', ${si})" title="點擊清除此格">${arr[si] || ''}</span>
+                    ${si < 3 ? '<span>→</span>' : ''}
+                  `).join('')}
+                </div>
+                <div class="order-chips">
+                  ${q.items.map(it => {
+                    const used = arr.includes(it.key);
+                    return `<button type="button" class="order-chip ${used ? 'used' : ''}" onclick="addOrderChip('${q.id}', '${it.key}')">${escapeHtml(it.label)}</button>`;
+                  }).join('')}
+                </div>
+                ${showGrade && !ok ? `<div class="correction-note">${escapeHtml(q.fix)}</div>` : ''}
+              </div>`;
+          }).join('')}
+
+          <div style="font-weight:700;margin:14px 0 4px;">（二）簡答／生活情境應用題（每題 4 分，共 12 分）</div>
+          ${currentPaper.shortAnswers.map((q, idx) => {
+            const txt = answers.short[q.id] || '';
+            const pts = showGrade ? scoreShortAnswer(q) : 0;
+            return `
+              <div class="q-item ${showGrade && reviewFilter === 'wrong' && pts === 4 ? 'hide-when-wrong-filter' : ''}">
+                <div class="q-row">
+                  <span class="q-num">${idx + 1}.</span>
+                  <span style="flex:1;">${q.text}
+                    ${showGrade ? `
+                      <span class="grade-mark ${pts === 4 ? 'ok' : 'ng'}">得 ${pts} 分</span>
+                      <span class="manual-grade-bar">
+                        <span>改判：</span>
+                        ${[4, 2, 0].map(p => `<button type="button" class="manual-grade-btn ${pts === p ? 'active' : ''}" onclick="overrideShort('${q.id}', ${p})">${p}分</button>`).join('')}
+                      </span>
+                    ` : ''}
+                  </span>
+                </div>
+                <textarea class="ruled-textarea" placeholder="請在此書寫答案..." oninput="setShort('${q.id}', this.value)">${escapeHtml(txt)}</textarea>
+                ${showGrade ? `<div class="correction-note ok-note">${escapeHtml(q.ref)}</div>` : ''}
+              </div>`;
+          }).join('')}
+
+          <div class="page-footer-note">寫完考卷，請確實檢查三遍以上！</div>
+        </section>
+      `;
+
+      root.innerHTML = page1Html + page2Html;
+
+      bindHeaderInputs();
+      initSignatureCanvas();
+      drawMatchLines();
+      updateProgressUI();
+    }
+
+    function renderAnalyticsHtml(results) {
+      const entries = Object.entries(results.unitStats);
+      let weakest = null;
+      let weakestPct = 101;
+      entries.forEach(([u, st]) => {
+        if (st.possible === 0) return;
+        const pct = Math.round((st.earned / st.possible) * 100);
+        if (pct < weakestPct) { weakestPct = pct; weakest = UNIT_NAMES[u]; }
+      });
+
+      return `
+        <div class="analytics-panel no-print">
+          <h3>
+            <span>📊 單元得分診斷報告（總分：${results.total} / 100，${getGradeLabel(results.total)}）</span>
+            <span style="font-size:13px;font-weight:600;color:#444;">需加強：${weakest ? escapeHtml(weakest) : '無'}</span>
+          </h3>
+          ${entries.map(([u, st]) => {
+            if (st.possible === 0) return '';
+            const pct = Math.round((st.earned / st.possible) * 100);
+            return `
+              <div class="unit-bar-row">
+                <div class="unit-bar-label">
+                  <span>${UNIT_NAMES[u]}</span>
+                  <span>${st.earned} / ${st.possible} 分（${pct}%）</span>
+                </div>
+                <div class="unit-bar-track">
+                  <div class="unit-bar-fill ${pct >= 80 ? 'good' : ''}" style="width:${pct}%;"></div>
+                </div>
+              </div>`;
+          }).join('')}
+          <div class="review-filter-bar">
+            <button type="button" class="tb-btn ${reviewFilter === 'all' ? 'active' : ''}" onclick="setReviewFilter('all')">檢視全部題目</button>
+            <button type="button" class="tb-btn ${reviewFilter === 'wrong' ? 'active' : ''}" onclick="setReviewFilter('wrong')">只看答錯的題目</button>
+            <button type="button" class="tb-btn success" onclick="openWrongBookModal()">開啟錯題本（共 ${getWrongBook().length} 題）</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 互動操作函式
+    // =========================================================================
+    window.setTF = (id, val) => { answers.tf[id] = val; playChime('click'); saveDraft(true); renderExam(); };
+    window.setMC = (id, val) => { answers.mc[id] = val; playChime('click'); saveDraft(true); renderExam(); };
+    window.setReading = (id, val) => { answers.reading[id] = val; playChime('click'); saveDraft(true); renderExam(); };
+    window.setCloze = (id, val) => { answers.cloze[id] = val; playChime('click'); saveDraft(true); renderExam(); };
+    window.toggleCheck = (key) => { answers.checks[key] = !answers.checks[key]; playChime('click'); saveDraft(true); renderExam(); };
+    window.setShort = (id, val) => { answers.short[id] = val; updateProgressUI(); saveDraft(true); };
+    window.overrideShort = (id, pts) => { answers.manualShort[id] = pts; playChime('stamp'); renderExam(); };
+    window.checkSingle = (id) => { checkedItems[id] = !checkedItems[id]; playChime('click'); renderExam(); };
+    window.setReviewFilter = (f) => { reviewFilter = f; renderExam(); };
+
+    window.addOrderChip = (id, key) => {
+      if (!answers.order[id]) answers.order[id] = [];
+      if (answers.order[id].includes(key) || answers.order[id].length >= 4) return;
+      answers.order[id].push(key);
+      playChime('click');
+      saveDraft(true);
+      renderExam();
+    };
+
+    window.removeOrderAt = (id, idx) => {
+      if (!answers.order[id]) return;
+      answers.order[id].splice(idx, 1);
+      playChime('click');
+      saveDraft(true);
+      renderExam();
+    };
+
+    // SVG 連連看繪製
+    window.clickMatchLeft = (lid) => {
+      activeMatchLeft = activeMatchLeft === lid ? null : lid;
+      playChime('click');
+      renderExam();
+    };
+
+    window.clickMatchRight = (rid) => {
+      if (!activeMatchLeft) return;
+      answers.match[activeMatchLeft] = rid;
+      activeMatchLeft = null;
+      playChime('click');
+      saveDraft(true);
+      renderExam();
+    };
+
+    window.setMatchDirect = (lid, rid) => {
+      if (rid) answers.match[lid] = rid;
+      else delete answers.match[lid];
+      drawMatchLines();
+      updateProgressUI();
+      saveDraft(true);
+    };
+
+    function drawMatchLines() {
+      const area = document.getElementById('matching-area');
+      const svg = document.getElementById('match-svg');
+      if (!area || !svg) return;
+      const areaRect = area.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${areaRect.width} ${areaRect.height}`);
+      svg.innerHTML = '';
+
+      currentPaper.match.left.forEach(l => {
+        const rid = answers.match[l.id];
+        if (!rid) return;
+        const dotL = document.getElementById(`dot-L-${l.id}`);
+        const dotR = document.getElementById(`dot-R-${rid}`);
+        if (!dotL || !dotR) return;
+        const rL = dotL.getBoundingClientRect();
+        const rR = dotR.getBoundingClientRect();
+
+        const x1 = rL.left + rL.width / 2 - areaRect.left;
+        const y1 = rL.top + rL.height / 2 - areaRect.top;
+        const x2 = rR.left + rR.width / 2 - areaRect.left;
+        const y2 = rR.top + rR.height / 2 - areaRect.top;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+
+        if (isSubmitted) {
+          const ok = rid === l.ans;
+          line.setAttribute('stroke', ok ? '#1b6b3a' : '#d32f2f');
+          line.setAttribute('stroke-width', '2.5');
+          if (!ok) line.setAttribute('stroke-dasharray', '6,4');
+        } else {
+          line.setAttribute('stroke', '#1d4ed8');
+          line.setAttribute('stroke-width', '2.5');
+        }
+        svg.appendChild(line);
+      });
+    }
+
+    function bindHeaderInputs() {
+      const c = document.getElementById('in-class');
+      const s = document.getElementById('in-seat');
+      const n = document.getElementById('in-name');
+      if (c) c.oninput = e => { studentMeta.classNum = e.target.value; saveDraft(true); };
+      if (s) s.oninput = e => { studentMeta.seatNum = e.target.value; saveDraft(true); };
+      if (n) n.oninput = e => { studentMeta.name = e.target.value; saveDraft(true); };
+
+      const stampBtn = document.getElementById('btn-parent-stamp');
+      if (stampBtn) stampBtn.onclick = () => {
+        studentMeta.parentStamped = !studentMeta.parentStamped;
+        playChime('stamp');
+        renderExam();
+      };
+    }
+
+    function initSignatureCanvas() {
+      const canvas = document.getElementById('sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      let drawing = false;
+
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+      const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      const end = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+
+      const clr = document.getElementById('btn-sig-clear');
+      if (clr) clr.onclick = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); };
+    }
+
+    // 倒數計時器
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (mode !== 'exam' || isSubmitted || timerPaused) return;
+        if (timerSec > 0) timerSec--;
+        const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+        const s = String(timerSec % 60).padStart(2, '0');
+        document.getElementById('timer-display').textContent = `${m}:${s}`;
+        if (timerSec === 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function submitExam() {
+      isSubmitted = true;
+      timerPaused = true;
+      const results = calculateResults();
+      if (results.missedList.length > 0) {
+        saveWrongBook([...getWrongBook(), ...results.missedList]);
+      }
+      playChime('submit');
+      renderExam();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openWrongBookModal = () => {
+      const list = getWrongBook();
+      if (list.length === 0) {
+        showModal('📕 錯題本', '<p>目前沒有任何錯題紀錄，太棒了！繼續保持！</p>');
+        return;
+      }
+      const html = `
+        <p style="margin-bottom:8px;">共記錄 <strong>${list.length}</strong> 題待加強題目：</p>
+        <div style="max-height:300px;overflow-y:auto;border:1px solid #ddd;padding:8px;border-radius:6px;">
+          ${list.map((it, i) => `
+            <div style="border-bottom:1px dotted #ccc;padding:6px 0;">
+              <strong>${i + 1}. [${escapeHtml(it.sec)}]</strong> ${escapeHtml(it.text)}<br/>
+              <span style="color:#d32f2f;font-size:13px;">正解：${escapeHtml(it.ans)} ${it.fix ? '｜' + escapeHtml(it.fix) : ''}</span>
+            </div>`).join('')}
+        </div>`;
+      showModal('📕 我的錯題本', html, [
+        { text: '清空錯題本', onClick: () => saveWrongBook([]) },
+        { text: '關閉', primary: true }
+      ]);
+    };
+
+    function resetCurrentExam() {
+      isSubmitted = false;
+      reviewFilter = 'all';
+      activeMatchLeft = null;
+      checkedItems = {};
+      timerSec = 40 * 60;
+      timerPaused = false;
+      answers = { tf: {}, mc: {}, match: {}, checks: {}, cloze: {}, reading: {}, order: {}, short: {}, manualShort: {} };
+      clearDraft();
+      renderExam();
+      startTimer();
+    }
+
+    // =========================================================================
+    // 8. 綁定外層工具列與初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('wb-count').textContent = getWrongBook().length;
+
+      document.getElementById('paper-select').addEventListener('change', e => {
+        currentPaperKey = e.target.value;
+        const regenBtn = document.getElementById('btn-regen-c');
+        if (currentPaperKey === 'A') { currentPaper = PAPER_A; regenBtn.style.display = 'none'; }
+        else if (currentPaperKey === 'B') { currentPaper = PAPER_B; regenBtn.style.display = 'none'; }
+        else { currentPaper = buildRandomPaperC(); regenBtn.style.display = 'inline-flex'; }
+        resetCurrentExam();
+      });
+
+      document.getElementById('btn-regen-c').addEventListener('click', () => {
+        currentPaper = buildRandomPaperC();
+        resetCurrentExam();
+        playChime('stamp');
+      });
+
+      document.getElementById('mode-exam').addEventListener('click', () => {
+        mode = 'exam';
+        document.getElementById('mode-exam').classList.add('active');
+        document.getElementById('mode-practice').classList.remove('active');
+        document.getElementById('exam-timer-wrap').style.display = 'flex';
+        renderExam();
+      });
+
+      document.getElementById('mode-practice').addEventListener('click', () => {
+        mode = 'practice';
+        document.getElementById('mode-practice').classList.add('active');
+        document.getElementById('mode-exam').classList.remove('active');
+        document.getElementById('exam-timer-wrap').style.display = 'none';
+        renderExam();
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', e => {
+        const isWarm = document.body.classList.toggle('theme-warm');
+        e.target.textContent = isWarm ? '紙張：暖黃' : '紙張：黑白';
+      });
+
+      document.getElementById('btn-font').addEventListener('click', e => {
+        const isLg = document.body.classList.toggle('font-large');
+        e.target.textContent = isLg ? '字體：放大' : '字體：標準';
+        setTimeout(drawMatchLines, 50);
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', e => {
+        soundEnabled = !soundEnabled;
+        e.target.textContent = soundEnabled ? '🔊 音效開' : '🔇 音效關';
+      });
+
+      document.getElementById('btn-wrongbook').addEventListener('click', openWrongBookModal);
+      document.getElementById('btn-save-draft').addEventListener('click', () => saveDraft(false));
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        showModal('重考本卷', '<p>確定要清除本卷所有作答並重新開始嗎？</p>', [
+          { text: '取消' },
+          { text: '確定重考', primary: true, onClick: resetCurrentExam }
+        ]);
+      });
+
+      document.getElementById('btn-submit').addEventListener('click', () => {
+        const prog = updateProgressUI();
+        if (prog.done < prog.total) {
+          showModal('確定要交卷嗎？', `<p>目前尚有 <strong>${prog.total - prog.done}</strong> 題未作答，確定要交卷並由老師批改嗎？</p>`, [
+            { text: '繼續作答' },
+            { text: '確定交卷', primary: true, onClick: submitExam }
+          ]);
+        } else {
+          submitExam();
+        }
+      });
+
+      document.getElementById('btn-print-blank').addEventListener('click', () => {
+        document.body.classList.add('print-blank');
+        document.body.classList.remove('print-teacher');
+        window.print();
+      });
+
+      document.getElementById('btn-print-key').addEventListener('click', () => {
+        document.body.classList.remove('print-blank');
+        document.body.classList.add('print-teacher');
+        if (!isSubmitted) {
+          showModal('列印紅字詳解卷', '<p>建議先交卷批改後再列印紅字詳解卷，要直接批改並開啟列印嗎？</p>', [
+            { text: '取消' },
+            { text: '批改並列印', primary: true, onClick: () => { submitExam(); setTimeout(() => window.print(), 250); } }
+          ]);
+        } else {
+          window.print();
+        }
+      });
+
+      document.getElementById('btn-timer-pause').addEventListener('click', e => {
+        timerPaused = !timerPaused;
+        e.target.textContent = timerPaused ? '繼續' : '暫停';
+      });
+
+      document.getElementById('btn-timer-hide').addEventListener('click', e => {
+        timerHidden = !timerHidden;
+        document.getElementById('timer-display').style.visibility = timerHidden ? 'hidden' : 'visible';
+        e.target.textContent = timerHidden ? '顯示' : '隱藏';
+      });
+
+      // 視窗縮放時重繪 SVG 連連看
+      window.addEventListener('resize', drawMatchLines);
+
+      loadDraftIfAny();
+      renderExam();
+      startTimer();
+    });
+  </script>
+</body>
+</html>
